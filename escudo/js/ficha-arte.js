@@ -449,13 +449,13 @@ window.ESCUDO = window.ESCUDO || {};
 
     /* ---------- fichas sobre imagens (data/fichas-fundo.js, só no PC) ----------
        As medidas são em pixels da imagem original; "sobre" converte para o A4. */
-    async function sobre(folha){
+    async function sobre(folha, cor){   // cor: cor padrão do texto (fundos escuros)
       const pg = K.page(), [x0, y0, x1, y1] = folha.box, kx = W / (x1 - x0), ky = H / (y1 - y0);
       pg.drawImage(await K.doc.embedJpg(folha.img), {x:0, y:0, width:W, height:H});
       const r = (x, y, w, h) => [(x - x0) * kx, (y - y0) * ky, w * kx, h * ky];
-      const f = (x, y, w, h, v, size = 10, o = {}) => campo(...r(x, y, w, h), v, size, o);
+      const f = (x, y, w, h, v, size = 10, o = {}) => campo(...r(x, y, w, h), v, size, cor ? Object.assign({col:cor}, o) : o);
       return {f, esq: (x, y, w, h, v, size = 9.5, o = {}) => f(x, y, w, h, v, size, Object.assign({align:"Left"}, o)),
-        caixa: (x, y, w, h, v, nome) => area(null, ...r(x, y, w, h), v, {semMoldura:true, titulo:nome}),
+        caixa: (x, y, w, h, v, nome) => area(null, ...r(x, y, w, h), v, {semMoldura:true, titulo:nome, col:cor}),
         marca: (x, y, on, s = 14) => { const p = r(x, y, s, s); check(p[0], p[1], on, p[2]); }};
     }
     const OPM = {
@@ -493,30 +493,76 @@ window.ESCUDO = window.ESCUDO || {};
         pericia:[284,26.96], atkY:[1113,29.3], atkX:[[165,268],[452,80],[570,76],[682,258]],
         nex:[216,118,44,28], limite:[533,108,60,34], patente:[278,234,276,32], notas:[662,92,300,146], dt:[878,282,48,28], pp:[476,855,52,28],
         lim:[[195,904],[265,904],[327,904],[389,904]], cred:[528,904,208,28], carga:[[808,896],[865,896]],
-        evoY:[329,25.55,20], evoX:[[125,252],[394,48],[460,48],[529,378]], itemY:[977,25.6,11], itemX:[[[119,260],[396,46],[457,46]],[[519,258],[795,46],[856,46]]]}
+        evoY:[329,25.55,20], evoX:[[125,252],[394,48],[460,48],[529,378]], itemY:[977,25.6,11], itemX:[[[119,260],[396,46],[457,46]],[[519,258],[795,46],[856,46]]]},
+
+      /* ---- modelos de data/fichas-fundo-op2.js (só a 1ª página; a 2ª sai com a arte do site, salvo "deserto") ----
+         Campos opcionais: cor (texto, RGB 0-1; fundos escuros), corTab/corAt/corDef/corAtk (cor de cada grupo), cor2 (2ª página),
+         cols = centros das colunas Bônus/Treino/Outros e cw = larguras, atS/maxS = tamanho dos campos de PV atual/máx.,
+         semMax (sem o texto "máx."), maxSz, atkN (nº de linhas de ataque). Sem desl/conta/jog: o campo é pulado. */
+      espinhos: {cor:[.96,.88,.84], nome:[200,90,260,32], jog:[500,90,180,32], at:{agi:[363,238],for:[257,322],int:[473,318],pre:[290,452],vig:[433,449]},
+        origem:[292,628,276,32], classe:[280,572,288,38], atuais:[[192,682],[190,756],[393,756],[388,680]], max:[[265,718],[265,800],[475,800],[475,720]],
+        def:[198,877,60,36], desl:[495,873,75,32], conta:[[362,903,28],[398,903,30]], prot:[292,956,288], resist:[280,988,300],
+        pericia:[281,24.41], cols:[855,897,936], cw:[28,32,30], atkY:[1069,37.8], atkN:5, atkX:[[180,232],[425,112],[550,92],[652,215]]},
+      kemi: {cor:[.1,.1,.1], corTab:[1,1,1], corDef:[1,1,1], nome:[200,98,200,30], jog:[445,96,130,30], at:{agi:[370,225],for:[243,322],int:[505,315],pre:[277,468],vig:[485,466]},
+        origem:[268,621,294,32], classe:[262,568,300,36], atuais:[[204,675],[202,764],[404,674],[387,757]], max:[[280,708],[282,786],[480,708],[460,790]],
+        def:[205,868,66,44], desl:[518,846,64,38], conta:[[338,889,42],[398,889,42]], prot:[268,950,290], resist:[300,976,255],
+        pericia:[264,24.33], cols:[845,882,921], cw:[30,30,30], atkY:[1051,24.2], atkN:5, atkX:[[192,246],[455,86],[558,86],[666,248]]},
+      hexatombe: {cor:[.98,.92,.88], nome:[125,152,155,26], jog:[335,100,125,32], at:{agi:[355,255],for:[237,338],int:[478,335],pre:[270,475],vig:[430,470]},
+        origem:[282,626,272,28], classe:[272,582,282,28], atuais:[[210,678],[208,779],[430,770],[408,678]], atS:[48,38], max:[[268,678],[267,779],[488,770],[466,678]], maxS:[48,38], semMax:true, maxSz:13,
+        def:[212,890,60,36], desl:[480,858,88,42], conta:[[398,908,50],[484,908,40]], prot:[430,950,150], resist:[425,975,155],
+        pericia:[308,24.44], cols:[818,862,902], cw:[28,32,30], atkY:[1058,32], atkN:5, atkX:[[190,250],[452,92],[560,92],[665,215]]},
+      mutilador: {cor:[1,1,1], nome:[175,100,200,30], jog:[395,100,160,30], at:{agi:[380,228],for:[237,322],int:[510,315],pre:[283,474],vig:[473,474]},
+        origem:[272,626,278,38], classe:[272,568,278,38], atuais:[[193,683],[193,768],[396,683],[396,768]], max:[[270,716],[270,808],[472,718],[472,810]],
+        def:[190,872,66,40], desl:[492,872,66,38], conta:[[300,900,36],[348,900,36]], prot:[262,950,290], resist:[258,978,290],
+        pericia:[299,24.59], cols:[815,854,895], cw:[26,30,30], atkY:[1068,25.4], atkN:6, atkX:[[172,246],[428,90],[528,92],[632,258]]},
+      psikolera: {cor:[1,.96,.92], corAt:[.1,.05,.05], nome:[165,134,235,30], jog:[420,134,170,30], at:{agi:[372,248],for:[242,340],int:[510,342],pre:[280,496],vig:[468,490]},
+        origem:[265,600,305,36], classe:[265,653,305,36], atuais:[[185,709],[189,807],[424,806],[402,707]], max:[[235,758],[238,854],[455,852],[450,754]],
+        def:[160,935,64,36], prot:[390,996,160], resist:[415,1032,110],
+        pericia:[307,26.4], cols:[830,880,925], cw:[30,36,30], atkY:[1109,25.8], atkN:5, atkX:[[170,262],[444,98],[555,100],[660,280]]},
+      ouro: {cor:[1,.97,.9], nome:[180,96,300,32], at:{agi:[383,258],for:[250,340],int:[510,340],pre:[283,490],vig:[465,490]},
+        origem:[270,602,295,34], classe:[270,651,295,32], atuais:[[185,720],[182,822],[395,822],[399,714]], max:[[262,765],[262,863],[490,858],[478,765]],
+        def:[148,935,64,40], desl:[493,908,80,40], conta:[[338,955,40],[392,955,36]], prot:[240,1010,310], resist:[243,1040,305],
+        pericia:[283,26.93], cols:[846,890,933], cw:[26,30,30], atkY:[1108,28], atkN:5, atkX:[[135,270],[430,90],[545,85],[660,265]]},
+      dalmo: {cor:[1,1,1], nome:[125,84,270,32], jog:[415,84,150,32], at:{agi:[390,232],for:[260,322],int:[515,325],pre:[303,462],vig:[473,462]},
+        origem:[276,626,278,30], classe:[286,578,278,28], atuais:[[175,670],[360,765],[380,672],[180,762]], max:[[250,715],[462,795],[535,716],[247,798]], maxS:[80,20],
+        def:[300,872,60,32], desl:[512,865,60,40], conta:[[332,905,48],[392,905,52]], prot:[335,968,255], resist:[300,998,285],
+        pericia:[300,24.44], cols:[820,865,904], cw:[26,32,30], atkY:[1085,30], atkN:5, atkX:[[178,250],[438,92],[542,93],[648,260]]},
+      deserto: {cor:[.98,.95,.9], nome:[290,174,215,30], jog:[535,174,155,30], at:{agi:[410,285],for:[298,365],int:[520,365],pre:[335,490],vig:[483,490]},
+        origem:[315,581,250,28], classe:[315,628,250,26], atuais:[[222,680],[222,762],[428,760],[415,678]], atS:[64,50], max:[[295,712],[295,790],[510,792],[490,714]],
+        def:[196,866,60,34], desl:[498,853,72,48], conta:[[382,893,36],[430,893,28]], prot:[418,965,185], resist:[440,992,165],
+        pericia:[356,22.37], cols:[803,845,879], cw:[26,30,28], atkY:[1066,24.8], atkN:5, atkX:[[200,215],[435,72],[525,72],[620,218]],
+        nex:[272,176,56,36], limite:[548,205,60,32], patente:[318,274,215,34], notas:[668,152,262,128], dt:[757,364,52,28], pp:[530,822,200,30],
+        lim:[[256,913],[313,913],[369,913],[426,913]], cred:[580,877,150,34], carga:[[783,882],[833,882]],
+        evoY:[377,21.1,19], evoX:[[222,208],[444,42],[498,42],[555,320]], itemY:[965,21.3,11], itemX:[[[218,212],[443,44],[497,43]],[[553,217],[783,37],[832,38]]]}
     };
     async function ordemFundo(qual){
       const m = OPM[qual], folhas = ESCUDO.fundos[qual], pools = op.pools(c), {PAT} = ESCUDO.data.op;
       const prot = ({leve:5, pesada:10})[c.prot] || 0, def = op.def(c), esc = c.escudo ? 2 : 0;
       const dados = a => { const q = op.oat(c, a); return q > 0 ? q + "d20" : "2d20-"; };
-      let P = await sobre(folhas[0]);
-      P.esq(...m.nome, c.name || "", 14, {f:K.BI}); P.esq(...m.jog, c.player, 11);
+      const rgb = a => a ? L.rgb(a[0], a[1], a[2]) : undefined, co = a => a ? {col:rgb(a)} : {};
+      const cT = co(m.corTab), cA = co(m.corAt), cD = co(m.corDef), cK = co(m.corAtk);
+      let P = await sobre(folhas[0], rgb(m.cor));
+      P.esq(...m.nome, c.name || "", 14, {f:K.BI}); if (m.jog) P.esq(...m.jog, c.player, 11);
       Object.entries(m.at).forEach(([a, [x, y]]) => P.f(x - 27, y - 22, 54, 42, op.oat(c, a), 25, {f:B}));
       P.esq(...m.origem, c.origem, 11); P.esq(...m.classe, [c.cls, c.trilha, "NEX " + c.nex + "%"].filter(has).join(" · "), 10.5);
-      m.atuais.forEach(([x, y]) => P.f(x, y, 66, 52, "", 19, {f:B}));   // Vida, Esforço, Sanidade, Determinação
-      [pools.pv, pools.pe, pools.san, ""].forEach((v, i) => P.f(m.max[i][0], m.max[i][1], 94, 20, v ? "máx. " + v : "", 9.5));
-      P.f(...m.def, def, 20, {f:B}); P.f(...m.desl, c.desl || "", 10.5);
-      P.f(m.conta[0][0], m.conta[0][1], 42, 20, prot + esc || "", 9.5); P.f(m.conta[1][0], m.conta[1][1], 38, 20, (def - 10 - op.oat(c, "agi") - prot - esc) || "", 9.5);
+      const [aw, ah] = m.atS || [66, 52], [mw, mh] = m.maxS || [94, 20];
+      m.atuais.forEach(([x, y]) => P.f(x, y, aw, ah, "", 19, Object.assign({f:B}, cA)));   // Vida, Esforço, Sanidade, Determinação
+      [pools.pv, pools.pe, pools.san, ""].forEach((v, i) => P.f(m.max[i][0], m.max[i][1], mw, mh, v ? (m.semMax ? "" : "máx. ") + v : "", m.maxSz || 9.5));
+      P.f(...m.def, def, 20, Object.assign({f:B}, cD)); if (m.desl) P.f(...m.desl, c.desl || "", 10.5);
+      if (m.conta) [prot + esc || "", (def - 10 - op.oat(c, "agi") - prot - esc) || ""].forEach((v, i) => P.f(m.conta[i][0], m.conta[i][1], m.conta[i][2] || (i ? 38 : 42), 20, v, 9.5));
       P.esq(m.prot[0], m.prot[1], m.prot[2], 20, [({leve:"Leve", pesada:"Pesada"})[c.prot], c.escudo ? "Escudo" : ""].filter(Boolean).join(" + "), 10);
       P.esq(m.resist[0], m.resist[1], m.resist[2], 20, "", 10);
+      const cols = m.cols || [841, 881.5, 926.5], cw = m.cw || [28, 31, 31];   // centros e larguras de Bônus, Treino, Outros
       OSK.forEach(([sk], i) => { const y = m.pericia[0] - 10 + i * m.pericia[1], total = op.osk(c, sk), tr = op.ogr(c, sk) * 5;
-        P.f(827, y, 28, 20, total || "", 9, {f:B}); P.f(866, y + 1, 31, 19, tr || "", 9); P.f(911, y + 1, 31, 19, total - tr || "", 9); });
+        P.f(cols[0] - cw[0] / 2, y, cw[0], 20, total || "", 9, Object.assign({f:B}, cT)); P.f(cols[1] - cw[1] / 2, y + 1, cw[1], 19, tr || "", 9, cT); P.f(cols[2] - cw[2] / 2, y + 1, cw[2], 19, total - tr || "", 9, cT); });
       const atks = c.opAtk.filter(x => has(x.n) || has(x.dano)).map(x => { const dm = op.atkDmg(c, x), b = op.atkBonus(c, x);
         return [x.n || "", dados(op.atkAttr(x)) + (b ? " " + sg(b) : ""), x.dano ? x.dano + (dm.mod ? " " + sg(dm.mod) : "") : "", [x.crit || "x2", x.tipo, x.info].filter(has).join(" · ")]; });
-      for (let i = 0; i < 5; i++) m.atkX.forEach(([x, w], j) => P.esq(x, m.atkY[0] + i * m.atkY[1], w, 21, (atks[i] || [])[j], j === 3 ? 8 : 9.5));
-      if (atks.length > 5) over.push(["Outros ataques", atks.slice(5).map(a => a.join("  ")).join("\n")]);
+      const nAtk = m.atkN || 5;
+      for (let i = 0; i < nAtk; i++) m.atkX.forEach(([x, w], j) => P.esq(x, m.atkY[0] + i * m.atkY[1], w, 21, (atks[i] || [])[j], j === 3 ? 8 : 9.5, cK));
+      if (atks.length > nAtk) over.push(["Outros ataques", atks.slice(nAtk).map(a => a.join("  ")).join("\n")]);
 
-      P = await sobre(folhas[1]);
+      if (!folhas[1]) return false;   // sem imagem de 2ª página: ordemP faz a página com a arte do site
+      P = await sobre(folhas[1], rgb(m.cor2 || m.cor));
       P.f(...m.nex, c.nex, 13, {f:B}); P.f(...m.limite, op.peLim(c), 16, {f:B}); P.esq(...m.patente, c.patente, 12);
       P.caixa(...m.notas, [c.opNotes, c.notes].filter(has).join("\n"), "Anotações");
       P.f(...m.dt, has(c.rituais) || c.cls === "Ocultista" ? op.ritDT(c) : "", 13, {f:B}); P.f(...m.pp, +c.pp || 0, 12, {f:B});
@@ -536,6 +582,7 @@ window.ESCUDO = window.ESCUDO || {};
       for (let i = 0; i < ni * 2; i++){ const col = m.itemX[i < ni ? 0 : 1], y = iy + (i % ni) * ip, x = itens[i];
         [x ? x.n : "", x ? x.cat : "", x ? x.esp : ""].forEach((v, j) => (j ? P.f : P.esq)(col[j][0], y, col[j][1], 20, v, 9)); }
       if (itens.length > ni * 2) over.push(["Outros itens", itens.slice(ni * 2).map(x => x.n + " (categoria " + x.cat + ", " + x.esp + " esp.)").join("\n")]);
+      return true;
     }
 
     async function tormentaFundo(){
@@ -714,7 +761,16 @@ window.ESCUDO = window.ESCUDO || {};
       const yS = 143, passo = 17.7, yA = 686;
 
       const rot = (s, x, y, size = 13, o = {}) => txt(s, x, y, size, Object.assign({f:K.BI}, o));
-      if (modelo) await ordemFundo(modelo); else {
+      /* 2ª página com a arte do site (Habilidades, Inventário, Rituais) */
+      async function dossie(){
+      const inv = [protNome].concat(c.inv.filter(x => has(x.n)).map(x => x.n + " (categoria " + x.cat + ", " + x.esp + " esp.)")).filter(has).join("\n");
+      await paineis([["Habilidades e poderes", 34, 92, 256, 460, [c.poderes || "", K.featText(c)].filter(has).join("\n")],
+        ["Inventário", 305, 150, 256, 402, inv], ["Rituais", 34, 566, 527, 232, c.rituais || ""]],
+        {arte: P => { P.bordas(); P.quadro(310, 104, 70, 26, 2.2); P.quadro(398, 104, 70, 26, 2.2); P.quadro(486, 104, 70, 26, 2.2); P.corvo(530, 52, 1.5, -.25); P.corvo(500, 66, .9, .2, true); P.mariposa(300, 58, 1); },
+         campos: () => { rot("DOSSIÊ DO AGENTE", 36, 66, 24);
+           [["Carga", op.espUsed(c) + " / " + op.carga(c), 310], ["Patente", c.patente, 398], ["Prestígio", +c.pp || 0, 486]].forEach(([t, v, x]) => { campo(x + 3, 107, 64, 20, v, 12, {f:B}); caps(t, x + 35, 142, 6.5, {c:true}); }); }});
+      }
+      if (modelo){ if (!(await ordemFundo(modelo))) await dossie(); } else {
       await pagina(P => {
         P.marcaDagua(298, 420, 190); P.bordas();
         P.risco(34, 62, 252, 61, 2.2); P.risco(262, 62, 336, 61, 2); P.vulto(322, 31, .95);
@@ -774,13 +830,7 @@ window.ESCUDO = window.ESCUDO || {};
         return [x.n || "", dado(op.atkAttr(x), op.atkBonus(c, x)), x.dano ? x.dano + (dm.mod ? " " + sg(dm.mod) : "") : "", [x.crit || "x2", x.tipo, x.info].filter(has).join(" · ")]; });
       for (let i = 0; i < 6; i++) cols.forEach(([, x, w], j) => campo(x, yA + i * 21, w, 13, (atks[i] || [])[j], j === 3 ? 8 : 9.5, {align:"Left"}));
       if (atks.length > 6) over.push(["Outros ataques", atks.slice(6).map(a => a.join("  ")).join("\n")]);
-      
-      const inv = [protNome].concat(c.inv.filter(x => has(x.n)).map(x => x.n + " (categoria " + x.cat + ", " + x.esp + " esp.)")).filter(has).join("\n");
-      await paineis([["Habilidades e poderes", 34, 92, 256, 460, [c.poderes || "", K.featText(c)].filter(has).join("\n")],
-        ["Inventário", 305, 150, 256, 402, inv], ["Rituais", 34, 566, 527, 232, c.rituais || ""]],
-        {arte: P => { P.bordas(); P.quadro(310, 104, 70, 26, 2.2); P.quadro(398, 104, 70, 26, 2.2); P.quadro(486, 104, 70, 26, 2.2); P.corvo(530, 52, 1.5, -.25); P.corvo(500, 66, .9, .2, true); P.mariposa(300, 58, 1); },
-         campos: () => { rot("DOSSIÊ DO AGENTE", 36, 66, 24);
-           [["Carga", op.espUsed(c) + " / " + op.carga(c), 310], ["Patente", c.patente, 398], ["Prestígio", +c.pp || 0, 486]].forEach(([t, v, x]) => { campo(x + 3, 107, 64, 20, v, 12, {f:B}); caps(t, x + 35, 142, 6.5, {c:true}); }); }});
+      await dossie();
       }
 
       await historia([["Personalidade", c.traits], ["Pistas e contatos", [c.opNotes, c.notes].filter(has).join("\n")]], o ? ["Origem e poder de origem", c.origem + ": " + o[1]] : null);

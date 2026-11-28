@@ -71,6 +71,7 @@ ESCUDO.multi = (function(){
   function notasDnd(c, valor){
     if (!tem(c)) return [];
     const falta = lista(c).map(x => {
+      if (x.cls === "Aventureiro") return "Aventureiro não pode fazer multiclasse";
       const f = (PRE[x.cls] || []).filter(g => !g.split(" ").some(a => valor(a) >= 13)).map(g => g.split(" ").map(a => ABN_[a]).join(" ou ") + " 13");
       return f.length ? x.cls + " pede " + f.join(" e ") : "";
     }).filter(Boolean);
@@ -136,5 +137,5 @@ ESCUDO.multi = (function(){
     pedidos: S => wiz.todas(S).map(x => x.cls + ": " + (PRE[x.cls] || []).map(g => g.split(" ").map(a => ABN_[a]).join(" ou ") + " 13").join(" e ")).join("; ")
   };
 
-  return {wiz, espacos, topo, doTexto, extras, soma, tem, total, lista, nivel, vista, rotulo, nomes, subs, classeSub, adiciona, remove, nivelExtra, nivelPrimeira, limpa, html, notasDnd, periciasExtras};
+  return {PRE, GANHA, wiz, espacos, topo, doTexto, extras, soma, tem, total, lista, nivel, vista, rotulo, nomes, subs, classeSub, adiciona, remove, nivelExtra, nivelPrimeira, limpa, html, notasDnd, periciasExtras};
 })();

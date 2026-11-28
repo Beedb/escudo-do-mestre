@@ -42,7 +42,7 @@ ESCUDO.fichaExtras = function(F){
   }
   /* traços da raça do guia do Satomi (traduzidos do livro) */
   function satomiHTML(c){
-    const m = c.ed !== "op" && c.ed !== "t20" && /^(.*) \(Satomi\)$/.exec(c.species || ""), r = m && (ESCUDO.data.satomi || {})[m[1]];
+    const m = c.ed !== "op" && c.ed !== "t20" && /^(.*) \((?:Satomi|Xyleff)\)$/.exec(c.species || ""), r = m && (ESCUDO.data.satomi || {})[m[1]];
     if (!r) return "";
     const sub = r.subs.find(s => s.n === c.subrace), partes = [r].concat(sub || []);
     const escolha = partes.map(x => x.asiTxt).filter(Boolean).join(" ");
@@ -56,6 +56,7 @@ ESCUDO.fichaExtras = function(F){
     return satomiHTML(c) + (MC.tem(c) ? MC.lista(c).map(x => classeHTML(MC.vista(c, x), x.cls)).join("") : classeHTML(c));
   }
   function classeHTML(c, nomeCls){
+    const XY = ESCUDO.data.xyleff;
     const T = ESCUDO.data.caracteristicas, op = c.ed === "op";
     const lvl = op ? +c.nex || 5 : c.lvl;
     const base = op ? T.op[c.cls] : ((T[c.ed] || {})[c.cls] || {}).base;

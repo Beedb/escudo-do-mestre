@@ -12,6 +12,7 @@ ESCUDO.criarPersonagem = function(F){
     "Guardião":["Sobrevivência","Destreza e Sabedoria",["des","sab"],"Média"], "Guerreiro":["Armas","Força ou Destreza",["for","des"],"Baixa"],
     "Ladino":["Furtividade","Destreza",["des"],"Baixa"], "Mago":["Livros de magia","Inteligência",["int"],"Média"],
     "Monge":["Combate desarmado","Destreza e Sabedoria",["des","sab"],"Alta"], "Paladino":["Defesa","Força e Carisma",["for","car"],"Média"]};
+  Object.assign(VISAO, (ESCUDO.data.xyleff || {}).visao || {});
   const IDIOMAS = ["Linguagem de Sinais Comum","Dracônico","Anão","Élfico","Gigante","Gnômico","Goblin","Pequenino","Orc"];
   const D12 = [0,1,2,2,3,3,4,5,6,7,7,8]; // faces 1 a 12 da tabela de idiomas comuns
   const ALINHA = ["Faz o certo, como a sociedade espera.","Faz o melhor que pode, com as regras mas sem se prender a elas.","Segue a própria consciência, sem ligar para o que esperam.",

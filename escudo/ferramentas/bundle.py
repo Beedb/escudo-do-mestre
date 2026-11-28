@@ -41,7 +41,7 @@ def juntar(modo):
     else:
         if modo == "privado":
             # artifact só do dono: leva também os modelos de ficha sobre imagens (nunca em link público)
-            fundos = lambda m: m.group(1) if "data/fichas-fundo" in m.group(1) else ""
+            fundos = lambda m: m.group(1) if ("data/fichas-fundo" in m.group(1) or "data/xyleff" in m.group(1)) else ""
             html = local.sub(fundos, html)
         html = local.sub("", html)
         html = artifact.sub(r"\1", html)
@@ -58,7 +58,7 @@ def juntar(modo):
     # scripts locais entram no próprio HTML, na mesma ordem
     def script(m):
         # no privado os modelos ficam como arquivos ao lado da página (juntos passam de 16 MB)
-        if modo == "privado" and m.group(1).startswith("data/fichas-fundo"):
+        if modo == "privado" and m.group(1).startswith(("data/fichas-fundo", "data/xyleff")):
             return m.group(0)
         return "<script>\n" + ler(m.group(1)).replace("</script", "<\\/script").replace("\ufffd", "\\uFFFD") + "</script>"
     html = re.sub(r'<script src="(?!https?:)([^"]+)"></script>', script, html)

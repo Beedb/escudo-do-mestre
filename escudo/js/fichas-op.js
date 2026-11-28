@@ -119,7 +119,7 @@ ESCUDO.fichaOP = function(F){
       '<label class="w2">Origem' + listSel(c, "origem", Object.keys(ORIG), "") + '</label>' +
       '<label class="w2">Patente' + sel("patente", Object.keys(PAT), c.patente) + '</label>' +
       '<label>Prestígio' + num("pp", c.pp, 'min="0"') + '</label>' +
-      (ESCUDO.fundos ? '<label class="w2">Modelo do PDF' + sel("fundo", [["morte","Morte"],["sangue","Sangue"],["energia","Energia"],["conhecimento","Conhecimento"],["medo","Medo"],["arte","Arte do site"]], c.fundo || "morte") + '</label>' : '') +
+      (ESCUDO.fundos ? '<label class="w2">Modelo do PDF' + sel("fundo", [["morte","Morte"],["sangue","Sangue"],["energia","Energia"],["conhecimento","Conhecimento"],["medo","Medo"]].concat(ESCUDO.fundos.deserto ? [["espinhos","Espinhos vermelhos"],["kemi","Kemi"],["hexatombe","Hexatombe"],["deserto","Deserto"],["mutilador","Mutilador Noturno"],["psikolera","Psikolera"],["ouro","Rubi e ouro"],["dalmo","Dalmo"]] : [], [["arte","Arte do site"]]), c.fundo || "morte") + '</label>' : '') +
       '</div>' + (ORIG[c.origem] ? '<p class="note">Poder de origem: <b>' + esc(ORIG[c.origem][1]) + '</b></p>' : '') +
       (d ? '<p class="note">Proficiências: ' + esc(d.prof) + '.</p>' : '') + '</section>';
     P.hero = '<section class="csb cs-hero"><h2><span>NEX ' + c.nex + '%</span><em>Ordem Paranormal</em></h2>' +

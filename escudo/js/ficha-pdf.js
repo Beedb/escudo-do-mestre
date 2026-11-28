@@ -75,7 +75,7 @@ ESCUDO.fichaPDF = function(F){
       for (;;){ lines = wrap(v, w - 10, size); max = Math.floor((hh - 6) / (R.heightAtSize(size) * 1.2)); if (lines.length <= max || size <= 8) break; size -= .5; }
       let shown = v ? join(lines) : "";
       if (lines.length > max){ shown = join(lines.slice(0, max)); over.push([o.titulo || title || "Texto", join(lines.slice(max))]); }
-      field(x + 2, top + 2, w - 4, hh - 4, shown, {multi:true, size});
+      field(x + 2, top + 2, w - 4, hh - 4, shown, {multi:true, size, col:o.col});
     }
     /* título de seção: versalete entre dois fios */
     function head(s, x, y, w){

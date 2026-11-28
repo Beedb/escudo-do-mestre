@@ -7,7 +7,8 @@ ESCUDO.criarPersonagem14 = function(F){
   const SKN = Object.fromEntries(SKILLS.map(s => [s[0], s[1]]));
   const HV = "Humano Variante";
   const CLS = {"Bárbaro":"Força","Bardo":"Carisma","Bruxo":"Carisma","Clérigo":"Sabedoria","Druida":"Sabedoria","Feiticeiro":"Carisma","Guerreiro":"Força","Ladino":"Destreza","Mago":"Inteligência","Monge":"Destreza","Paladino":"Força","Patrulheiro":"Destreza"};
-  const NIVEL_SUB = {"Bruxo":1,"Clérigo":1,"Feiticeiro":1,"Druida":2,"Mago":2};   // as demais, no 3º
+  Object.entries((ESCUDO.data.xyleff || {}).visao || {}).forEach(([n, v]) => { CLS[n] = v[1]; });
+  const NIVEL_SUB = {"Invocador":1,"Bruxo":1,"Clérigo":1,"Feiticeiro":1,"Druida":2,"Mago":2};   // as demais, no 3º
   const OURO = {"Bárbaro":[2,10],"Bardo":[5,10],"Bruxo":[4,10],"Clérigo":[5,10],"Druida":[2,10],"Feiticeiro":[3,10],"Guerreiro":[5,10],"Ladino":[4,10],"Mago":[4,10],"Monge":[5,1],"Paladino":[5,10],"Patrulheiro":[5,10]};
   // idiomas fixos e quantos à escolha; perícias da raça (fixas e à escolha)
   const RACA = {"Anão":{id:["Anão"]},"Draconato":{id:["Dracônico"]},"Elfo":{id:["Élfico"],sk:["per"]},"Gnomo":{id:["Gnômico"]},"Halfling":{id:["Halfling"]},"Humano":{id:[],mais:1},
@@ -42,7 +43,7 @@ ESCUDO.criarPersonagem14 = function(F){
   const subDe = () => (SUBR14[S.race] || []).find(x => x[0] === S.subrace);
   const variante = () => S.race === "Humano" && S.subrace === HV;
   const info = () => RACA[S.race] || {id:[], mais:1};
-  const satomi = () => /\(Satomi\)$/.test(S.race);
+  const satomi = () => /\((?:Satomi|Xyleff)\)$/.test(S.race);
   function bonus(){
     const b = {}; AB.forEach(a => b[a] = 0);
     if (variante()) S.hv.forEach(a => { if (a) b[a] = 1; });
@@ -88,7 +89,7 @@ ESCUDO.criarPersonagem14 = function(F){
   function generica(t){
     const m = t.match(GEN); if (!m) return null;
     const s = m[0].toLowerCase(), marcial = /marcia/.test(s), perto = /corpo/.test(s);
-    const lista = Object.entries(WEAPONS).filter(([g]) => /marciais/i.test(g) === marcial && !(perto && /distância/i.test(g))).flatMap(([,l]) => l.map(w => w[0]));
+    const lista = Object.entries(WEAPONS).filter(([g]) => !/^Guia de Xyleff/.test(g) && /marciais/i.test(g) === marcial && !(perto && /distância/i.test(g))).flatMap(([,l]) => l.map(w => w[0]));
     return {texto:m[0], n: m[1].toLowerCase() === "duas" ? 2 : 1, lista};
   }
   const grupos = () => (EQ[S.cls] || []).map((alts, i) => ({i, alts, esc: alts[S.eq[i] || 0]}));
@@ -180,7 +181,7 @@ ESCUDO.criarPersonagem14 = function(F){
   const bonusTxt = (r) => { const e = Object.entries(r || {}); return e.length === 6 && e.every(x => x[1] === 1) ? "+1 em tudo" : e.map(([a,v]) => "+" + v + " " + ABN[a].slice(0,3)).join(", "); };
 
   function tRaca(){
-    const nomes = Object.keys(RACES14), livro = nomes.filter(n => RACA[n]), outras = nomes.filter(n => !RACA[n] && !/\(Satomi\)$/.test(n)), sat = nomes.filter(n => /\(Satomi\)$/.test(n)).sort();
+    const nomes = Object.keys(RACES14), livro = nomes.filter(n => RACA[n]), outras = nomes.filter(n => !RACA[n] && !/\((?:Satomi|Xyleff)\)$/.test(n)), sat = nomes.filter(n => /\((?:Satomi|Xyleff)\)$/.test(n)).sort();
     let h = '<p>A raça dá aumentos de habilidade, deslocamento, idiomas e traços.</p><div class="cp-cards">' +
       livro.map(n => cartao("race", n, n, esc(bonusTxt(RACES14[n][1]) + (n === "Meio-Elfo" ? " e +1 em outras duas" : "")), "Deslocamento " + String(RACES14[n][0]).replace(".", ",") + " m")).join("") + '</div>';
     if (outras.length || sat.length) h += linha(campo("Outras raças (fora do Livro do Jogador)", '<select data-s="race">' + op("", "—", S.race) + outras.map(n => op(n,n,S.race)).join("") + (sat.length ? '<optgroup label="Guia do Satomi">' + sat.map(n => op(n,n,S.race)).join("") + '</optgroup>' : "") + (RACA[S.race] ? op(S.race, S.race, S.race) : "") + '</select>'));

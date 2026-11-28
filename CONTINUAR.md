@@ -148,3 +148,21 @@ Publicado com os assistentes, o retrato e a multiclasse. O nome "Masmorra de Yso
 - A pedido do usuário, o mesmo artifact leva os modelos de ficha sobre imagens: `python3 ferramentas/bundle.py privado saida.html`, publicando junto (root = `escudo/`) `data/fichas-fundo.js` e `data/fichas-fundo-dnd.js`.
 - **Antes de cada publicação:** ler o artifact e confirmar que está privado. Se estiver compartilhado, não publicar com as artes. Os arquivos ficam no artifact entre versões: para voltar a link público, removê-los (`files` com null) e publicar com o modo `artifact`; conferir também o histórico de versões (a v24 tem as artes).
 - Continuam só no PC: raças do Satomi, tabelas de antecedentes (`criacao14.js`) e encontros.
+
+## Mais 8 modelos de Ordem sobre imagens (27/11/2026, só no PC)
+- Imagens em `Downloads/fichas` (mockups 1080x1350 de outros autores, uso pessoal; a de "deserto" mantém o crédito Art.Pancho). Viraram `data/fichas-fundo-op2.js` (carregado DEPOIS de `fichas-fundo.js`, em `<!--local-->`): espinhos, kemi, hexatombe, deserto (com 2ª página), mutilador, psikolera, ouro, dalmo. Opções novas no seletor "Modelo do PDF" (`fichas-op.js`).
+- Posições em `OPM` (`ficha-arte.js`), em pixels da imagem 1080x1350. Chaves novas: `cor`/`corTab`/`corAt`/`corDef`/`corAtk`/`cor2` (texto em fundo escuro), `cols`+`cw` (colunas Bônus/Treino/Outros), `atS`/`maxS`/`semMax`/`maxSz`, `atkN`; `jog`, `desl` e `conta` são opcionais.
+- Só "deserto" tem imagem de 2ª página. Nos outros, `ordemFundo` devolve `false` e `ordemP` faz o "Dossiê do agente" com a arte do site (função `dossie()`). Para dar 2ª página a outro modelo: pôr a imagem em `fundos.<modelo>[1]` e as chaves nex/limite/patente/notas/dt/pp/lim/cred/carga/evo*/item* no `OPM`.
+- Medidas conferidas só por amostra renderizada (pdf.js no Chrome), não com o PDF aberto no leitor final. Ajustar no `OPM` se algum campo ficar torto. Amostras em `amostras/ficha-op-*.pdf`.
+- Privado (artifact): publicar também `data/fichas-fundo-op2.js` junto (o nome já casa com o filtro "data/fichas-fundo" do `bundle.py`). Não publicado ainda.
+- Backup dos arquivos de antes: `../backup-antes-op2/`. 17 testes passaram.
+
+## Guia de Xyleff (28/11/2026)
+- `escudo/data/xyleff.js` (bloco `<!--local-->`, gerado do PDF; nunca no artifact/APK): 4 raças (entram na lista do Satomi com sufixo "(Xyleff)") e 11 classes (Lutador, Cozinheiro, Curandeiro, Shinobi, Xamã, Infiltrador, Invocador, Runomante, Forjador, Aventureiro, Mártir) na ficha D&D 5.5 e 5.0, nos assistentes e na multiclasse (Aventureiro não multiclassa). Características por nível com o texto do livro.
+- Xamã usa espaços de Pacto (tabela própria `pactTab`); Invocador e Mártir contam como meio-conjuradores (arredonda p/ cima). Aventureiro: salvaguardas à mão (duas à escolha).
+- Pendente: sistemas do guia (herbalismo, armas, materiais, críticos, talentos, bombas). Backups em `backup-antes-xyleff/`.
+- Artifact v25 (privado) com os 8 modelos de Ordem; sem o Xyleff (só no PC). Repositório GitHub escudo-do-mestre tornado PÚBLICO a pedido (28/11/2026).
+- Armas do guia (92, 8 famílias) no seletor de armas da ficha e talentos (36) num seletor em 'Características e talentos'; só no PC/artifact privado.
+- Guia: aba com rolagem de crítico bruto, forragear ramos, tabelas de bombas e materiais; seletor de bombas no equipamento; CA 12+Con do Petralith sem armadura.
+- Receitas herbáceas (23) estruturadas: estoque de ramos na aba Guia (salvo no navegador), marca as que dá para fazer e 'Fazer' gasta os ramos; seletor de receita no equipamento da ficha.
+- Equipamento inicial das 11 classes do Guia (mesmo painel 'Equipamento inicial' da ficha).
