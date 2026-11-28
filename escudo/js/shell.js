@@ -56,9 +56,9 @@ window.ESCUDO = window.ESCUDO || {};
     ["Início", [["inicio","Painel"]]],
     ["Jogador", [["fichas","Personagens"],["inventario","Inventário"],["grimorio","Grimório"]]],
     ["Mestre", [["campanhas","Campanhas"],["combate","Combate"],["encontros","Encontros"],["criaturas","Monstros e NPCs"],["itens","Criador de itens"],["notas","Anotações"],["mesa","Mesa virtual"]]],
-    ["Geral", [["biblioteca","Biblioteca"],["guia","Guia de Xyleff"],["config","Configurações"]]]
+    ["Geral", [["biblioteca","Biblioteca"],["config","Configurações"]]]
   ];
-  const usados = new Set(GRUPOS.flatMap(g => g[1].map(x => x[0])));
+  const usados = new Set(GRUPOS.flatMap(g => g[1].map(x => x[0])).concat(["guia"]));   // o Guia de Xyleff fica dentro da Biblioteca
   extras.filter(([k]) => !usados.has(k)).forEach(x => GRUPOS[3][1].splice(GRUPOS[3][1].length - 1, 0, x));
   const lado = document.createElement("aside");
   lado.className = "side"; lado.id = "side"; lado.setAttribute("aria-label", "Navegação");

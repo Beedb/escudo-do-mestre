@@ -65,7 +65,7 @@
   const main = document.createElement("main");
   main.id = "view-guia"; main.hidden = true;
   main.innerHTML = '<section class="panel" style="max-width:900px;margin:0 auto;padding:12px 16px">' +
-    '<h2>Guia de Xyleff</h2><p class="note">Sistemas do guia (conteúdo de fãs). Escolha uma seção ou busque em tudo.</p>' +
+    '<h2>Guia de Xyleff</h2><p class="note">Ferramentas e texto dos sistemas do guia (conteúdo de fãs). Os verbetes também estão na <a href="#biblioteca" data-bib-xyl>Biblioteca</a>, no sistema Guia de Xyleff.</p>' +
     '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"><select id="gd-sec" aria-label="Seção">' +
     '<option value="">Todas as seções (use a busca)</option>' + G.map(s => '<option value="' + s.id + '">' + esc(s.t) + ' (págs. ' + s.a + '–' + s.b + ')</option>').join("") +
     '</select><input type="search" id="gd-q" placeholder="Buscar: pólvora, adamante, bomba..." style="flex:1;min-width:200px"></div>' +

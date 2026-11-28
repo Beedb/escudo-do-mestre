@@ -1,10 +1,12 @@
 /* Aba Biblioteca (#biblioteca): consulta de espécies, classes, subclasses, antecedentes, talentos, magias, equipamento,
-   itens mágicos, monstros, condições e regras, separados por edição (5.5 = 2024, 5.0 = 2014).
+   itens mágicos, monstros, condições e regras, separados por sistema: D&D 5.5 (2024), D&D 5.0 (2014), Guia de Xyleff, Guia do Satomi,
+   Ordem Paranormal e Tormenta20.
    Cada verbete diz de onde veio: livro (protegido, uso pessoal), tabela resumida, conteúdo seu ou importado.
    Favoritos, histórico, comparação de dois verbetes e conteúdo próprio (com exportar/importar) ficam no navegador. */
 window.ESCUDO = window.ESCUDO || {};
 (function(){
   const D = ESCUDO.data || {}, L = D.livro || null, R = D.regras || null, DND = D.dnd || {}, CMB = D.combate || {};
+  const X = D.xyleff || null, XG = D.xyleffGuia || null, SAT = D.satomi || null, OP = D.op || null, OPP = D.opPoderes || {}, T20 = D.t20 || null;
   const K_FAV = "escudo-bib-fav", K_HIST = "escudo-bib-hist", K_MEU = "escudo-bib-meu-v1";
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -16,13 +18,23 @@ window.ESCUDO = window.ESCUDO || {};
     ["equipamento","Equipamento"],["itens","Itens mágicos"],["monstros","Monstros"],["condicoes","Condições"],["combate","Combate"],["regras","Regras"]];
   const CATN = Object.fromEntries(CATS);
   const EDN = {"2024":"5.5 (2024)", "2014":"5.0 (2014)", "":"Qualquer edição"};
+  /* sistemas: o filtro da biblioteca. "2024" e "2014" são o D&D; os outros só aparecem quando os dados existem */
+  const SIS = [["2024","D&D 5.5 (2024)","5.5"],["2014","D&D 5.0 (2014)","5.0"],["xyleff","Guia de Xyleff (D&D)","Xyl"],["satomi","Guia do Satomi (D&D)","Sat"],["op","Ordem Paranormal","OP"],["t20","Tormenta20","T20"]];
+  const SISN = Object.fromEntries(SIS.map(x => [x[0], x[1]])), SISC = Object.fromEntries(SIS.map(x => [x[0], x[2]]));
+  /* nomes das categorias em cada sistema (null = o sistema não tem) */
+  const CATSIS = {
+    op:{especies:null, subclasses:"Trilhas", antecedentes:"Origens", talentos:"Poderes", magias:"Rituais", itens:null, monstros:"Ameaças", condicoes:null, combate:null},
+    t20:{especies:"Raças", subclasses:null, antecedentes:"Origens", talentos:"Poderes", magias:null, itens:null, monstros:null, condicoes:null, combate:null}
+  };
+  const catN = k => (F.ed && CATSIS[F.ed] && CATSIS[F.ed][k]) || CATN[k];
   const LIC = {
     protegido:["Livro oficial", "Texto de livro com direitos autorais, guardado só para consulta pessoal."],
     tabela:["Tabela resumida", "Só os números de uma tabela do livro (nome, custo, peso, CA, PV...), sem o texto."],
     proprio:["Seu conteúdo", "Criado por você neste navegador."],
-    importado:["Importado", "Veio de um arquivo que você importou."]
+    importado:["Importado", "Veio de um arquivo que você importou."],
+    fas:["Conteúdo de fãs", "Material feito por fãs, guardado só para consulta pessoal."]
   };
-  const FONTE = {"2024":"Livro do Jogador 2024", "2014":"Livro do Jogador 2014"};
+  const FONTE = {"2024":"Livro do Jogador 2024", "2014":"Livro do Jogador 2014", xyleff:"Guia de Xyleff Sualky para Coisas Impensáveis", satomi:"Satomi's Guide to the World", op:"Ordem Paranormal RPG: livro básico", t20:"Tormenta20: livro básico"};
   const COMBATE = /^(Ação|Ação Bônus|Reação|Acerto Crítico|Ataques? de Oportunidade|Atacar|Ataque|Cobertura|Iniciativa|Surpresa|Dano|Jogada de (Ataque|Dano)|Resistência|Vulnerabilidade|Imunidade|Pontos de Vida|Salvaguarda Contra Morte|Estável|Morto|Inconsciente|Nocauteando|Limiar de Dano|Correr|Desengajar|Esquivar|Esconder|Ajudar|Preparar|Usar Objeto|Usar Magia|Influenciar|Analisar|Procurar|Encontro|Cura|Tipos de Dano|Teste de D20|Vantagem|Concentração)/;
 
   /* ---------- índice ---------- */
@@ -42,7 +54,7 @@ window.ESCUDO = window.ESCUDO || {};
   }
   function monta(){
     const E = [];
-    const add = (cat, ed, n, extra) => E.push(Object.assign({id: cat + "|" + ed + "|" + n, cat, ed, n, s:"", lv:null, lic:"protegido", fonte:FONTE[ed] || ""}, extra));
+    const add = (cat, ed, n, extra) => E.push(Object.assign({id: cat + "|" + ed + "|" + n, cat, ed: /^20/.test(ed) ? ed : "", sis: ed, n, s:"", lv:null, lic:"protegido", fonte:FONTE[ed] || ""}, extra));
     ["2024", "2014"].forEach(ed => {
       // espécies e raças
       if (L && L.racas && L.racas[ed]) Object.entries(L.racas[ed]).forEach(([n, r]) => add("especies", ed, n, {s: ed === "2024" ? "Espécie" : "Raça" + (r.subs ? " · " + Object.keys(r.subs).length + " sub-raças" : ""),
@@ -99,16 +111,104 @@ window.ESCUDO = window.ESCUDO || {};
       add("monstros", "2024", n, {lic:"tabela", fonte:"Livro dos Monstros 2024", lv: ndv, s:"ND " + nd + " · " + (TY[t] || t), nd, ca:+ca, pv:+pv,
         html: () => '<dl class="bib-dl"><dt>Tipo</dt><dd>' + esc(TY[t] || t) + '</dd><dt>Nível de desafio</dt><dd>' + esc(nd) + (CMB.CRXP && CMB.CRXP[nd] != null ? ' (' + CMB.CRXP[nd].toLocaleString("pt-BR") + ' XP)' : "") + '</dd><dt>Classe de Armadura</dt><dd>' + ca + '</dd><dt>Pontos de Vida</dt><dd>' + pv + '</dd></dl>' +
           '<p class="note">Aqui ficam só os números para o combate. Para um bloco completo, crie a criatura em Monstros e NPCs.</p><div class="bt"><button type="button" class="go" data-bib-luta="' + esc(n) + '|' + ca + '|' + pv + '">Pôr no combate</button></div>'}); });
+    sistemasExtras(add);
     return E;
+  }
+  /* ---------- Guia de Xyleff, Guia do Satomi, Ordem Paranormal e Tormenta20 ---------- */
+  const dl = rows => '<dl class="bib-dl">' + rows.filter(r => r[1] !== "" && r[1] != null).map(([a, b]) => '<dt>' + a + '</dt><dd>' + esc(b) + '</dd>').join("") + '</dl>';
+  const tabela = (cab, linhas) => '<div class="bib-tw"><table class="bib-tab"><thead><tr>' + cab.map(c => '<th>' + esc(c) + '</th>').join("") + '</tr></thead><tbody>' +
+    linhas.map(l => '<tr>' + l.map(c => '<td>' + esc(c) + '</td>').join("") + '</tr>').join("") + '</tbody></table></div>';
+  const AT = {for:"Força", des:"Destreza", con:"Constituição", int:"Inteligência", sab:"Sabedoria", car:"Carisma", agi:"Agilidade", pre:"Presença", vig:"Vigor"};
+  const asiTxt = r => r.asiTxt || Object.entries(r.asi || {}).map(([k, v]) => (AT[k] || k) + " " + (v > 0 ? "+" : "") + v).join(", ");
+  function racaHTML(r){
+    return dl([["Aumento de atributos", asiTxt(r)], ["Tamanho", r.tam], ["Deslocamento", r.v ? r.v + " m" : ""]]) +
+      (r.tr || []).map(([t, x]) => '<h4>' + esc(t) + '</h4>' + paras(x)).join("") +
+      (r.subs || []).map(sb => '<h3>' + esc(sb.n) + '</h3>' + (asiTxt(sb) ? '<p class="note">' + esc(asiTxt(sb)) + '</p>' : "") + (sb.tr || []).map(([t, x]) => '<h4>' + esc(t) + '</h4>' + paras(x)).join("")).join("");
+  }
+  function sistemasExtras(add){
+    /* Guia de Xyleff */
+    if (X){
+      const F0 = {lic:"fas"};
+      const grupos = {};
+      Object.entries(X.tx || {}).forEach(([k, txt]) => { const [cls, sub, lv, nome] = k.split("|"); const g = sub && sub !== cls ? cls + "|" + sub : cls; (grupos[g] = grupos[g] || {cls, sub: sub !== cls ? sub : "", f:[]}).f.push([+lv, nome, txt]); });
+      Object.entries(X.classes || {}).forEach(([cls, c]) => { if (!grupos[cls]) grupos[cls] = {cls, sub:"", f:((X.car || {}).base || {})[cls] ? X.car.base[cls].map(([lv, n]) => [lv, n, ""]) : []}; });
+      Object.values(grupos).forEach(g => { g.f.sort((a, b) => a[0] - b[0]);
+        const html = () => (g.sub ? "" : (c => c ? dl([["Dado de vida", "d" + c.hd], ["Salvaguardas", (c.saves || []).map(a => AT[a] || a).join(", ")], ["Subclasses", ((X.subs || {})[g.cls] || []).join(", ")]]) : "")((X.classes || {})[g.cls])) +
+          g.f.map(([lv, nome, txt]) => '<h4>Nível ' + lv + ' · ' + esc(nome) + '</h4>' + paras(txt)).join("");
+        if (g.sub) add("subclasses", "xyleff", g.sub, Object.assign({s: g.cls + " · a partir do nível " + (g.f[0] ? g.f[0][0] : "?"), lv: g.f[0] ? g.f[0][0] : null, dono: g.cls, html}, F0));
+        else add("classes", "xyleff", g.cls, Object.assign({s: "Classe nova · " + g.f.length + " características", html}, F0));
+      });
+      (X.talentos || []).forEach(t => add("talentos", "xyleff", t.n, Object.assign({s: t.cat || "Talento", html: () => (t.cat ? '<p class="note">' + esc(t.cat) + '</p>' : "") + paras(t.txt)}, F0)));
+      Object.entries(X.armas || {}).forEach(([g, L2]) => L2.forEach(([n, dano, tipo, props, maestria, peso, preco]) => add("equipamento", "xyleff", n, Object.assign({s: g.replace(/^Guia de Xyleff · /, "") + (dano && dano !== "—" ? " · " + dano : "") + " " + tipo,
+        html: () => dl([["Categoria", g.replace(/^Guia de Xyleff · /, "")], ["Dano", (dano && dano !== "—" ? dano + " " : "igual ao golpe desarmado, ") + tipo], ["Propriedades", props], ["Maestria", maestria], ["Peso", peso], ["Preço", preco]])}, F0))));
+      Object.entries(X.gear || {}).forEach(([g, L2]) => L2.forEach(([n, peso, preco, , desc]) => add("equipamento", "xyleff", n, Object.assign({s: g.replace(/^Guia de Xyleff · /, "") + (desc ? " · " + desc.split(" · ")[0] : ""),
+        html: () => dl([["Categoria", g.replace(/^Guia de Xyleff · /, "")], ["Efeito", desc], ["Peso", peso], ["Preço", preco]])}, F0))));
+      const XS = X.sist || {};
+      (XS.mats || []).forEach(m => add("equipamento", "xyleff", m.n, Object.assign({s: "Material · " + m.g + " · tier " + m.tier, html: () => dl([["Grupo", m.g], ["Tier", m.tier], ["Custo", m.custo], ["Dureza", m.dureza], ["Modificador", m.mod]]) + paras(m.desc)}, F0)));
+      (XS.mods || []).forEach(m => add("equipamento", "xyleff", m.n, Object.assign({s: "Modificação · " + m.custo, html: () => dl([["Custo", m.custo], ["Compatível com", m.compat], ["Efeito", m.efeito]]) + paras(m.desc)}, F0)));
+      (XS.bombas || []).forEach(b => add("equipamento", "xyleff", b.n, Object.assign({s: "Bomba · " + b.preco + (b.dano ? " · " + b.dano.dado + " " + b.dano.tipo : ""),
+        html: () => dl([["Preço", b.preco], ["CD de fabricação", b.cd], ["Raio", b.raio], ["Resistência", b.teste], ["Dano", b.dano ? b.dano.dado + " " + b.dano.tipo : ""], ["Bombinha", b.danoBombinha ? b.danoBombinha.dado + " " + b.danoBombinha.tipo : ""], ["Receita", b.receita]]) + paras(b.efeito) + (b.bombinha ? '<h4>Bombinha</h4>' + paras(b.bombinha) : "")}, F0)));
+      (XS.receitas || []).forEach(x => add("equipamento", "xyleff", x.n, Object.assign({s: "Receita herbácea · " + x.preco, html: () => dl([["Preço", x.preco], ["Ingredientes", x.ingTxt]]) + paras(x.ef)}, F0)));
+      (XS.props || []).forEach(x => add("regras", "xyleff", x.n, Object.assign({s: "Propriedade de arma", html: () => paras(x.txt)}, F0)));
+      (XS.maestrias || []).forEach(x => add("regras", "xyleff", x.n, Object.assign({s: "Maestria de arma", html: () => paras(x.txt)}, F0)));
+      (XS.regras || []).forEach(x => add(/combate/i.test(x.cat) ? "combate" : "regras", "xyleff", x.n, Object.assign({s: x.cat, html: () => paras(x.txt)}, F0)));
+      (XS.seq || []).forEach(x => add("regras", "xyleff", x.n, Object.assign({s: "Sequela ou traço inicial", html: () => paras(x.desc) + (x.mal ? '<h4>Malefício</h4>' + paras(x.mal) : "") + (x.ben ? '<h4>Benefício</h4>' + paras(x.ben) : "")}, F0)));
+      Object.entries(XS.crit || {}).forEach(([t, tb]) => add("combate", "xyleff", "Crítico brutal: " + t, Object.assign({s: "Tabela de crítico (d20)", html: () => tabela(["d20", "Efeito", "Regra"], tb.map(e => [e.r[0] === e.r[1] ? e.r[0] : e.r[0] + "–" + e.r[1], e.n, e.txt])) + '<p class="note">Tirando 20 na tabela, escolha qualquer resultado e role de novo para somar.</p>'}, F0)));
+      if ((XS.ramos || []).length) add("regras", "xyleff", "Ramos de ervas", Object.assign({s: "Herbalismo · tabela de forragear", html: () => tabela(["Cor", "d20", "Preço", "Descrição"], XS.ramos.map(x => [x.cor + " " + x.ic, x.dado, x.preco, x.desc]))}, F0));
+      (XG || []).forEach(g => add("regras", "xyleff", "Guia: " + g.t, Object.assign({s: "Capítulo do guia · págs. " + g.a + "–" + g.b, guia: true,
+        html: () => g.p.map(([pg, ...ps]) => '<h4>pág. ' + pg + '</h4>' + ps.map(x => '<p>' + esc(x) + '</p>').join("")).join("")}, F0)));
+    }
+    /* raças dos guias (o Satomi traz as do Xyleff marcadas com fonte) */
+    if (SAT) Object.entries(SAT).forEach(([n, r]) => { const xy = r.fonte === "Xyleff";
+      add("especies", xy ? "xyleff" : "satomi", n, {lic:"fas", s: "Raça" + (r.subs && r.subs.length ? " · " + r.subs.length + " sub-raças" : "") + (r.tam ? " · " + r.tam : ""), html: () => racaHTML(r)}); });
+    /* Ordem Paranormal */
+    if (OP){
+      const T = {lic:"tabela"}, SK = Object.fromEntries((OP.OSK || []).map(([k, n]) => [k, n]));
+      const pv = (a, at) => a ? a[0] + (at ? " + " + at : "") + " (+" + a[1] + (at ? " + " + at : "") + " a cada NEX)" : "";
+      Object.entries(OP.OCLS || {}).forEach(([cls, c]) => {
+        add("classes", "op", cls, Object.assign({s: "PV " + c.pv[0] + "+Vig · PE " + c.pe[0] + "+Pre · SAN " + c.san[0],
+          html: () => dl([["Pontos de vida", pv(c.pv, "Vigor")], ["Pontos de esforço", pv(c.pe, "Presença")], ["Sanidade", pv(c.san, "")], ["Perícias", c.txt], ["Proficiências", c.prof], ["Trilhas", (c.tr || []).join(", ")]]) +
+            ((OPP.classe || {})[cls] ? '<h4>Poderes de ' + esc(cls) + '</h4><p>' + esc(OPP.classe[cls].join(", ")) + '.</p>' : "")}, T));
+        (c.tr || []).forEach(t => add("subclasses", "op", t, Object.assign({s: "Trilha de " + cls, dono: cls, lv: 10,
+          html: () => '<p>Trilha de ' + esc(cls) + '.</p>' + ((OPP.trilha || {})[t] ? '<ul>' + OPP.trilha[t].map((h, i) => '<li>NEX ' + [10, 40, 65, 99][i] + '%: ' + esc(h) + '</li>').join("") + '</ul>' : "")}, T)));
+      });
+      Object.entries(OP.ORIG || {}).forEach(([n, [sk, poder]]) => add("antecedentes", "op", n, Object.assign({s: poder, html: () => dl([["Perícias treinadas", String(sk || "").split(" ").filter(Boolean).map(k => SK[k] || k).join(", ")], ["Poder", poder]])}, T)));
+      const pre = n => { const x = (OPP.pre || {})[n]; if (!x) return ""; return [x.at ? (AT[x.at[0]] || x.at[0]) + " " + x.at[1] : "", x.nex ? "NEX " + x.nex + "%" : "", x.poder ? x.poder : "", x.txt || ""].filter(Boolean).join(", "); };
+      Object.entries(OPP.classe || {}).forEach(([cls, L2]) => L2.forEach(n => add("talentos", "op", n, Object.assign({id: "talentos|op|" + cls + "|" + n, s: "Poder de " + cls + (pre(n) ? " · " + pre(n) : ""), html: () => dl([["Classe", cls], ["Pré-requisitos", pre(n) || "nenhum"]])}, T))));
+      (OPP.paranormais || []).forEach(([n, el, p]) => add("talentos", "op", n, Object.assign({s: "Poder paranormal · " + el, html: () => dl([["Elemento", el], ["Pré-requisito", p || "nenhum"]])}, T)));
+      (OPP.rituais || []).forEach(([n, el, c]) => add("magias", "op", n, Object.assign({lv: c, s: c + "º círculo · " + el, html: () => dl([["Círculo", c + "º"], ["Elemento", el]])}, T)));
+      Object.entries(OP.OWPN || {}).forEach(([g, L2]) => L2.forEach(([n, cat, dano, crit, alc, tipo, esp]) => add("equipamento", "op", n, Object.assign({id: "equipamento|op|" + g + "|" + n, s: "Arma " + g.toLowerCase() + " · " + dano + " " + tipo.toLowerCase(),
+        html: () => dl([["Tipo", g], ["Categoria", cat], ["Dano", dano + (OP.OWPN_ALT && OP.OWPN_ALT[n] ? " (" + OP.OWPN_ALT[n] + ")" : "")], ["Crítico", crit], ["Alcance", alc], ["Dano", tipo], ["Espaços", esp]])}, T))));
+      Object.entries(OP.OGEAR || {}).forEach(([g, L2]) => L2.forEach(([n, cat, esp]) => add("equipamento", "op", n, Object.assign({id: "equipamento|op|" + g + "|" + n, s: g + " · categoria " + cat, html: () => dl([["Grupo", g], ["Categoria", cat], ["Espaços", esp]])}, T))));
+      if (OP.PAT) add("regras", "op", "Patentes", Object.assign({s: "Limite de itens por categoria e crédito", html: () => tabela(["Patente", "Cat. I", "Cat. II", "Cat. III", "Cat. IV", "Crédito"], Object.entries(OP.PAT).map(([n, v]) => [n].concat(v)))}, T));
+      const OT = CMB.OPTYPES || {};
+      String(CMB.OPMON_RAW || "").split("\n").filter(Boolean).forEach(l => { const [n, vd, el, def, pv2] = l.split("|");
+        add("monstros", "op", n, Object.assign({lv: +vd, s: "VD " + vd + " · " + (OT[el] || el), html: () => dl([["Elemento", OT[el] || el], ["Valor de desafio", vd], ["Defesa", def], ["Pontos de vida", pv2]]) +
+          '<div class="bt"><button type="button" class="go" data-bib-luta="' + esc(n) + '|' + def + '|' + pv2 + '">Pôr no combate</button></div>'}, T)); });
+    }
+    /* Tormenta20 */
+    if (T20){
+      const T = {lic:"tabela"}, SK = Object.fromEntries((T20.TSK || []).map(([k, n]) => [k, n])), sk = l => (l || []).map(k => SK[k] || k).join(", ");
+      Object.entries(T20.RACAS || {}).forEach(([n, r]) => add("especies", "t20", n, Object.assign({s: "Raça · " + Object.entries(r.mod || {}).map(([k, v]) => k === "n" ? "+1 em " + v + " à escolha" : k.toUpperCase() + " " + (v > 0 ? "+" : "") + v).join(", "),
+        html: () => dl([["Atributos", Object.entries(r.mod || {}).map(([k, v]) => k === "n" ? "+1 em " + v + " atributos à escolha" : (AT[k] || k) + " " + (v > 0 ? "+" : "") + v).join(", ")]]) + (r.hab || []).map(([t, x]) => '<h4>' + esc(t) + '</h4>' + paras(x)).join("")}, T)));
+      Object.entries(T20.CLASSES || {}).forEach(([n, c]) => add("classes", "t20", n, Object.assign({s: "PV " + c.pv + " · PM " + c.pm + " por nível",
+        html: () => dl([["Pontos de vida", c.pv + " + Constituição (+" + c.pvn + " + Con por nível)"], ["Pontos de mana", c.pm + " por nível"], ["Perícias fixas", sk(c.fixas)], ["Perícias à escolha", c.extra + " entre " + sk(c.opc)], ["Proficiências", c.prof]]) +
+          (c.niveis ? '<ul>' + c.niveis.split("|").map(x => { const [lv, t] = x.split(":"); return '<li>Nível ' + lv + ': ' + esc(t) + '</li>'; }).join("") + '</ul>' : "")}, T)));
+      Object.entries(T20.ORIGENS || {}).forEach(([n, [pe, pod]]) => add("antecedentes", "t20", n, Object.assign({s: pod, html: () => dl([["Perícias", sk(pe)], ["Poderes", pod]]) + '<p class="note">A origem dá dois benefícios entre as perícias e poderes listados.</p>'}, T)));
+      Object.entries(T20.ARMAS || {}).forEach(([g, L2]) => L2.forEach(([n, dano, crit, alc, tipo, esp, per]) => add("equipamento", "t20", n, Object.assign({id: "equipamento|t20|" + g + "|" + n, s: "Arma " + g.toLowerCase() + " · " + dano + " " + tipo.toLowerCase(),
+        html: () => dl([["Categoria", g], ["Dano", dano], ["Crítico", crit], ["Alcance", alc], ["Tipo", tipo], ["Espaços", esp], ["Perícia", SK[per] || (per === "luta" ? "Luta" : per === "pont" ? "Pontaria" : per)]])}, T))));
+      [["Armadura", T20.ARMADURAS], ["Escudo", T20.ESCUDOS]].forEach(([g, O]) => Object.entries(O || {}).forEach(([n, [def, pen, esp]]) => add("equipamento", "t20", n, Object.assign({s: g + " · Defesa +" + def, html: () => dl([["Tipo", g], ["Bônus na Defesa", "+" + def], ["Penalidade de armadura", pen], ["Espaços", esp]])}, T))));
+      if ((T20.DEUSES || []).length) add("regras", "t20", "Deuses do Panteão", Object.assign({s: T20.DEUSES.length + " divindades", html: () => '<ul>' + T20.DEUSES.map(d => '<li>' + esc(typeof d === "string" ? d : d[0]) + '</li>').join("") + '</ul>'}, T));
+    }
   }
   function meus(){
     const E = [];
-    ler(K_MEU, []).forEach(m => E.push({id:"meu|" + m.id, meu:m.id, cat:m.cat, ed:m.ed || "", n:m.n, s:(m.lv != null && m.lv !== "" ? (m.cat === "magias" ? (+m.lv ? m.lv + "º círculo" : "Truque") : "Nível " + m.lv) + " · " : "") + (m.fonte || LIC[m.imp ? "importado" : "proprio"][0]),
+    ler(K_MEU, []).forEach(m => E.push({id:"meu|" + m.id, meu:m.id, cat:m.cat, ed:/^20/.test(m.ed || "") ? m.ed : "", sis:m.ed || "", n:m.n, s:(m.lv != null && m.lv !== "" ? (m.cat === "magias" ? (+m.lv ? m.lv + "º círculo" : "Truque") : "Nível " + m.lv) + " · " : "") + (m.fonte || LIC[m.imp ? "importado" : "proprio"][0]),
       lv: m.lv === "" || m.lv == null ? null : +m.lv, lic: m.imp ? "importado" : "proprio", fonte: m.fonte || "", html: () => paras(m.txt)}));
-    (ESCUDO.itens ? ESCUDO.itens.lista() : []).forEach(i => E.push({id:"item|" + i.id, cat:"itens", ed:"", n:i.name || "Sem nome", s:[i.type, i.rarity, i.attune ? "sintonização" : ""].filter(Boolean).join(" · "), lic:"proprio", fonte:"Criador de itens",
+    (ESCUDO.itens ? ESCUDO.itens.lista() : []).forEach(i => E.push({id:"item|" + i.id, cat:"itens", ed:"", sis:"", n:i.name || "Sem nome", s:[i.type, i.rarity, i.attune ? "sintonização" : ""].filter(Boolean).join(" · "), lic:"proprio", fonte:"Criador de itens",
       html: () => '<dl class="bib-dl">' + [["Tipo", [i.type, i.sub].filter(Boolean).join(", ")], ["Raridade", i.rarity], ["Sintonização", i.attune ? "Sim" + (i.attreq ? " (" + i.attreq + ")" : "") : "Não"], ["Cargas", i.charges ? i.charges + (i.recharge ? " · recarga: " + i.recharge : "") : ""], ["Peso", i.weight], ["Valor", i.value]].filter(r => r[1]).map(([a, b]) => '<dt>' + a + '</dt><dd>' + esc(b) + '</dd>').join("") + '</dl>' + paras(String(i.desc || "").replace(/\*\*/g, "")) + (i.flavor ? '<p class="note"><i>' + esc(i.flavor) + '</i></p>' : "") +
         '<div class="bt"><button type="button" data-bib-item="' + i.id + '">Abrir no criador de itens</button></div>'}));
-    (ESCUDO.criaturas ? ESCUDO.criaturas.lista() : []).forEach(m => E.push({id:"cri|" + m.id, cat:"monstros", ed:"", n:m.n || "Sem nome", s:["ND " + (m.nd || "?"), m.tipo, m.rel].filter(Boolean).join(" · "), lic:"proprio", fonte:"Monstros e NPCs", lv: m.nd ? (String(m.nd).includes("/") ? String(m.nd).split("/").reduce((a, b) => a / b) : +m.nd) : null,
+    (ESCUDO.criaturas ? ESCUDO.criaturas.lista() : []).forEach(m => E.push({id:"cri|" + m.id, cat:"monstros", ed:"", sis:"", n:m.n || "Sem nome", s:["ND " + (m.nd || "?"), m.tipo, m.rel].filter(Boolean).join(" · "), lic:"proprio", fonte:"Monstros e NPCs", lv: m.nd ? (String(m.nd).includes("/") ? String(m.nd).split("/").reduce((a, b) => a / b) : +m.nd) : null,
       html: () => (ESCUDO.criaturas.bloco ? ESCUDO.criaturas.bloco(m, false) : "") + '<div class="bt"><button type="button" data-bib-cri="' + m.id + '">Abrir em Monstros e NPCs</button></div>'}));
     return E;
   }
@@ -125,24 +225,33 @@ window.ESCUDO = window.ESCUDO || {};
   function esqueleto(){
     main.innerHTML = '<div class="bib-top"><h2>Biblioteca</h2><div class="bib-f">' +
       '<input type="search" id="bib-q" placeholder="Buscar por nome ou texto…" aria-label="Buscar na biblioteca">' +
-      '<select id="bib-ed" aria-label="Edição"><option value="">Todas as edições</option><option value="2024">D&amp;D 5.5 (2024)</option><option value="2014">D&amp;D 5.0 (2014)</option></select>' +
+      '<select id="bib-ed" aria-label="Sistema"><option value="">Todos os sistemas</option>' + sistemas().map(([v, t]) => '<option value="' + v + '">' + esc(t) + '</option>').join("") + '</select>' +
       '<select id="bib-lv" aria-label="Nível"></select>' +
       '<div class="bib-vis" role="radiogroup" aria-label="Mostrar">' + [["todos","Tudo"],["fav","★ Favoritos"],["hist","Vistos"],["meus","Meus"]].map(([v, t]) => '<label><input type="radio" name="bib-vis" value="' + v + '"> ' + t + '</label>').join("") + '</div>' +
       '<button type="button" id="bib-novo">+ Conteúdo próprio</button><button type="button" id="bib-exp">Exportar o meu</button><label class="pt-up btn">Importar<input type="file" id="bib-imp" accept=".json,application/json" hidden></label></div>' +
-      '<div class="bib-cats" role="tablist" aria-label="Categorias"><button type="button" role="tab" data-cat="">Tudo</button>' + CATS.map(([k, t]) => '<button type="button" role="tab" data-cat="' + k + '">' + t + '</button>').join("") + '</div></div>' +
+      '<div class="bib-cats" role="tablist" aria-label="Categorias"><button type="button" role="tab" data-cat="">Tudo</button>' + CATS.map(([k, t]) => '<button type="button" role="tab" data-cat="' + k + '">' + t + '</button>').join("") + '</div>' +
+      '<p class="bib-guia" id="bib-guia" hidden>Do Guia de Xyleff também: <a href="#guia">ferramentas do guia</a> (rolar crítico brutal, forragear ramos, receitas com o que você tem, bombas e preço de modificações).</p></div>' +
       '<div class="bib-body"><div class="bib-lista"><p class="bib-cont" id="bib-cont" role="status"></p><div id="bib-l" role="listbox" aria-label="Verbetes"></div></div><article class="bib-ver" id="bib-ver" tabindex="-1"></article></div><div class="msg" id="bib-msg" role="status"></div>';
     pronto = true;
   }
   const $ = id => document.getElementById(id);
   const fav = () => ler(K_FAV, []), hist = () => ler(K_HIST, []);
+  const sistemas = () => { const tem = new Set(todas().map(e => e.sis)); return SIS.filter(x => tem.has(x[0])).map(x => [x[0], x[1]]); };
+  /* troca os nomes das abas pelo vocabulário do sistema e esconde as que ele não tem */
+  function abas(){
+    const tem = new Set(todas().filter(e => !F.ed || e.sis === F.ed).map(e => e.cat));
+    main.querySelectorAll('.bib-cats [data-cat]').forEach(b => { const k = b.dataset.cat; if (!k) return; b.textContent = catN(k); b.hidden = !!F.ed && !tem.has(k); });
+    if (F.cat && !tem.has(F.cat) && F.ed){ F.cat = ""; }
+    const g = $("bib-guia"); if (g) g.hidden = !(F.ed === "xyleff" && (ESCUDO.extraViews || {}).guia);
+  }
   function filtrados(){
     const q = norm(F.q).trim(), fv = new Set(fav()), H = hist();
     let E = todas();
     if (F.vista === "fav") E = E.filter(e => fv.has(e.id));
     if (F.vista === "meus") E = E.filter(e => e.lic === "proprio" || e.lic === "importado");
     if (F.cat) E = E.filter(e => e.cat === F.cat);
-    if (F.ed) E = E.filter(e => !e.ed || e.ed === F.ed);
-    if (F.lv !== "" && F.lv != null) E = E.filter(e => e.lv != null && (F.cat === "monstros" ? faixaND(e.lv) === F.lv : String(e.lv) === F.lv));
+    if (F.ed) E = E.filter(e => !e.sis || e.sis === F.ed);
+    if (F.lv !== "" && F.lv != null) E = E.filter(e => e.lv != null && (F.cat === "monstros" ? (e.sis === "op" ? faixaVD(e.lv) : faixaND(e.lv)) === F.lv : String(e.lv) === F.lv));
     if (q){
       const peso = e => norm(e.n) === q ? 0 : norm(e.n).startsWith(q) ? 1 : norm(e.n).includes(q) ? 2 : 3;
       E = E.filter(e => norm(e.n).includes(q) || norm(e.s).includes(q) || (q.length > 3 && e.html && norm(e.html()).includes(q)));
@@ -152,10 +261,13 @@ window.ESCUDO = window.ESCUDO || {};
     return E;
   }
   const faixaND = v => v < 1 ? "0" : v <= 4 ? "1-4" : v <= 10 ? "5-10" : v <= 16 ? "11-16" : "17+";
+  const faixaVD = v => v <= 40 ? "vd40" : v <= 100 ? "vd100" : v <= 200 ? "vd200" : "vd201";
   function niveis(){
     const s = $("bib-lv"), c = F.cat;
-    let ops = [["", c === "magias" ? "Qualquer círculo" : c === "monstros" ? "Qualquer ND" : c === "subclasses" ? "Qualquer nível" : "Nível"]];
-    if (c === "magias") ops = ops.concat([["0","Truques"]], Array.from({length:9}, (_, i) => [String(i + 1), (i + 1) + "º círculo"]));
+    let ops = [["", c === "magias" ? "Qualquer círculo" : c === "monstros" ? (F.ed === "op" ? "Qualquer VD" : "Qualquer ND") : c === "subclasses" ? "Qualquer nível" : "Nível"]];
+    if (c === "magias" && F.ed === "op") ops = ops.concat(Array.from({length:4}, (_, i) => [String(i + 1), (i + 1) + "º círculo"]));
+    else if (c === "magias") ops = ops.concat([["0","Truques"]], Array.from({length:9}, (_, i) => [String(i + 1), (i + 1) + "º círculo"]));
+    else if (c === "monstros" && F.ed === "op") ops = ops.concat([["vd40","VD até 40"],["vd100","VD 41 a 100"],["vd200","VD 101 a 200"],["vd201","VD acima de 200"]]);
     else if (c === "monstros") ops = ops.concat([["0","ND menor que 1"],["1-4","ND 1 a 4"],["5-10","ND 5 a 10"],["11-16","ND 11 a 16"],["17+","ND 17 ou mais"]]);
     else if (c === "subclasses") ops = ops.concat([["1","Nível 1"],["2","Nível 2"],["3","Nível 3"]]);
     s.innerHTML = ops.map(([v, t]) => '<option value="' + v + '">' + t + '</option>').join("");
@@ -163,8 +275,8 @@ window.ESCUDO = window.ESCUDO || {};
   }
   function lista(){
     const E = filtrados(), fv = new Set(fav());
-    $("bib-cont").textContent = E.length ? E.length.toLocaleString("pt-BR") + " verbete" + (E.length > 1 ? "s" : "") + (F.cat ? " em " + CATN[F.cat] : "") : "";
-    $("bib-l").innerHTML = E.length ? E.slice(0, F.lim).map(e => '<button type="button" role="option" class="bib-it" data-id="' + esc(e.id) + '" aria-selected="' + (e.id === aberto) + '"><span><b>' + esc(e.n) + '</b>' + (fv.has(e.id) ? ' <i class="bib-star" aria-label="favorito">★</i>' : "") + '<small>' + esc((F.cat ? "" : CATN[e.cat] + " · ") + e.s) + '</small></span><em>' + (e.ed ? (e.ed === "2024" ? "5.5" : "5.0") : "") + '</em></button>').join("") +
+    $("bib-cont").textContent = E.length ? E.length.toLocaleString("pt-BR") + " verbete" + (E.length > 1 ? "s" : "") + (F.cat ? " em " + catN(F.cat) : "") + (F.ed ? " · " + SISN[F.ed] : "") : "";
+    $("bib-l").innerHTML = E.length ? E.slice(0, F.lim).map(e => '<button type="button" role="option" class="bib-it" data-id="' + esc(e.id) + '" aria-selected="' + (e.id === aberto) + '"><span><b>' + esc(e.n) + '</b>' + (fv.has(e.id) ? ' <i class="bib-star" aria-label="favorito">★</i>' : "") + '<small>' + esc((F.cat ? "" : catN(e.cat) + " · ") + e.s) + '</small></span><em>' + (e.sis ? SISC[e.sis] || "" : "") + '</em></button>').join("") +
       (E.length > F.lim ? '<button type="button" class="bib-mais" id="bib-mais">Mostrar mais ' + Math.min(150, E.length - F.lim) + '</button>' : "")
       : '<p class="bib-vazio">' + (F.vista === "fav" ? "Nenhum favorito ainda. Abra um verbete e marque ★." : F.vista === "hist" ? "Você ainda não abriu nenhum verbete." : F.vista === "meus" ? "Nenhum conteúdo seu. Use “+ Conteúdo próprio”, o criador de itens ou Monstros e NPCs." : !L && /^(talentos|magias|classes|subclasses|especies)$/.test(F.cat) ? "Sem o arquivo do livro (data/livro.js) esta categoria fica só com as tabelas." : "Nada encontrado com esses filtros.") + '</p>';
     main.querySelectorAll("[data-cat]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.cat === F.cat)));
@@ -172,7 +284,7 @@ window.ESCUDO = window.ESCUDO || {};
   }
   function verbete(e, comp){
     const ehFav = fav().includes(e.id), [lic, licT] = LIC[e.lic] || LIC.protegido;
-    return '<div class="bib-v"><header><span class="kicker">' + esc(CATN[e.cat] || e.cat) + (e.ed ? " · D&amp;D " + EDN[e.ed] : "") + '</span><h3>' + esc(e.n) + '</h3>' +
+    return '<div class="bib-v"><header><span class="kicker">' + esc((CATSIS[e.sis] && CATSIS[e.sis][e.cat]) || CATN[e.cat] || e.cat) + (e.sis && SISN[e.sis] ? " · " + esc(SISN[e.sis]) : "") + '</span><h3>' + esc(e.n) + '</h3>' +
       '<p class="bib-src"><span class="bib-lic bib-' + e.lic + '" title="' + esc(licT) + '">' + lic + '</span>' + (e.fonte ? ' ' + esc(e.fonte) : "") + '</p>' +
       (comp ? "" : '<div class="bt"><button type="button" id="bib-fav" aria-pressed="' + ehFav + '">' + (ehFav ? "★ Favorito" : "☆ Favoritar") + '</button>' +
         '<button type="button" id="bib-cmp">' + (cmp.length === 1 && cmp[0] !== e.id ? "Comparar com " + esc((acha(cmp[0]) || {}).n || "") : cmp.includes(e.id) ? "Tirar da comparação" : "Comparar") + '</button>' +
@@ -185,14 +297,14 @@ window.ESCUDO = window.ESCUDO || {};
     if (cmp.length === 2){ const a = acha(cmp[0]), b = acha(cmp[1]);
       if (a && b){ v.innerHTML = '<div class="bib-cmpbar"><b>Comparando</b><button type="button" id="bib-cmp-x">Fechar comparação</button></div><div class="bib-2">' + verbete(a, true) + verbete(b, true) + '</div>'; return; } cmp = []; }
     const e = aberto && acha(aberto);
-    v.innerHTML = e ? verbete(e) : '<div class="bib-intro"><h3>Consulta rápida</h3><p>Escolha uma categoria, filtre pela edição e abra um verbete. Use ★ para guardar os que você consulta sempre e “Comparar” para ver dois lado a lado.</p>' +
-      '<ul><li><span class="bib-lic bib-protegido">Livro oficial</span> texto de livro protegido, guardado para consulta pessoal.</li><li><span class="bib-lic bib-tabela">Tabela resumida</span> só números de tabela, sem texto do livro.</li><li><span class="bib-lic bib-proprio">Seu conteúdo</span> criado por você.</li><li><span class="bib-lic bib-importado">Importado</span> veio de um arquivo seu.</li></ul></div>';
+    v.innerHTML = e ? verbete(e) : '<div class="bib-intro"><h3>Consulta rápida</h3><p>Escolha o sistema e uma categoria e abra um verbete. Use ★ para guardar os que você consulta sempre e “Comparar” para ver dois lado a lado.</p>' +
+      '<ul><li><span class="bib-lic bib-protegido">Livro oficial</span> texto de livro protegido, guardado para consulta pessoal.</li><li><span class="bib-lic bib-tabela">Tabela resumida</span> só números de tabela, sem texto do livro.</li><li><span class="bib-lic bib-proprio">Seu conteúdo</span> criado por você.</li><li><span class="bib-lic bib-importado">Importado</span> veio de um arquivo seu.</li><li><span class="bib-lic bib-fas">Conteúdo de fãs</span> guias feitos por fãs (Xyleff, Satomi).</li></ul></div>';
   }
   function formulario(m){
     return '<form class="bib-form" id="bib-form"><h3>' + (m.id ? "Editar conteúdo próprio" : "Novo conteúdo próprio") + '</h3>' +
       '<label>Nome<input id="bf-n" required value="' + esc(m.n || "") + '"></label>' +
       '<div class="bib-f2"><label>Categoria<select id="bf-cat">' + CATS.filter(c => c[0] !== "itens").map(([k, t]) => '<option value="' + k + '"' + (m.cat === k ? " selected" : "") + '>' + t + '</option>').join("") + '</select></label>' +
-      '<label>Edição<select id="bf-ed"><option value="">Qualquer</option><option value="2024"' + (m.ed === "2024" ? " selected" : "") + '>5.5 (2024)</option><option value="2014"' + (m.ed === "2014" ? " selected" : "") + '>5.0 (2014)</option></select></label>' +
+      '<label>Sistema<select id="bf-ed"><option value="">Qualquer</option>' + SIS.map(([v, t]) => '<option value="' + v + '"' + (m.ed === v ? " selected" : "") + '>' + esc(t) + '</option>').join("") + '</select></label>' +
       '<label>Nível ou círculo<input id="bf-lv" type="number" min="0" max="30" value="' + esc(m.lv ?? "") + '"></label></div>' +
       '<label>Fonte (opcional)<input id="bf-fonte" value="' + esc(m.fonte || "") + '" placeholder="Ex.: minha campanha, homebrew do grupo"></label>' +
       '<label>Texto<textarea id="bf-txt" rows="10" placeholder="Um parágrafo por linha. “Nome. texto” deixa o começo em negrito.">' + esc(m.txt || "") + '</textarea></label>' +
@@ -205,14 +317,14 @@ window.ESCUDO = window.ESCUDO || {};
     if (window.matchMedia && window.matchMedia("(max-width: 820px)").matches) $("bib-ver").scrollIntoView?.({behavior:"smooth"});
   }
   function msg(m){ const t = $("bib-msg"); if (!t) return; t.textContent = m; clearTimeout(msgT); msgT = setTimeout(() => t.textContent = "", 5000); }
-  function render(){ if (!pronto) esqueleto(); $("bib-q").value = F.q; $("bib-ed").value = F.ed; niveis(); lista(); ver(); }
+  function render(){ if (!pronto) esqueleto(); if (F.ed && !SISN[F.ed]) F.ed = ""; $("bib-q").value = F.q; $("bib-ed").value = F.ed; abas(); niveis(); lista(); ver(); }
 
   main.addEventListener("input", e => {
     if (e.target.id === "bib-q"){ F.q = e.target.value; F.lim = 150; lista(); }
   });
   main.addEventListener("change", e => {
     const t = e.target;
-    if (t.id === "bib-ed"){ F.ed = t.value; salvaF(); lista(); }
+    if (t.id === "bib-ed"){ F.ed = t.value; F.lim = 150; salvaF(); abas(); niveis(); lista(); }
     else if (t.id === "bib-lv"){ F.lv = t.value; salvaF(); lista(); }
     else if (t.name === "bib-vis"){ F.vista = t.value; salvaF(); lista(); }
     else if (t.id === "bib-imp"){ const f = t.files[0]; t.value = ""; if (f) f.text().then(importa).catch(() => msg("Não deu para ler o arquivo.")); }
@@ -254,20 +366,23 @@ window.ESCUDO = window.ESCUDO || {};
     let o; try { o = JSON.parse(txt); } catch(e){ msg("O arquivo não é um JSON válido."); return; }
     const arr = Array.isArray(o) ? o : o && Array.isArray(o.itens) ? o.itens : null;
     if (!arr){ msg("Esse arquivo não tem conteúdo da biblioteca."); return; }
-    const L2 = ler(K_MEU, []), ok = arr.filter(x => x && typeof x.n === "string" && x.n.trim() && CATN[x.cat]).map(x => ({id:uid(), n:String(x.n).slice(0, 200), cat:x.cat, ed:["2024","2014"].includes(x.ed) ? x.ed : "", lv:x.lv === "" || x.lv == null || isNaN(+x.lv) ? "" : +x.lv, fonte:String(x.fonte || "").slice(0, 200), txt:String(x.txt || ""), imp:true, upd:Date.now()}));
+    const L2 = ler(K_MEU, []), ok = arr.filter(x => x && typeof x.n === "string" && x.n.trim() && CATN[x.cat]).map(x => ({id:uid(), n:String(x.n).slice(0, 200), cat:x.cat, ed:SISN[x.ed] ? x.ed : "", lv:x.lv === "" || x.lv == null || isNaN(+x.lv) ? "" : +x.lv, fonte:String(x.fonte || "").slice(0, 200), txt:String(x.txt || ""), imp:true, upd:Date.now()}));
     if (!ok.length){ msg("Nenhum verbete válido no arquivo."); return; }
     if (!grava(K_MEU, L2.concat(ok))){ msg("Não deu para salvar no navegador."); return; }
     F.vista = "meus"; lista(); msg(ok.length + " verbete(s) importado(s).");
   }
 
   document.addEventListener("escudo:tela", e => { if (e.detail.tela === "biblioteca") render(); });
+  /* o link do Guia de Xyleff abre a biblioteca já no sistema do guia */
+  document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-bib-xyl]")){ F.ed = "xyleff"; F.cat = ""; F.q = ""; salvaF(); if (pronto) render(); } }, true);
 
   ESCUDO.biblioteca = {
     total: () => todas().length,
     busca(q, n){ const t = norm(q).trim(); if (t.length < 2) return [];
       return todas().filter(e => norm(e.n).includes(t)).sort((a, b) => (norm(a.n).startsWith(t) ? 0 : 1) - (norm(b.n).startsWith(t) ? 0 : 1) || a.n.length - b.n.length).slice(0, n || 20)
-        .map(e => ({id:e.id, n:e.n, s:CATN[e.cat] + (e.ed ? " · " + (e.ed === "2024" ? "5.5" : "5.0") : "") + (e.s ? " · " + e.s : "")})); },
-    abrir(id){ const e = acha(id); if (!e) return; location.hash = "#biblioteca"; if (!pronto) esqueleto(); F.cat = e.cat; F.q = ""; F.vista = "todos"; render(); abre(id); },
+        .map(e => ({id:e.id, n:e.n, s:((CATSIS[e.sis] && CATSIS[e.sis][e.cat]) || CATN[e.cat]) + (e.sis && SISC[e.sis] ? " · " + SISC[e.sis] : "") + (e.s ? " · " + e.s : "")})); },
+    abrir(id){ const e = acha(id); if (!e) return; location.hash = "#biblioteca"; if (!pronto) esqueleto(); F.cat = e.cat; F.q = ""; F.vista = "todos"; if (F.ed && e.sis && e.sis !== F.ed) F.ed = e.sis; render(); abre(id); },
+    sistema(s){ if (!pronto) esqueleto(); F.ed = SISN[s] ? s : ""; F.q = ""; salvaF(); render(); },
     categoria(c){ if (!pronto) esqueleto(); F.cat = CATN[c] ? c : ""; F.q = ""; F.vista = "todos"; salvaF(); render(); },
     verbete: id => acha(id),
     magia(ed, nome){ return acha("magias|" + ed + "|" + nome); },
