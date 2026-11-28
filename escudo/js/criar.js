@@ -37,7 +37,7 @@ ESCUDO.criarPersonagem = function(F){
 
   let S, el;
   const novo = () => ({passo:0, cls:"", lvl:1, multi:[], sub:"", bg:"", species:"", subrace:"", idiomas:["",""], extraLang:"", metodo:"padrao", rol:null, val:{}, modo:"21", mais2:"", mais1:"",
-    skills:[], primSk:"", hvUsa:false, hv1:"", hv2:"", humSk:"", humFeat:"", maisFeats:[], elfSk:"", esp:[], eqCls:0, eqBg:0, xeq:[], magias:{}, align:"", jeito:[], name:"", player:"", aparencia:"", historia:""});
+    skills:[], primSk:"", hvUsa:false, hv1:"", hv2:"", humSk:"", humFeat:"", maisFeats:[], elfSk:"", satSk:[], esp:[], eqCls:0, eqBg:0, xeq:[], magias:{}, align:"", jeito:[], name:"", player:"", aparencia:"", historia:""});
   const mod = v => Math.floor((v - 10) / 2);
   const bgAbs = () => BG24[S.bg] ? BG24[S.bg][0].split(" ") : [];
   const bgSk = () => BG24[S.bg] ? BG24[S.bg][1].split(" ") : [];
@@ -52,7 +52,24 @@ ESCUDO.criarPersonagem = function(F){
   const skOps = x => x.cls === "Bardo" ? SKILLS.map(s => s[0]) : classSkills(x.cls, "2024");
   // Bárbaro 3+ (também como classe extra): Conhecimento Primordial, mais uma perícia da lista de Bárbaro do nível 1
   const temPrim = () => W.todas(S).some(x => x.cls === "Bárbaro" && x.lvl >= 3);
-  const jaTem = menos => new Set(bgSk().concat(menos === "cls" ? [] : S.skills, menos === "hum" ? [] : [S.humSk], menos === "elf" ? [] : [S.elfSk], menos === "prim" || !temPrim() ? [] : [S.primSk],
+  /* perícias das espécies do Guia do Satomi: as fixas entram sozinhas; "à sua escolha" vira seletor.
+     Se uma fixa repete uma do antecedente, ganha uma escolha no lugar dela. */
+  const SKRE = new RegExp(SKILLS.map(x => x[1]).concat(["Adestrar Animais"]).join("|"), "gi");
+  const skNome = n => { n = n.toLowerCase() === "adestrar animais" ? "lidar com animais" : n.toLowerCase(); const x = SKILLS.find(y => y[1].toLowerCase() === n); return x && x[0]; };
+  function satomiSk(){
+    const g = /^(.*) \((?:Satomi|Xyleff)\)$/.exec(S.species || ""), r = g && (ESCUDO.data.satomi || {})[g[1]], o = {fixas:[], esc:[]};
+    if (!r) return o;
+    r.tr.forEach(t => String(t[1]).split(/(?<=\.)\s+/).forEach(f => {
+      if (!/proficiência/i.test(f) || /dobrad/i.test(f)) return;
+      const l = [...new Set((f.match(SKRE) || []).map(skNome).filter(Boolean))], m = /proficiência em (uma|duas) (?:destas |dessas )?perícias?/i.exec(f);
+      if (m) for (let i = m[1].toLowerCase() === "duas" ? 2 : 1; i--;) o.esc.push({ops:l.length ? l : null, rot:l.length ? "Uma entre " + l.map(k => SKN[k]).join(", ") : "Perícia à sua escolha"});
+      else if (/ ou /.test(f) && /à sua escolha/i.test(f) && l.length > 1) o.esc.push({ops:l, rot:l.map(k => SKN[k]).join(" ou ")});
+      else l.forEach(k => { if (!o.fixas.includes(k)) o.fixas.push(k); });
+    }));
+    o.fixas.filter(k => bgSk().includes(k)).forEach(k => o.esc.push({ops:null, rot:"No lugar de " + SKN[k] + " (já vem do antecedente)"}));
+    return o;
+  }
+  const jaTem = menos => new Set(bgSk().concat(satomiSk().fixas, (S.satSk || []).filter((x,i) => menos !== "sat" + i), menos === "cls" ? [] : S.skills, menos === "hum" ? [] : [S.humSk], menos === "elf" ? [] : [S.elfSk], menos === "prim" || !temPrim() ? [] : [S.primSk],
     W.outras(S).map((x,i) => daSk(x) && menos !== "mc" + i ? x.skill : "")).filter(Boolean));
   const nSk = () => (CLASSES[S.cls] || {}).n || 0;
   const espDe = x => x.cls === "Ladino" ? (x.lvl >= 6 ? 4 : 2) : x.cls === "Bardo" && x.lvl >= 2 ? (x.lvl >= 9 ? 4 : 2) : 0;
@@ -128,6 +145,7 @@ ESCUDO.criarPersonagem = function(F){
     if (p === 4){
       if (S.skills.length < nSk()) f.push("escolha " + nSk() + " perícias da classe");
       if (S.species === "Elfo" && !S.elfSk) f.push("escolha a perícia de Elfo");
+      if (satomiSk().esc.some((x,i) => !(S.satSk || [])[i])) f.push("escolha as perícias da espécie");
       if (temPrim() && !S.primSk) f.push("escolha a perícia do Conhecimento Primordial");
       W.outras(S).forEach(x => { if (daSk(x) && !x.skill) f.push("escolha a perícia de " + x.cls + " (multiclasse)"); });
       if (S.esp.length < nEsp()) f.push("escolha " + nEsp() + " especializações");
@@ -228,6 +246,9 @@ ESCUDO.criarPersonagem = function(F){
     let h = '<h3>Perícias da classe: escolha ' + nSk() + ' (' + S.skills.length + '/' + nSk() + ')</h3><p class="cp-dica">Do antecedente você já tem: ' + fixas.map(k => SKN[k]).join(" e ") + '.</p><div class="cp-marcas">' +
       classSkills(S.cls, "2024").map(k => { const on = S.skills.includes(k), tem = jaTem("cls").has(k); return marca("skills", k, SKN[k], on, tem || (!on && S.skills.length >= nSk())); }).join("") + '</div>';
     if (S.species === "Elfo") h += '<h3>Elfo: Sentidos Aguçados</h3><div class="cp-row">' + campo("Perícia", selecao("elfSk", elfOps.map(k => [k, SKN[k], jaTem("elf").has(k)]), S.elfSk)) + '</div>';
+    const sat = satomiSk(); S.satSk = S.satSk || [];
+    if (sat.fixas.length || sat.esc.length) h += '<h3>' + esc(S.species) + ': perícias da espécie</h3>' + (sat.fixas.length ? '<p class="cp-dica">Já vêm com a espécie: ' + sat.fixas.map(k => SKN[k]).join(", ") + '.</p>' : "") +
+      (sat.esc.length ? '<div class="cp-row">' + sat.esc.map((x,i) => campo(esc(x.rot), selecao("satSk." + i, (x.ops || SKILLS.map(y => y[0])).map(k => [k, SKN[k], k !== S.satSk[i] && jaTem("sat" + i).has(k)]), S.satSk[i] || ""))).join("") + '</div>' : "");
     if (temPrim()) h += '<h3>Bárbaro: Conhecimento Primordial</h3><p class="cp-dica">No 3º nível de Bárbaro você ganha mais uma perícia da lista de Bárbaro do nível 1.</p><div class="cp-row">' + campo("Perícia", selecao("primSk", classSkills("Bárbaro", "2024").map(k => [k, SKN[k], k !== S.primSk && jaTem("prim").has(k)]), S.primSk)) + '</div>';
     W.outras(S).forEach((x,i) => { if (daSk(x)) h += '<h3>Multiclasse de ' + esc(x.cls) + ': uma perícia</h3><div class="cp-row">' + campo("Perícia", selecao("multi." + i + ".skill", skOps(x).map(k => [k, SKN[k], k !== x.skill && jaTem("mc" + i).has(k)]), x.skill)) + '</div>'; });
     if (nEsp()) h += '<h3>Especialização: escolha ' + nEsp() + ' (' + S.esp.length + '/' + nEsp() + ')</h3><div class="cp-marcas">' +
@@ -280,11 +301,12 @@ ESCUDO.criarPersonagem = function(F){
     const m = W.muda(S, k, v);
     if (m === "skill"){ S.skills = S.skills.filter(x => x !== v); return; }
     if (m){ if (/\.(lvl|sub)$/.test(k)) S.multi[+k.split(".")[1]].magias = {}; if (k === "lvl") S.magias = {}; S.esp = []; return; }
-    if (k.includes(".")){ const [a,b] = k.split("."); S[a][b] = v; } else S[k] = v;
+    if (k.includes(".")){ const [a,b] = k.split("."); (S[a] = S[a] || [])[b] = v; } else S[k] = v;
     if (k === "cls") Object.assign(S, {sub:"", skills:[], primSk:"", esp:[], eqCls:0, xeq:[], magias:{}, extraLang:"", multi:S.multi.filter(x => x.cls !== v)});
     if (k === "lvl" || k === "sub"){ S.magias = {}; S.esp = []; }
     if (k === "bg"){ Object.assign(S, {mais2:"", mais1:"", eqBg:0, esp:[]}); S.skills = S.skills.filter(x => !bgSk().includes(x)); if (bgSk().includes(S.humSk)) S.humSk = ""; if (bgSk().includes(S.elfSk)) S.elfSk = ""; if (bgSk().includes(S.primSk)) S.primSk = ""; const doBg = x => nomeF(x) === BG24[v][2] && !REPETE.includes(nomeF(x)); if (doBg(S.humFeat)) S.humFeat = ""; S.maisFeats = S.maisFeats.filter(x => !doBg(x)); }
-    if (k === "species") Object.assign(S, {subrace:"", hvUsa:false, hv1:"", hv2:"", humSk:"", humFeat:"", maisFeats:[], elfSk:"", esp:[]});
+    if (k === "species") Object.assign(S, {subrace:"", hvUsa:false, hv1:"", hv2:"", humSk:"", humFeat:"", maisFeats:[], elfSk:"", satSk:[], esp:[]});
+    if (k === "bg") S.satSk = [];
     if (k === "mais2" && S.mais1 === v) S.mais1 = "";
   }
   const d = n => 1 + Math.floor(Math.random() * n);

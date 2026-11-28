@@ -226,6 +226,9 @@
     else if (c.armor === "defesa") v = 10 + mod(c,"des");
     else v = baseAC + Math.min(mod(c,"des"), cap);
     if (nua && c.species === "Petralith (Xyleff)") v = Math.max(v, 12 + mod(c,"con"));   // Defesa sem Armadura da raça
+    // Colégio da Dança (5.5, Bardo 3+): Ginga Fascinante, sem armadura nem escudo = 10 + Des + Car
+    const bardo = (MC.tem(c) ? MC.lista(c) : [{cls:c.cls, lvl:c.lvl, sub:c.sub}]).find(x => x.cls === "Bardo");
+    if (c.ed === "2024" && nua && !c.shield && bardo && bardo.sub === "Colégio da Dança" && +bardo.lvl >= 3) v = Math.max(v, 10 + mod(c,"des") + mod(c,"car"));
     let matA = !nua && c.armor !== "defesa" && c.matArm ? +c.matArm.b || 0 : 0; const matE = c.shield && c.matEsc ? Math.max(-2, +c.matEsc.b || 0) : 0;
     if (matA < 0 && -matA > baseAC){ v = 10 + mod(c,"des"); matA = 0; }
     return v + matA + matE + (c.shield && !semBonusEscudo ? 2 : 0) + (+c.acMisc||0);
