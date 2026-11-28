@@ -131,14 +131,14 @@ ficha-arte.js (tema e render) e ficha-impressa.js.
 - Assistentes D&D 5.5, 5.0 e T20 montam multiclasse no passo da classe (`ESCUDO.multi.wiz`: `S.lvl` = nível da 1ª, `S.multi` = extras com sub/caminho/magias/perícia). Ordem não tem. Teste `testes/criar-multi.js` (16 testes no total, todos passando). Também dá para adicionar pela ficha (Identidade → Multiclasse). Proficiências, perícias novas e Ataque Extra são manuais. No limite de magias, a ficha confere só o total das classes.
 - Teste `testes/multi.js`. Cópia de antes: scratchpad `escudo-antes-multi` (temporária).
 
-## PLANO: próximos passos (pedidos em 27/11/2026; NÃO fazer até o usuário pedir)
-1. **Puxar os traços automaticamente** na ficha: raça/espécie, classe e subclasse (por nível, respeitando multiclasse), talentos e demais.
-   - Hoje: D&D mostra só nomes de características de classe (`data/caracteristicas.js`) e traços das raças Satomi; os traços das espécies/raças do Livro do Jogador não aparecem. T20 mostra habilidades de raça resumidas e nomes das de classe.
-   - Ponto de partida (só olhado, nada alterado): no texto do LdJ 2024 há cabeçalhos "Nível N: Nome" (415) e blocos "Traços de <espécie>"; no 2014, "TRAÇOS RACIAIS DOS ..." e títulos em maiúsculas; na T20, "Nome. texto" e poderes em marcadores "•".
-2. **Ícone para cada dado** no painel Dados (d4, d6, d8, d10, d12, d20, d100). Hoje só o d20 tem ícone. Ver `js/dados.js`.
-3. **Rolar a magia pela lista de magias** da ficha (clicar na magia e rolar ataque/dano/cura dela).
-4. **Puxar por padrão os idiomas da raça/espécie** na ficha (e nos assistentes, onde ainda faltar).
-5. **Assistente D&D 5.5: pedir a perícia do Conhecimento Primordial** (Bárbaro 3+, inclusive como classe extra na multiclasse). É uma perícia a mais, da lista de perícias de Bárbaro do nível 1 (LdJ 2024). Hoje o assistente não pede. Em `js/criar.js`.
+## PLANO de 27/11/2026: os 5 itens FEITOS (28/11/2026)
+- Textos dos Livros do Jogador 2024 e 2014 em `escudo/data/livro.js` (1,6 MB, bloco `<!--local-->`, fora do GitHub público pelo `.gitignore`), gerado por `escudo/ferramentas/livros/gerar.py` a partir dos PDFs (pendrive `AS_0-05/Eu/RPG/Sistemas/DnD/Livros/`; precisa de pdftotext e node). Extratores: `classes24.py` (415 características, 0 faltando), `classes14.py` (329, inclui as de subclasse com nível lido do texto), `racas.py` (espécies 2024 com linhagens transcritas à mão; raças e sub-raças 2014), `talentos.py` (75 de 2024, 42 de 2014), `magias.py` (391 de 2024, 361 de 2014, com ataque/salvaguarda/dano/cura/aumento por círculo/truque por nível).
+1. **Traços automáticos:** 'Características e talentos' mostra traços da espécie/raça e da linhagem/sub-raça, características de classe e subclasse por nível (cada classe da multiclasse) e talentos (o de origem e os nomes escritos na caixa), cada um abrindo com o texto do livro. Na 5.0 as da subclasse vêm do livro e tiram os marcadores 'Característica de X'. Ficha impressa e PDF continuam só com os nomes. Xyleff usa o texto do guia.
+2. **Ícone para cada dado** (contornos SVG em `js/dados.js`).
+3. **Rolar magia:** bloco 'Rolar magia' no fim da seção Magia lista as magias escritas nas caixas que o livro tem; abre o texto, rola ataque (com dano), dano com a CD da salvaguarda ou cura (+ modificador quando o livro manda), escolhe o círculo para o aumento, truque sobe nos níveis 5/11/17. Atributo: o da classe cuja lista tem a magia.
+4. **Idiomas:** `js/idiomas.js` (`ESCUDO.idiomas`). A ficha preenche 'Idiomas' enquanto o campo está vazio ou com o texto automático (2024: Comum e mais 2 à escolha; 2014: idioma da raça; Satomi/Xyleff: lido do traço; Druídico e Gíria dos Ladrões pela classe). Assistente 5.0 lê os idiomas das raças do Satomi/Xyleff; o 5.5 soma os delas.
+5. **Conhecimento Primordial** no assistente 5.5 (Bárbaro 3+, também como classe extra).
+- Teste novo `testes/livro.js`. Falta (limitação dos PDFs): algumas magias de 2014 não estão no PDF em português (Luzes Dançantes, Reparar, Identificar...) e as de Xanathar/Tasha não têm texto.
 
 ## Artifact v23 (27/11/2026)
 Publicado com os assistentes, o retrato e a multiclasse. O nome "Masmorra de Ysolde" sai só no artifact (`TROCAS_ARTIFACT` em `ferramentas/bundle.py`; o nome padrão lá é "Minha campanha"); o PC mantém. 16 testes ok. APK continua 1.2.

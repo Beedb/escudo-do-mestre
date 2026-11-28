@@ -319,10 +319,18 @@
     ? '<span class="o rl ' + cls + '" data-out="' + id + '" role="button" tabindex="0" title="Clique para rolar"></span>'
     : '<span class="o ' + cls + '" data-out="' + id + '"></span>';
 
+  /* idiomas da espécie/raça e da classe: preenche enquanto o campo está vazio ou ainda tem o texto automático */
+  function idiomasAuto(c){
+    if (!ESCUDO.idiomas || (c.ed !== "2024" && c.ed !== "2014") || (!c.species && !c.cls)) return;
+    const r = ESCUDO.idiomas(c.ed, c.species, c.subrace, MC.tem(c) ? MC.lista(c).map(x => x.cls) : [c.cls]);
+    const t = r.fixos.join(", ") + (r.mais ? " e mais " + r.mais + " à escolha" : "");
+    if (!(c.langs || "").trim() || c.langs === c._langsAuto){ c.langs = t; c._langsAuto = t; }
+  }
   function renderSheet(){
     if (C().ed === "op") return opRender(C());
     if (C().ed === "t20") return T20.render(C());
     const c = C(), ed = c.ed, d = cd(c);
+    idiomasAuto(c);
     const bgs = ed === "2024" ? Object.keys(BG24) : Object.keys(BG14);
     const sp = ed === "2024" ? Object.keys(SPECIES24) : Object.keys(RACES14);
     const clsSk = classSkills(c.cls, ed);
@@ -431,7 +439,7 @@
           : (sl.row.map((n,i) => '<div class="sl"><span>' + (i+1) + 'º</span>' + boxes(String(i+1), n, c) + '</div>').join("") || (sl.pacto ? "" : '<p class="note">Sem espaços de magia neste nível.</p>')) + (sl.pacto ? pactoHTML(sl.pacto) : "")) + '</div>' +
         '<p class="note" data-out="maglim"></p>' + subSpellsHTML(c) +
         '<div class="g spl">' + ["Truques"].concat(Array.from({length:maxLv}, (_,i) => (i+1) + "º círculo")).map((t,i) =>
-          '<div class="sp w3"><label>' + t + '<textarea data-k="spells.' + i + '" rows="2">' + esc(c.spells[i] || "") + '</textarea></label>' + spellPick(c, i) + '</div>').join("") + '</div></section>';
+          '<div class="sp w3"><label>' + t + '<textarea data-k="spells.' + i + '" rows="2">' + esc(c.spells[i] || "") + '</textarea></label>' + spellPick(c, i) + '</div>').join("") + '</div>' + magiasRolarHTML(c) + '</section>';
     }
 
     // resto
@@ -523,7 +531,7 @@
 
   const {calc: opCalc, OCLS, opDefaults, oat, osk, opRender, opCompute, opRoll, opClick, opApplyOrigin, opApplyClass, opMarkdown, porArma: opPorArma, porItem: opPorItem} = ESCUDO.fichaOP({$, esc, sg, listSel, pickSel, save, mod, prof, withEmpty, inp, num, sel, out, renderSheet, setOut, compute, toast, opPick: (c, k) => opPickHTML(c, k), feats: c => featHTML(c)});
 
-  const {featHTML, limitText, arcana, subSpellsHTML, opPickHTML, addLine, rolledHP, hpRollsHTML, restHTML, spellPick, addSpell, startHTML, extraClick, helpHTML, limitsOf, take: pegarEquip, addEquip: porEquip, wear: vestir, opState} = ESCUDO.fichaExtras({$, esc, num, C, cd, cd1, dados, usadosHD, conjuradores, circuloDe, mod, hpMax, renderSheet, toast, addWeapon, WPN, GEAR});
+  const {featHTML, magiasRolarHTML, limitText, arcana, subSpellsHTML, opPickHTML, addLine, rolledHP, hpRollsHTML, restHTML, spellPick, addSpell, startHTML, extraClick, helpHTML, limitsOf, take: pegarEquip, addEquip: porEquip, wear: vestir, opState} = ESCUDO.fichaExtras({$, esc, num, C, cd, cd1, dados, usadosHD, conjuradores, circuloDe, mod, hpMax, renderSheet, toast, addWeapon, WPN, GEAR});
 
   const T20 = ESCUDO.fichaT20({$, esc, sg, listSel, pickSel, save, withEmpty, inp, num, sel, out, renderSheet, setOut, compute, toast});
 
@@ -615,7 +623,7 @@
     if ((k === "species" || k === "ed") && e.type === "change"){ c._o_subrace = false; if (c.subrace && !subrList(c).some(x => x[0] === c.subrace)) c.subrace = ""; }
     if (k === "ed" && e.type === "change"){ c._o_species = c._o_bg = false; }
     if (t.dataset.list && t.tagName === "SELECT"){ if (k === "bg" && v !== "__outra" && c.ed !== "op") applyBgSkills(c); if (k === "origem" && v !== "__outra") opApplyOrigin(c); renderSheet(); if (c["_o_" + k]) document.querySelector('.other-in[data-k="' + k + '"]')?.focus(); return; }
-    if (e.type === "change" && (STRUCT.includes(k) || k === "deus" || (MC.tem(c) && /^(base|bonus|bgasi)\./.test(k)))) renderSheet(); else compute();
+    if (e.type === "change" && (STRUCT.includes(k) || k === "deus" || /^spells\./.test(k) || (MC.tem(c) && /^(base|bonus|bgasi)\./.test(k)))) renderSheet(); else compute();
   }
   function applyBgSkills(c){
     const s = c.ed === "2024" ? (BG24[c.bg]||[])[1] : BG14[c.bg];

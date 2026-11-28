@@ -15,7 +15,7 @@ ESCUDO.fichaImpressa = function(F){
   const table = (head, rows, blank) => '<table><thead><tr>' + head.map(h => '<th>' + h + '</th>').join("") + '</tr></thead><tbody>' +
     rows.concat(Array.from({length: Math.max(0, blank - rows.length)}, () => head.map(() => ""))).map(r => '<tr>' + r.map(x => '<td>' + x + '</td>').join("") + '</tr>').join("") + '</tbody></table>';
   const row = (dot, nome, sub, val) => '<li><i class="pf-o' + dot + '"></i><span>' + nome + (sub ? ' <small>' + sub + '</small>' : "") + '</span><b>' + val + '</b></li>';
-  const features = c => featHTML(c).replace(/<details class="howto"><summary>/g, '<div class="pf-feat"><p>').replace(/<\/summary>/g, '</p>').replace(/<\/details>/g, '</div>').replace(/<p class="note">.*?<\/p>/g, "");
+  const features = c => featHTML(c).replace(/<details class="lt"><summary>(.*?)<\/summary>[\s\S]*?<\/details>/g, "$1").replace(/<details class="howto"><summary>/g, '<div class="pf-feat"><p>').replace(/<\/summary>/g, '</p>').replace(/<\/details>/g, '</div>').replace(/<p class="note">.*?<\/p>/g, "");
   const head = (c, sub, fields) => '<header class="pf-head">' + (c.img ? '<img src="' + c.img + '" alt="">' : "") +
     '<div class="pf-name"><h1>' + esc(c.name || "Sem nome") + '</h1><p>' + esc(sub.filter(Boolean).join(" · ")) + '</p></div>' +
     '<dl>' + fields.map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + (has(v) ? esc(v) : "&nbsp;") + '</dd></div>').join("") + '</dl></header>';

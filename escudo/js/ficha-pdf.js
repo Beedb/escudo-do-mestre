@@ -11,7 +11,7 @@ ESCUDO.fichaPDF = function(F){
 
   /* texto automático das características, sem HTML */
   function featText(c){
-    const d = document.createElement("div"); d.innerHTML = featHTML(c);
+    const d = document.createElement("div"); d.innerHTML = featHTML(c); d.querySelectorAll("details.lt").forEach(x => x.replaceWith(x.querySelector("summary").textContent));
     return [...d.querySelectorAll("li")].map(li => li.textContent.trim()).join("\n");
   }
   const plain = s => String(s ?? "").replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#{1,6}\s+/gm, "").trim();

@@ -55,7 +55,7 @@ function dnd(sis, raizCls, passoClasse){
     qa('[data-m^="mmagia."]').length && ["0","1"].forEach(n => marcar("mmagia.1." + n)); magias = Math.max(magias, qa('[data-m^="mmagia."]:checked').length);
     if (q('[data-s="name"]')) digita('[data-s="name"]', "Teste MC " + sis);
     ["idiomas","racaSk","troca"].forEach(k => qa('[data-s^="' + k + '."]').forEach(e => { if (!e.value) livre('[data-s="' + e.dataset.s + '"]'); }));
-    ["humSk","humFeat","elfSk"].forEach(k => { if (q('[data-s="' + k + '"]') && !q('[data-s="' + k + '"]').value) livre('[data-s="' + k + '"]'); });
+    ["humSk","humFeat","elfSk","primSk"].forEach(k => { if (q('[data-s="' + k + '"]') && !q('[data-s="' + k + '"]').value) livre('[data-s="' + k + '"]'); });
     qa('[data-s^="armas."]').forEach(e => { if (!e.value) livre('[data-s="' + e.dataset.s + '"]'); });
     if (q('[data-a="avancar"]').disabled) throw new Error("preso: " + aviso());
     clica('[data-a="avancar"]');

@@ -6,6 +6,16 @@
   let log = [];
   try { log = JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ log = []; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(log.slice(0, 40))); } catch(e){} };
+  /* um ícone (contorno) para cada dado */
+  const ICONE_DADO = n => '<svg class="d20i" viewBox="0 0 24 24" aria-hidden="true">' + ({
+    4:'<path d="M12 2.5L21.5 20h-19z"/><path d="M12 2.5V14.5M12 14.5L2.5 20M12 14.5L21.5 20"/>',
+    6:'<path d="M12 2.5l8.5 4.5v10L12 21.5 3.5 17V7z"/><path d="M3.5 7L12 11.5 20.5 7M12 11.5v10"/>',
+    8:'<path d="M12 2l8 10-8 10-8-10z"/><path d="M4 12h16M12 2l-3.5 10L12 22l3.5-10z"/>',
+    10:'<path d="M12 2l8.5 8.2L12 22 3.5 10.2z"/><path d="M12 2L8 11.5 12 14l4-2.5zM3.5 10.2L8 11.5M20.5 10.2L16 11.5M12 14v8"/>',
+    12:'<path d="M12 2l9.5 6.9-3.6 11.1H6.1L2.5 8.9z"/><path d="M12 6.5l4.3 3.1-1.6 5H9.3l-1.6-5z"/><path d="M12 2v4.5M21.5 8.9l-5.2.7M17.9 20l-3.2-5.4M6.1 20l3.2-5.4M2.5 8.9l5.2.7"/>',
+    20:'<path d="M12 2l8.7 5v10L12 22l-8.7-5V7z"/><path d="M12 7.2l4.4 7.4H7.6z"/><path d="M12 2v5.2M3.3 7l4.3 7.6M20.7 7l-4.3 7.6M7.6 14.6L12 22l4.4-7.4"/>',
+    100:'<path d="M8 3l6 5.8L8 18 2 8.8z"/><path d="M8 3L5.3 9.6 8 11.4l2.7-1.8zM8 11.4V18"/><path d="M16 6l6 5.8L16 21l-6-9.2z"/><path d="M16 6l-2.7 6.6 2.7 1.8 2.7-1.8zM16 14.4V21"/>'
+  }[n] || '') + '</svg>';
 
   const el = document.createElement("div");
   el.innerHTML =
@@ -16,7 +26,7 @@
         '<label><input type="radio" name="dzm" value="dis"> Desvantagem</label>' +
         '<label><input type="radio" name="dzm" value="" checked> Normal</label>' +
         '<label><input type="radio" name="dzm" value="adv"> Vantagem</label></div>' +
-      '<div class="dz-dice">' + [4,6,8,10,12,20,100].map(n => '<button type="button" data-dz="1d' + n + '">' + (n === 20 ? '<svg class="d20i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z"/><path d="M12 7.2l4.4 7.4H7.6z"/><path d="M12 2v5.2M3.3 7l4.3 7.6M20.7 7l-4.3 7.6M7.6 14.6L12 22l4.4-7.4"/></svg> ' : '') + 'd' + n + '</button>').join("") + '</div>' +
+      '<div class="dz-dice">' + [4,6,8,10,12,20,100].map(n => '<button type="button" data-dz="1d' + n + '">' + ICONE_DADO(n) + ' ' + 'd' + n + '</button>').join("") + '</div>' +
       '<form class="dz-free" id="dz-free"><input id="dz-expr" placeholder="2d6+3, 1d20+5, 4d6…" autocomplete="off" aria-label="Expressão de dados"><button type="submit" class="go">Rolar</button></form>' +
       '<p class="dz-hint">Na ficha, clique em qualquer número (perícia, salvaguarda, ataque, dano, iniciativa) para rolar.</p>' +
       '<ol class="dz-log" id="dz-log" aria-live="polite"></ol>' +

@@ -51,23 +51,65 @@ ESCUDO.fichaExtras = function(F){
       (c.ed === "2024" ? '<p class="note">Na 5.5 os aumentos de atributo vêm do antecedente: os do livro não são aplicados.</p>' : escolha ? '<p class="note">Bônus à escolha (ponha na linha Racial): ' + esc(escolha) + '</p>' : "") +
       (r.subs.length && !sub ? '<p class="note">Esta raça tem sub-raças: escolha uma.</p>' : "") + '</details>';
   }
-  /* características que o nível já dá (só os nomes) */
+  /* textos dos Livros do Jogador (data/livro.js): cada característica abre e mostra o texto */
+  const LV = () => ESCUDO.data.livro;
+  const nrm = t => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s*\(.*?\)/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  const paras = t => String(t || "").split(/\n+/).filter(x => x.trim()).map(x => "<p>" + esc(x) + "</p>").join("");
+  /* uma linha da lista: com texto vira um <details class="lt"> que abre */
+  const item = (rot, nome, txt) => txt
+    ? '<li class="lti"><details class="lt"><summary><b>' + rot + '</b> ' + esc(nome) + '</summary><div class="ltx">' + paras(txt) + '</div></details></li>'
+    : '<li><b>' + rot + '</b> ' + esc(nome) + '</li>';
+  function textoClasse(ed, cls, sub, lvl, nome){
+    const X = ESCUDO.data.xyleff, T = ((LV() || {}).classes || {})[ed] || {};
+    if (X && X.texto && X.texto[cls + "|" + lvl + "|" + nome]) return X.texto[cls + "|" + lvl + "|" + nome];
+    const k = cls + "|" + (sub || "") + "|";
+    if (T[k + lvl + "|" + nome]) return T[k + lvl + "|" + nome];
+    const n = nrm(nome), cand = Object.keys(T).filter(x => x.startsWith(k) && nrm(x.split("|")[3]) === n);
+    return T[cand.find(x => x.split("|")[2] == lvl) || cand[0]] || "";
+  }
+  /* traços da espécie (2024) ou da raça e sub-raça (2014) do Livro do Jogador */
+  function racaHTML(c){
+    const R = (((LV() || {}).racas || {})[c.ed] || {})[c.species];
+    if (!R) return "";
+    const sub = (R.subs || {})[c.subrace];
+    const linhas = R.tr.map(([n, t]) => item(esc(n) + ":", "", t).replace("</b> </summary>", "</b></summary>"));
+    if (sub) (Array.isArray(sub) ? sub : [[c.subrace, sub]]).forEach(([n, t]) => linhas.push(item(esc(n) + ":", "", t).replace("</b> </summary>", "</b></summary>")));
+    return '<details class="howto"><summary>Traços de ' + esc(c.species) + (sub ? ", " + esc(c.subrace) : "") + ' (Livro do Jogador ' + c.ed + ')</summary><ul>' + linhas.join("") + '</ul>' +
+      (R.subs && Object.keys(R.subs).length && !sub ? '<p class="note">Escolha a ' + (c.ed === "2024" ? "linhagem" : "sub-raça") + ' para ver os traços dela.</p>' : "") + '</details>';
+  }
+  /* talentos: o de origem (2024) e os nomes de talento escritos na caixa de características */
+  function talentosHTML(c){
+    const T = (((LV() || {}).talentos || {})[c.ed]) || {};
+    const nomes = Object.keys(T);
+    if (!nomes.length) return "";
+    const achados = [];
+    const poe = n => { const k = nomes.find(x => nrm(x) === nrm(n)); if (k && !achados.includes(k)) achados.push(k); };
+    if (c.ed === "2024") String(c.feat || featOf24(c)).split(/\s*\+\s*/).forEach(poe);
+    const livre = nrm(c.feats);
+    nomes.filter(n => nrm(n).length > 4 && new RegExp("(^| )" + nrm(n) + "( |$)").test(livre)).forEach(poe);
+    if (!achados.length) return "";
+    return '<details class="howto"><summary>Talentos (' + achados.length + ')</summary><ul>' +
+      achados.map(n => item(esc(n), T[n].cat ? "· " + T[n].cat : "", T[n].txt)).join("") + '</ul></details>';
+  }
+  const featOf24 = c => { const b = (ESCUDO.data.dnd.BG24 || {})[c.bg]; return b ? b[2] : ""; };
+  /* características que o nível já dá, com o texto do livro */
   function featHTML(c){
-    return satomiHTML(c) + (MC.tem(c) ? MC.lista(c).map(x => classeHTML(MC.vista(c, x), x.cls)).join("") : classeHTML(c));
+    const d = c.ed !== "op" && c.ed !== "t20";
+    return satomiHTML(c) + (d ? racaHTML(c) : "") + (MC.tem(c) ? MC.lista(c).map(x => classeHTML(MC.vista(c, x), x.cls)).join("") : classeHTML(c)) + (d ? talentosHTML(c) : "");
   }
   function classeHTML(c, nomeCls){
-    const XY = ESCUDO.data.xyleff;
     const T = ESCUDO.data.caracteristicas, op = c.ed === "op";
     const lvl = op ? +c.nex || 5 : c.lvl;
     const base = op ? T.op[c.cls] : ((T[c.ed] || {})[c.cls] || {}).base;
-    const subc = op ? null : (((T[c.ed] || {})[c.cls] || {}).sub || {})[c.sub];
+    let subc = op ? null : (((T[c.ed] || {})[c.cls] || {}).sub || {})[c.sub];
     const trilha = op ? (ESCUDO.data.opPoderes.trilha[c.trilha] || []).map((n, i) => [[10,40,65,99][i], "Trilha: " + n]) : [];
     if (!base) return c.cls === "Artífice" ? '<p class="note">As características do Artífice não estão na ficha: anote pelo Tasha.</p>' : "";
-    const all = base.concat(subc || [], trilha).filter(x => x[0] <= lvl).sort((a, b) => a[0] - b[0]);
-    const by = {}; all.forEach(([n, nome]) => (by[n] = by[n] || []).push(nome));
-    return '<details class="howto"><summary>Características ' + (nomeCls ? "de " + esc(nomeCls) + " " : "") + (op ? "até o NEX " + lvl + "%" : "até o nível " + lvl) + ' (' + all.length + ')</summary><ul>' +
-      Object.keys(by).map(n => '<li><b>' + n + (op ? "%" : "º") + ':</b> ' + esc(by[n].join(", ")) + '</li>').join("") + '</ul>' +
-      (c.ed === "2014" ? '<p class="note">Na 5.0 aparecem só as da classe: as da subclasse ficam no livro.</p>' : "") + '</details>';
+    // 5.0: as da subclasse vêm do texto do livro (nível e nome)
+    const L14 = c.ed === "2014" && c.sub && !subc ? Object.keys(((LV() || {}).classes || {})["2014"] || {}).filter(k => k.startsWith(c.cls + "|" + c.sub + "|")).map(k => k.split("|")) : [];
+    if (L14.length) subc = L14.map(p => [+p[2], p[3], true]);
+    const all = base.filter(x => !(L14.length && /^(Característica|Habilidade) de /.test(x[1]))).map(x => [x[0], x[1], false]).concat((subc || []).map(x => [x[0], x[1], true]), trilha.map(x => [x[0], x[1], false])).filter(x => x[0] <= lvl).sort((a, b) => a[0] - b[0]);
+    const lin = all.map(([n, nome, ehSub]) => item(n + (op ? "%" : "º") + ":", nome, op ? "" : textoClasse(c.ed, c.cls, ehSub ? c.sub : "", n, nome)));
+    return '<details class="howto"><summary>Características ' + (nomeCls ? "de " + esc(nomeCls) + " " : "") + (op ? "até o NEX " + lvl + "%" : "até o nível " + lvl) + ' (' + all.length + ')</summary><ul>' + lin.join("") + '</ul></details>';
   }
 
   /* limites de magia da classe */
@@ -253,8 +295,61 @@ ESCUDO.fichaExtras = function(F){
     const did = wear(c, items); renderSheet(); toast("Equipamento inicial adicionado." + (did.length ? " Vestido ou nos ataques: " + did.join(", ") + "." : ""));
   }
 
+  /* rolar as magias escritas nas caixas de círculo: ataque, dano ou cura, com o texto do livro */
+  const ATN = {for:"Força", des:"Destreza", con:"Constituição", int:"Inteligência", sab:"Sabedoria", car:"Carisma"};
+  function magiasDaFicha(c){
+    const M = ((LV() || {}).magias || {})[c.ed] || {}, idx = {};
+    Object.keys(M).forEach(n => { idx[nrm(n)] = n; });
+    const out = [];
+    Object.keys(c.spells || {}).sort((a, b) => a - b).forEach(lv => String(c.spells[lv] || "").split(/[,;\n]+/).forEach(s => {
+      const n = idx[nrm(s)];
+      if (n && !out.some(x => x.n === n)) out.push({n, m: M[n], cx: +lv});
+    }));
+    return out;
+  }
+  /* atributo de conjuração: o da classe cuja lista tem a magia (multiclasse), senão o da 1ª que conjura */
+  function conjDe(c, n){
+    const cs = MC.tem(c) ? conjuradores(c) : [{x:{cls:c.cls}, d:cd(c)}].filter(y => y.d.cast);
+    const y = cs.find(y => ((MAG[c.ed] || {})[y.d.list || y.x.cls] || []).some(l => (l || []).includes(n))) || cs[0];
+    const p = 2 + Math.floor((Math.max(1, c.lvl) - 1) / 4), m = y ? mod(c, y.d.cast) : 0;
+    return {m, atk: p + m, cd: 8 + p + m};
+  }
+  /* "8d6" + 2 × "1d6" → "10d6"; dados diferentes ficam somados */
+  const soma = (a, b, k) => { if (!b || !k) return a; const x = /^(\d+)d(\d+)(.*)$/.exec(a), y = /^(\d+)d(\d+)$/.exec(b);
+    return x && y && x[2] === y[2] ? (+x[1] + k * +y[1]) + "d" + x[2] + x[3] : a + "+" + k + "d" + (y ? y[2] : b.split("d")[1]); };
+  function exprMagia(c, m, circ){
+    const k = m.lv ? Math.max(0, circ - m.lv) : (c.lvl >= 17 ? 3 : c.lvl >= 11 ? 2 : c.lvl >= 5 ? 1 : 0);
+    const add = m.lv ? m.up : m.truque;
+    return {dano: m.dano ? soma(m.dano, add, k) : "", cura: m.cura ? soma(m.cura, add, k) : ""};
+  }
+  function resumoMagia(c, m){
+    const q = conjDe(c, ""), e = exprMagia(c, m, m.lv);
+    return [m.t === "ataque" ? "ataque " + sg(q.atk) : m.sv ? "salvaguarda de " + ATN[m.sv] : "", e.dano ? e.dano + " " + m.tipo : "", e.cura ? "cura " + e.cura + (m.mod ? " + mod" : "") : ""].filter(Boolean).join(" · ");
+  }
+  const sg = n => (n < 0 ? "−" : "+") + Math.abs(n);
+  function magiasRolarHTML(c){
+    const L = magiasDaFicha(c);
+    if (!L.length) return "";
+    const maxC = Math.max(1, ...Object.keys(c.spells || {}).filter(k => String(c.spells[k] || "").trim()).map(Number));
+    return '<details class="howto sproll" open><summary>Rolar magia (' + L.length + ')</summary><ul>' + L.map(({n, m}, i) => {
+      const rola = m.t || m.dano || m.cura, sobe = m.lv && m.up;
+      const circ = sobe ? '<select data-spc="' + i + '" aria-label="Círculo usado">' + Array.from({length: Math.max(m.lv, maxC) - m.lv + 1}, (_, j) => '<option>' + (m.lv + j) + '</option>').join("") + '</select>' : "";
+      return '<li><details class="lt"><summary><b>' + esc(n) + '</b> <span class="note">' + (m.lv ? m.lv + "º" : "truque") + (resumoMagia(c, m) ? " · " + esc(resumoMagia(c, m)) : "") + '</span></summary><div class="ltx">' +
+        (m.cab ? '<p><i>' + esc(m.cab) + '</i></p>' : "") + paras(m.txt) + '</div></details>' +
+        (rola ? '<span class="sprb">' + circ + '<button type="button" data-act="sproll" data-i="' + i + '">Rolar</button></span>' : "") + '</li>';
+    }).join("") + '</ul></details>';
+  }
+  function rolarMagia(c, i, circ){
+    const x = magiasDaFicha(c)[i]; if (!x || !window.Dados) return;
+    const {n, m} = x, q = conjDe(c, n), e = exprMagia(c, m, circ || m.lv), nm = n + (m.lv && circ > m.lv ? " (" + circ + "º)" : "");
+    if (m.t === "ataque") return Dados.d20(nm, q.atk, e.dano ? {expr: e.dano, type: m.tipo} : null);
+    if (e.dano) return Dados.roll(nm + (m.sv ? " · CD " + q.cd + " " + ATN[m.sv] : ""), e.dano, m.tipo);
+    if (e.cura) return Dados.roll("Cura · " + nm, e.cura + (m.mod && q.m ? (q.m < 0 ? "-" : "+") + Math.abs(q.m) : ""), "PV");
+    if (m.sv) toast(nm + ": CD " + q.cd + ", salvaguarda de " + ATN[m.sv] + ".");
+  }
   function click(c, b){
     const act = b.dataset.act;
+    if (act === "sproll"){ const s = document.querySelector('select[data-spc="' + b.dataset.i + '"]'); rolarMagia(c, +b.dataset.i, s ? +s.value : 0); return true; }
     const hd = +(($("hd-die") || {}).value) || dados(c)[0];
     if (act === "hproll"){ const i = b.dataset.i; c.hpRolls[i] = roll("Dado de Vida · nível " + i, dados(c)[i-1]); renderSheet(); }
     else if (act === "hdspend"){
@@ -296,5 +391,5 @@ ESCUDO.fichaExtras = function(F){
     '<li><b>Dados:</b> clique em qualquer número da ficha para rolar.</li>' +
     '<li><b>Guardar:</b> Gerar PDF (quando o botão aparecer), Copiar para o Obsidian e backup. Para trazer uma ficha de um .md, use Importar .md; Baixar modelo .md dá um em branco no sistema da ficha aberta. Os dados ficam só neste navegador, então faça backup.</li></ul></details>';
 
-  return {featHTML, limitText, arcana, opLimitText, subSpellsHTML, opPickHTML, addLine, rolledHP, hpRollsHTML, restHTML, spellPick, addSpell, startHTML, extraClick: click, helpHTML, limitsOf, take, addEquip, wear, opState};
+  return {featHTML, magiasRolarHTML, limitText, arcana, opLimitText, subSpellsHTML, opPickHTML, addLine, rolledHP, hpRollsHTML, restHTML, spellPick, addSpell, startHTML, extraClick: click, helpHTML, limitsOf, take, addEquip, wear, opState};
 };

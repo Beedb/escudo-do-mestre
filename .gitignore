@@ -3,3 +3,4 @@ apk/build/
 __pycache__/
 *.idsig
 node_modules/
+escudo/data/livro.js

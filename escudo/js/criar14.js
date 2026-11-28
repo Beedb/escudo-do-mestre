@@ -42,7 +42,7 @@ ESCUDO.criarPersonagem14 = function(F){
   const mod = v => Math.floor((v - 10) / 2);
   const subDe = () => (SUBR14[S.race] || []).find(x => x[0] === S.subrace);
   const variante = () => S.race === "Humano" && S.subrace === HV;
-  const info = () => RACA[S.race] || {id:[], mais:1};
+  const info = () => RACA[S.race] || (ESCUDO.idiomas && satomi() ? (x => ({id:x.fixos.slice(1), mais:x.mais}))(ESCUDO.idiomas("2014", S.race, "", [])) : null) || {id:[], mais:1};
   const satomi = () => /\((?:Satomi|Xyleff)\)$/.test(S.race);
   function bonus(){
     const b = {}; AB.forEach(a => b[a] = 0);

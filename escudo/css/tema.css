@@ -192,6 +192,8 @@ main section > h2:not(:first-child){font-family:var(--f-ui);font-size:.8rem;font
 .howto ul{margin:8px 0 0;padding-left:18px;display:grid;gap:4px}
 @media print{.rest-bt,.hprolls,.start,.howto,.spl .sp select{display:none!important}}
 .howto{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:10px 14px}
+.howto li.lti,.sproll li{list-style:none;margin-left:-14px}.howto details.lt summary{font-weight:400;cursor:pointer}.howto details.lt[open] summary{font-weight:700}.howto .ltx{margin:4px 0 8px;font-size:.93em;line-height:1.45}.howto .ltx p{margin:0 0 6px}
+.sproll li{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px}.sproll li>details{flex:1 1 240px}.sproll .sprb{display:flex;gap:4px}.sproll .sprb select{width:auto}
 .oppick{width:100%;margin-top:4px}
 .subm ul{margin:4px 0 8px;padding-left:18px}
 .subm p{margin:6px 0 0}

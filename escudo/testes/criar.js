@@ -27,7 +27,7 @@ setTimeout(() => {
       if (j){ q('.cp [data-met="dados"]').click(); }
       clica('.cp [data-a="sugestao"]'); primeiro('.cp [data-s="mais2"]'); primeiro('.cp [data-s="mais1"]'); avancar();
       clica('.cp [data-pick="align"]'); avancar();
-      marcar("skills"); ["elfSk"].forEach(k => { if (q('.cp [data-s="' + k + '"]')) primeiro('.cp [data-s="' + k + '"]'); }); marcar("esp");
+      marcar("skills"); ["elfSk","primSk"].forEach(k => { if (q('.cp [data-s="' + k + '"]')) primeiro('.cp [data-s="' + k + '"]'); }); marcar("esp");
       const grupos = [...new Set(qa('.cp [data-m^="magia."]').map(e => e.dataset.m))]; grupos.reverse().slice(0).forEach(g => { const e = qa('.cp [data-m="' + g + '"]').find(x => !x.disabled && !x.checked); if (e) e.click(); });
       grupos.forEach(marcar);
       muda('.cp [data-s="name"]', "x"); const n = q('.cp [data-s="name"]'); n.value = rotulo; n.dispatchEvent(new w.Event("input", {bubbles:true})); avancar();
@@ -39,6 +39,7 @@ setTimeout(() => {
       if (!c.equip || !(c.coins.po > 0)) prob.push("equipamento/moedas");
       if (Object.values(c.bgasi).reduce((a,b) => a+b, 0) !== 3) prob.push("bônus " + JSON.stringify(c.bgasi));
       if (Object.keys(c.skills).length < 4) prob.push("perícias " + Object.keys(c.skills));
+      if (cls === "Bárbaro" && Object.keys(c.skills).length !== (lvl >= 3 ? 5 : 4) + (sp === "Elfo" || sp === "Humano" ? 1 : 0)) prob.push("Conhecimento Primordial: perícias " + Object.keys(c.skills));
       const conj = ["Bardo","Bruxo","Clérigo","Druida","Feiticeiro","Guardião","Mago","Paladino"].includes(cls);
       if (conj && !Object.keys(c.spells).length) prob.push("sem magias");
       if (!c.langs.startsWith("Comum, ")) prob.push("idiomas");
