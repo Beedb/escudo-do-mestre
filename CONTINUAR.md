@@ -170,3 +170,4 @@ Publicado com os assistentes, o retrato e a multiclasse. O nome "Masmorra de Yso
 - Regras opcionais de combate (31) + condições/ferimentos novos (12) e 25 modificações de armas: tabelas e calculadora de preço na aba Guia; na ficha, seletores 'Regra opcional do Guia' (vai para talentos) e 'Modificação de arma' (anexa em props do ataque).
 - Modificações de armas agora alteram o ataque (dado, propriedades, maestria) e podem ser desfeitas (botão Limpar modificações); guardadas em attacks[i].mods/mbase.
 - Custo de pontos aceita valores 3 a 7 (reembolso de 1 a 5 pontos) nos assistentes de criação.
+- Recursos de classe (contador de usos, zera nos descansos), materiais ligados a ataque (bônus ataque/dano) e CA de armadura/escudo, Espiral Carmesim nas características iniciais; conjuradores Xamã/Invocador/Runomante/Mártir verificados.

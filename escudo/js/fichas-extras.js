@@ -270,13 +270,13 @@ ESCUDO.fichaExtras = function(F){
       if (now === 0 && gain > 0){ c.ds = 0; c.df = 0; }
       renderSheet(); toast("Dado " + v + ", cura " + gain + ": " + now + " → " + (c.hp ?? mx) + ".");
     }
-    else if (act === "rshort"){ delete c.slotsUsed.p; renderSheet(); toast("Descanso curto: gaste Dados de Vida para curar." + (conjuradores(c).some(y => y.d.kind === "pact") ? " Espaços de pacto recuperados." : "")); }
+    else if (act === "rshort"){ delete c.slotsUsed.p; (c.rec || []).forEach(r => { if (r.rec === "curto") r.used = 0; }); renderSheet(); toast("Descanso curto: gaste Dados de Vida para curar." + (conjuradores(c).some(y => y.d.kind === "pact") ? " Espaços de pacto recuperados." : "")); }
     else if (act === "rlong"){
       const used = +c.hdUsed || 0;
       const u = MC.tem(c) ? usadosHD(c) : null;
       c.hdUsed = c.ed === "2024" ? 0 : Math.max(0, used - Math.max(1, Math.floor(c.lvl / 2)));
       if (u){ let volta = used - c.hdUsed; Object.keys(u.tem).sort((a, b) => b - a).forEach(h => { const n = Math.min(volta, u.por[h] || 0); u.por[h] -= n; volta -= n; }); }
-      c.hp = null; c.temp = 0; c.slotsUsed = {}; c.ds = 0; c.df = 0;
+      c.hp = null; c.temp = 0; c.slotsUsed = {}; c.ds = 0; c.df = 0; (c.rec || []).forEach(r => { r.used = 0; });
       renderSheet(); toast("Descanso longo: PV cheio, espaços de magia zerados e " + (used - c.hdUsed) + " Dado(s) de Vida recuperado(s).");
     }
     else if (act === "startcls") take(c, EQ.c24[c.cls][+$("start-cls").value]);

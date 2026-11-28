@@ -116,11 +116,21 @@
     }); return out; };
   const xmPick = c => { if (!(XSIS().mods || []).length || !c.attacks.length) return "";
     return '<div class="bt pick"><select id="pick-xma">' + c.attacks.map((a, i) => '<option value="' + i + '">' + esc(a.n || "Ataque " + (i + 1)) + (a.mods && a.mods.length ? " [" + a.mods.length + " mod.]" : "") + '</option>').join("") + '</select><select id="pick-xmm"><option value="">Modificação de arma do Guia…</option>' + xmOpcoes().map(o => '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>').join("") + '</select><button type="button" data-act="addxmd">Aplicar</button><button type="button" data-act="clrxmd">Limpar modificações</button></div>'; };
+  /* materiais: bônus/penalidade de ataque e dano (armas), CA (armadura e escudo) */
+  const matBonus = m => Math.max(-5, Math.min(3, parseInt(String(m.mod).replace("−", "-"), 10) || 0));
+  const xmatPick = c => { const M = XSIS().mats || []; if (!M.length) return "";
+    const sg = b => (b > 0 ? "+" : "") + b;
+    return '<div class="bt pick"><select id="pick-xmt">' + c.attacks.map((a, i) => '<option value="a' + i + '">' + esc(a.n || "Ataque " + (i + 1)) + '</option>').join("") + '<option value="arm">Armadura</option><option value="esc">Escudo</option></select><select id="pick-xmv"><option value="">Material do Guia…</option><option value="-">Nenhum (remover)</option>' + M.map((m, i) => '<option value="' + i + '">' + esc(m.n) + ' (' + esc(m.g) + ', ' + sg(matBonus(m)) + ')</option>').join("") + '</select><button type="button" data-act="addxmt">Aplicar material</button></div>'; };
+  const recHTML = c => { const R = c.rec || [], X = (ESCUDO.data.xyleff || {}).texto || {}, lista = [];
+    (ESCUDO.multi.lista ? ESCUDO.multi.lista(c) : [{cls: c.cls, lvl: c.lvl}]).forEach(x => Object.keys(X).forEach(k => { const p = k.split("|"); if (p[0] === x.cls && +p[1] <= x.lvl && /descanso (curto|longo)/i.test(X[k])) lista.push(k); }));
+    return '<div class="bt"><b>Recursos de classe</b> ' + R.map((r, i) => '<div class="atr">' + inp("rec." + i + ".n", r.n) + num("rec." + i + ".used", r.used || 0, 'min="0" aria-label="Usados"') + ' / ' + num("rec." + i + ".max", r.max || 1, 'min="0" aria-label="Máximo"') + '<small>' + (r.rec === "curto" ? "desc. curto" : "desc. longo") + '</small><button type="button" class="x" data-act="delrec" data-i="' + i + '" aria-label="Tirar recurso">×</button></div>').join("") +
+      '</div><div class="bt pick"><select id="pick-xrec"><option value="">Habilidade de classe com descanso…</option>' + lista.map(k => '<option value="' + esc(k) + '">' + esc(k.split("|")[2] + " (" + k.split("|")[0] + " " + k.split("|")[1] + ")") + '</option>').join("") + '</select><button type="button" data-act="addxrec">Controlar uso</button><button type="button" data-act="addrecblank">+ recurso em branco</button></div>'; };
   const xmPasso = d => { const m = String(d).match(/^([^ ]+)( .*)?$/); if (!m) return d; const k = m[1] === "1" ? 0 : XPASSO.indexOf(m[1]); if (k < 0 || k >= XPASSO.length - 1) return d; return XPASSO[k + 1] + (m[2] || ""); };
   const xmRecalc = a => { const b = a.mbase; if (!b) return; let dice = b.dice, props = b.props ? b.props.split(", ").filter(Boolean) : [], mast = b.mast ? [b.mast] : [];
     const add = p => { if (!props.includes(p)) props.push(p); };
     (a.mods || []).forEach(k => { const [n, arg] = k.split("|");
       if (n === "Dano Extra") add("Dano extra: " + arg + " (à escolha)");
+      else if (n === "Estrutura leve") add("Estrutura leve (peso −25%)");
       else if (n === "Câmara Expandida") { dice = dice.replace(/^([^ ]+)/, "$1+1d10"); add("Câmara Expandida (+1d10; Emperrado +3; empurra 1,5 m)"); }
       else if (n === "Remoção de Maestria") { mast = []; dice = xmPasso(dice); add("Maestria removida (dado +1 passo)"); }
       else if (n === "Maestria Adicional") { if (mast.length < 2) mast.push(arg); }
@@ -203,7 +213,8 @@
     else if (c.armor === "defesa") v = 10 + mod(c,"des");
     else v = baseAC + Math.min(mod(c,"des"), cap);
     if (nua && c.species === "Petralith (Xyleff)") v = Math.max(v, 12 + mod(c,"con"));   // Defesa sem Armadura da raça
-    return v + (c.shield && !semBonusEscudo ? 2 : 0) + (+c.acMisc||0);
+    const matA = !nua && c.armor !== "defesa" && c.matArm ? +c.matArm.b || 0 : 0, matE = c.shield && c.matEsc ? +c.matEsc.b || 0 : 0;
+    return v + matA + matE + (c.shield && !semBonusEscudo ? 2 : 0) + (+c.acMisc||0);
   }
   const initiative = c => mod(c,"des") + (c.ed === "2024" && /Alerta/.test(c.feat || featOf(c)) ? prof(c) : 0);
   function featOf(c){ return c.ed === "2024" && BG24[c.bg] ? BG24[c.bg][2] : ""; }
@@ -383,7 +394,7 @@
         '<input type="checkbox" data-k="attacks.' + i + '.prof"' + (x.prof ? " checked" : "") + ' aria-label="Proficiente">' +
         inp("attacks." + i + ".dice", x.dice, 'placeholder="1d8 cortante"') + num("attacks." + i + ".mag", x.mag || 0) +
         out("atk-" + i, "mono") + out("dmg-" + i, "mono") + '<button type="button" class="x" data-act="delatk" data-i="' + i + '" aria-label="Tirar ataque">×</button>' +
-        (x.props ? '<small class="atn">' + esc(x.props) + (x.mast ? ' · Maestria: <b>' + esc(x.mast) + '</b>' : '') + '</small>' : '') + '</div>').join("") +
+        (x.props || x.mat ? '<small class="atn">' + esc(x.props || "") + (x.mat ? ' · Material: <b>' + esc(x.mat) + '</b>' : '') + (x.mast ? ' · Maestria: <b>' + esc(x.mast) + '</b>' : '') + '</small>' : '') + '</div>').join("") +
       '</div><div class="bt pick">' + pickSel("pick-wpn", WEAPONS, "Arma do Livro do Jogador…", w => w[0] + " · " + w[1] + " " + w[2]) +
       '<button type="button" data-act="addwpn" class="go">Adicionar arma</button><button type="button" data-act="addatk">+ ataque em branco</button></div>' +
       '<p class="note">A arma entra com o atributo certo (Acuidade usa o maior entre FOR e DES; à distância usa DES), proficiência pela classe e vai também para o equipamento.</p></section>';
@@ -413,9 +424,9 @@
       [["pc","PC"],["pp","PP"],["pe","PE"],["po","PO"],["pl","PL"]].map(([k,n]) => '<label>' + n + num("coins." + k, c.coins[k]) + '</label>').join("") + '</div>' +
       startHTML(c) +
       '<div class="bt pick">' + pickSel("pick-gear", GEAR, "Armadura ou item do Livro do Jogador…", w => w[0] + " · " + (w[4] ? w[4].split(" · ")[0] + " · " : "") + w[2]) +
-      '<button type="button" data-act="addgear">Adicionar</button></div>' + xbPick() + xmPick(c) +
+      '<button type="button" data-act="addgear">Adicionar</button></div>' + xbPick() + xmPick(c) + xmatPick(c) +
       '<textarea data-k="equip" rows="6" placeholder="Um item por linha">' + esc(c.equip) + '</textarea></section>';
-    P.ft = '<section class="csb cs-ft"><h2>Características e talentos</h2>' + featHTML(c) + xftPick() + xciPick() + xroPick() + '<textarea data-k="feats" rows="8" placeholder="Traços da espécie, da classe e talentos">' + esc(c.feats) + '</textarea>' +
+    P.ft = '<section class="csb cs-ft"><h2>Características e talentos</h2>' + featHTML(c) + xftPick() + xciPick() + xroPick() + recHTML(c) + '<textarea data-k="feats" rows="8" placeholder="Traços da espécie, da classe e talentos">' + esc(c.feats) + '</textarea>' +
       '<h2>Idiomas e proficiências</h2><textarea data-k="langs" rows="3" placeholder="Idiomas, armas, armaduras, ferramentas">' + esc(c.langs) + '</textarea></section>';
     P.nt = '<section class="csb cs-nt"><h2>Personalidade e anotações</h2><textarea data-k="traits" rows="4" placeholder="Personalidade, ideais, vínculos, defeitos">' + esc(c.traits) + '</textarea>' +
       '<textarea data-k="notes" rows="5" placeholder="Anotações livres">' + esc(c.notes) + '</textarea></section>';
@@ -551,7 +562,7 @@
     for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]];
     o[ks[ks.length-1]] = v;
   }
-  const NUMK = /^(tibares|lvl|acMisc|hpMax|temp|hdUsed|hp|nex|defMisc|pvMisc|peMisc|sanMisc|pp)$|^(base|bonus|coins|at|tat|tskMisc|hpRolls|hdBy)\.|^attacks\.\d+\.mag$|^inv\.\d+\.esp$/;
+  const NUMK = /^(tibares|lvl|acMisc|hpMax|temp|hdUsed|hp|nex|defMisc|pvMisc|peMisc|sanMisc|pp)$|^(base|bonus|coins|at|tat|tskMisc|hpRolls|hdBy)\.|^rec\.\d+\.(max|used)$|^attacks\.\d+\.mag$|^inv\.\d+\.esp$/;
   const STRUCT = ["ed","cls","lvl","hpMode","bg","species","subrace","sub","nex","patente","prot","trilha","poderes","rituais","at.int","at.agi","at.for","race","caminho","origem","tarmor","tshield","magias","tat.int"];
   function addWeapon(c, name){
     const {w, ranged} = WPN[name];
@@ -690,6 +701,21 @@
     else if (act === "clrxmd"){
       const a = c.attacks[+$("pick-xma").value]; if (!a || !a.mbase) { toast("Esta arma não tem modificações."); return; }
       a.dice = a.mbase.dice; a.props = a.mbase.props; a.mast = a.mbase.mast; delete a.mbase; delete a.mods; renderSheet(); toast("Modificações removidas.");
+    }
+    else if (act === "addxrec" || act === "addrecblank"){
+      let r = {n: "", used: 0, max: 1, rec: "longo"};
+      if (act === "addxrec"){ const k = $("pick-xrec").value; if (!k) { toast("Escolha uma habilidade."); return; }
+        const t = ((ESCUDO.data.xyleff || {}).texto || {})[k] || "", p = k.split("|"), nm = {uma: 1, um: 1, duas: 2, dois: 2, "três": 3, quatro: 4, cinco: 5}, mm = t.match(/(uma|um|duas|dois|três|quatro|cinco|\d+) vez/i);
+        r = {n: p[2], used: 0, rec: /descanso curto/i.test(t) && !/descanso longo/i.test(t.split(/descanso curto/i)[0]) ? "curto" : "longo", max: /bônus de proficiência/i.test(t) ? prof(c) : mm ? (nm[mm[1].toLowerCase()] || +mm[1] || 1) : 1}; }
+      c.rec = (c.rec || []).concat([r]); renderSheet(); toast(r.n ? r.n + ": " + r.max + " uso(s). Ajuste o máximo se precisar." : "Recurso criado.");
+    }
+    else if (act === "delrec"){ c.rec.splice(+b.dataset.i, 1); renderSheet(); }
+    else if (act === "addxmt"){
+      const t = $("pick-xmt").value, v = $("pick-xmv").value, M = XSIS().mats || []; if (!v) { toast("Escolha o material."); return; }
+      const m = v === "-" ? null : M[+v], bn = m ? matBonus(m) : 0;
+      if (t === "arm") c.matArm = m ? {n: m.n, b: bn} : null; else if (t === "esc") c.matEsc = m ? {n: m.n, b: bn} : null;
+      else { const a = c.attacks[+t.slice(1)]; if (!a) return; a.mag = (+a.mag || 0) - (a.matb || 0) + bn; a.matb = bn; a.mat = m ? m.n + " (" + (bn > 0 ? "+" : "") + bn + ")" : ""; if (!m) delete a.matb; }
+      renderSheet(); toast(m ? m.n + " aplicado (" + (bn > 0 ? "+" : "") + bn + ")." : "Material removido.");
     }
     else if (act === "addxrc"){
       const r = (((ESCUDO.data.xyleff || {}).sist || {}).receitas || []).find(x => x.n === $("pick-xrc").value); if (!r) { toast("Escolha uma receita na lista."); return; }
