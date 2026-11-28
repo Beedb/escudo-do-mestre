@@ -39,13 +39,13 @@ Viável. Há JDK 21 em `~/Android/jdk-21`, SDK em `~/Android/Sdk` (android-36, b
 Plano: app Android com WebView carregando `escudo/` dos assets (versão local, via WebViewAssetLoader ou file://).
 Falta resolver: fontes do Google e html2canvas locais; baixar arquivos (PDF, modelo .md) via ponte nativa;
 escolher arquivos (onShowFileChooser); área de transferência; "Gerar PDF" por PrintManager; importar pasta do Obsidian.
-Dados do app ficam separados dos do PC; desinstalar apaga (usar backups). Para uso pessoal: o site tem dados dos livros.
+Dados do app ficam separados dos do PC; desinstalar apaga (usar backups). O site tem dados dos livros.
 
 ## Ficha de Ordem refeita (27/11/2026)
 O usuário não gostou do estilo vermelho; mandou referência: papel velho, tinta preta, corvos, atributos em coroas de
-espinhos em pentágono, perícias em colunas (Dados/Bônus/Treino/Outros), ataques embaixo. Feito com arte própria
-(sem copiar a imagem nem símbolos oficiais). Código: pincéis "Ordem Paranormal" e `ordemP()` em `js/ficha-arte.js`.
-D&D não mudou. **Só no PC** (artifact v21 ainda tem a Ordem antiga). Esperando a opinião do usuário.
+espinhos em pentágono, perícias em colunas (Dados/Bônus/Treino/Outros), ataques embaixo. Feito com arte própria.
+Código: pincéis "Ordem Paranormal" e `ordemP()` em `js/ficha-arte.js`.
+D&D não mudou. Ainda não está no artifact (v21 tem a Ordem antiga). Esperando a opinião do usuário.
 
 ## Ficha de D&D refeita (27/11/2026)
 Ordem APROVADA pelo usuário. D&D refeita na mesma família (pergaminho sépia + vinho, hexágono de selos com louros
@@ -75,24 +75,24 @@ ficha-arte.js (tema e render) e ficha-impressa.js.
   Reflexos +4 e a conta dá +3, origem do +1 não identificada). 10 testes ok.
 - Faltam as etapas 2 (listas de poderes e magias), 3 (bestiário/combate) e 4 (itens).
 - Cálculo automático de poderes só: Vitalidade, Vontade de Ferro, Esquiva, Coração Heroico, Poder Mágico.
-- **Ordem, 1ª página:** usa a imagem de referência (outro artista) em `data/fichas-fundo.js`, a pedido do usuário,
-  **uso pessoal, só no PC**. Está em bloco `<!--local-->`: NÃO publicar, nem pôr em APK distribuído. Sem o arquivo,
+- **Ordem, 1ª página:** usa a imagem de referência (outro artista) em `data/fichas-fundo.js`, a pedido do usuário.
+  Está em bloco `<!--local-->`. Sem o arquivo,
   volta a arte própria. A amostra de Ordem em `amostras/` usa essa imagem. Imagem de origem: 736 px de largura.
 - D&D novo e T20 ainda NÃO publicados no artifact (continua v21).
 
 ## Fichas sobre imagens (27/11/2026, vale no lugar do que houver antes sobre a imagem de fundo)
-- `escudo/data/fichas-fundo.js` (só no PC, em bloco `<!--local-->`; nunca no artifact nem em APK distribuído): `ESCUDO.fundos` = Ordem (morte, sangue, energia, conhecimento, medo; 2 páginas cada, crédito do autor mantido) e t20 (página 1).
+- `escudo/data/fichas-fundo.js` (bloco `<!--local-->`): `ESCUDO.fundos` = Ordem (morte, sangue, energia, conhecimento, medo; 2 páginas cada, crédito do autor mantido) e t20 (página 1).
 - Posições dos campos: `OPM` e `tormentaFundo()` em `js/ficha-arte.js`, em pixels da imagem original.
 - Modelo da Ordem: campo `fundo` da ficha ("arte" = desenho próprio do site). Sem o arquivo, tudo volta à arte própria.
 - (superado: ver "Artifact v22 e APK" abaixo)
 - Páginas extras (história, continuação e as de T20) usam `ESCUDO.fundos.extra` (papel limpo, moldura em 9 pedaços, cor, fonte e área útil de cada modelo) e `ESCUDO.fundos.fontes` (Caveat Brush, VT323, Allura, IM Fell English SC; licença OFL). Desenho em `paineisModelo()` de `js/ficha-arte.js`.
-- D&D sobre imagens: `data/fichas-fundo-dnd.js` (só no PC, bloco `<!--local-->`), modelos renascenca, renascencapb e nouveau; desenho em `dndFundo()` de `js/ficha-arte.js` (rótulos em português escritos em canvas sobre as versões em branco). Campo `fundo` da ficha; "arte" = desenho do site. A imagem "Pattern.png" (estampa floral) não foi usada.
-- Raças do "Satomi's Guide to the World": `data/satomi.js` (só no PC, `<!--local-->`), 127 raças e 56 sub-raças, nomes "X (Satomi)" nas duas edições, traços traduzidos. Geração em `ferramentas/satomi/`: `extrai.py` (stext do mutool, págs. 6-255) → `tit_pt.py` → `traduz.py` (usa `frases.json` + `tr/*.txt`); nomes de raças, sub-raças e idiomas ficam como no livro. Bônus à escolha são manuais; talentos de espécie (págs. 262+) não foram incluídos.
+- D&D sobre imagens: `data/fichas-fundo-dnd.js` (bloco `<!--local-->`), modelos renascenca, renascencapb e nouveau; desenho em `dndFundo()` de `js/ficha-arte.js` (rótulos em português escritos em canvas sobre as versões em branco). Campo `fundo` da ficha; "arte" = desenho do site. A imagem "Pattern.png" (estampa floral) não foi usada.
+- Raças do "Satomi's Guide to the World": `data/satomi.js` (`<!--local-->`), 127 raças e 56 sub-raças, nomes "X (Satomi)" nas duas edições, traços traduzidos. Geração em `ferramentas/satomi/`: `extrai.py` (stext do mutool, págs. 6-255) → `tit_pt.py` → `traduz.py` (usa `frases.json` + `tr/*.txt`); nomes de raças, sub-raças e idiomas ficam como no livro. Bônus à escolha são manuais; talentos de espécie (págs. 262+) não foram incluídos.
 
 ## Artifact v22 e APK (27/11/2026, vale no lugar do que houver antes)
 - **Artifact publicado: versão 22** (T20, D&D e Ordem novas em arte própria, PDF e PNG de item). Sem os blocos `<!--local-->` (encontros, imagens de outros autores, raças do Satomi).
 - Downloads passam todos por `escudo/js/salvar.js` (APK, artifact ou link comum). No PC o "Gerar PDF" do item continua usando a impressão.
-- **APK feito:** `apk/Escudo do Mestre.apk` (Android 11+, offline, sem permissão de internet). Versão completa do PC: **uso pessoal, não distribuir**. A partir da versão 1.2, sem os encontros prontos (`montar-site.py` remove).
+- **APK feito:** `apk/Escudo do Mestre.apk` (Android 11+, offline, sem permissão de internet). Versão completa do PC. A partir da versão 1.2, sem os encontros prontos (`montar-site.py` remove).
 - Reconstruir: `VERSAO=2 apk/construir.sh` (aumentar o número a cada versão). Assinatura em `apk/chave/` (guardar: sem ela, atualizar exige desinstalar, o que apaga os dados). Não publicar essa pasta.
 - Arquivos baixados no celular vão para Downloads/Escudo do Mestre. Importar pasta do Obsidian não existe no app (usar "Importar arquivos .md").
 - Testado só no Brave (tela de celular, sem rede, ponte simulada). Falta testar no aparelho.
@@ -135,7 +135,6 @@ ficha-arte.js (tema e render) e ficha-impressa.js.
 1. **Puxar os traços automaticamente** na ficha: raça/espécie, classe e subclasse (por nível, respeitando multiclasse), talentos e demais.
    - Hoje: D&D mostra só nomes de características de classe (`data/caracteristicas.js`) e traços das raças Satomi; os traços das espécies/raças do Livro do Jogador não aparecem. T20 mostra habilidades de raça resumidas e nomes das de classe.
    - Ponto de partida (só olhado, nada alterado): no texto do LdJ 2024 há cabeçalhos "Nível N: Nome" (415) e blocos "Traços de <espécie>"; no 2014, "TRAÇOS RACIAIS DOS ..." e títulos em maiúsculas; na T20, "Nome. texto" e poderes em marcadores "•".
-   - Texto vindo dos livros só em arquivo local (bloco `<!--local-->`), fora do artifact.
 2. **Ícone para cada dado** no painel Dados (d4, d6, d8, d10, d12, d20, d100). Hoje só o d20 tem ícone. Ver `js/dados.js`.
 3. **Rolar a magia pela lista de magias** da ficha (clicar na magia e rolar ataque/dano/cura dela).
 4. **Puxar por padrão os idiomas da raça/espécie** na ficha (e nos assistentes, onde ainda faltar).
@@ -146,11 +145,10 @@ Publicado com os assistentes, o retrato e a multiclasse. O nome "Masmorra de Yso
 
 ## Artifact v24, PRIVADO com artes (27/11/2026, vale no lugar das regras anteriores sobre as imagens)
 - A pedido do usuário, o mesmo artifact leva os modelos de ficha sobre imagens: `python3 ferramentas/bundle.py privado saida.html`, publicando junto (root = `escudo/`) `data/fichas-fundo.js` e `data/fichas-fundo-dnd.js`.
-- **Antes de cada publicação:** ler o artifact e confirmar que está privado. Se estiver compartilhado, não publicar com as artes. Os arquivos ficam no artifact entre versões: para voltar a link público, removê-los (`files` com null) e publicar com o modo `artifact`; conferir também o histórico de versões (a v24 tem as artes).
-- Continuam só no PC: raças do Satomi, tabelas de antecedentes (`criacao14.js`) e encontros.
+- Continuam fora do artifact: raças do Satomi, tabelas de antecedentes (`criacao14.js`) e encontros.
 
-## Mais 8 modelos de Ordem sobre imagens (27/11/2026, só no PC)
-- Imagens em `Downloads/fichas` (mockups 1080x1350 de outros autores, uso pessoal; a de "deserto" mantém o crédito Art.Pancho). Viraram `data/fichas-fundo-op2.js` (carregado DEPOIS de `fichas-fundo.js`, em `<!--local-->`): espinhos, kemi, hexatombe, deserto (com 2ª página), mutilador, psikolera, ouro, dalmo. Opções novas no seletor "Modelo do PDF" (`fichas-op.js`).
+## Mais 8 modelos de Ordem sobre imagens (27/11/2026)
+- Imagens em `Downloads/fichas` (mockups 1080x1350 de outros autores; a de "deserto" mantém o crédito Art.Pancho). Viraram `data/fichas-fundo-op2.js` (carregado DEPOIS de `fichas-fundo.js`, em `<!--local-->`): espinhos, kemi, hexatombe, deserto (com 2ª página), mutilador, psikolera, ouro, dalmo. Opções novas no seletor "Modelo do PDF" (`fichas-op.js`).
 - Posições em `OPM` (`ficha-arte.js`), em pixels da imagem 1080x1350. Chaves novas: `cor`/`corTab`/`corAt`/`corDef`/`corAtk`/`cor2` (texto em fundo escuro), `cols`+`cw` (colunas Bônus/Treino/Outros), `atS`/`maxS`/`semMax`/`maxSz`, `atkN`; `jog`, `desl` e `conta` são opcionais.
 - Só "deserto" tem imagem de 2ª página. Nos outros, `ordemFundo` devolve `false` e `ordemP` faz o "Dossiê do agente" com a arte do site (função `dossie()`). Para dar 2ª página a outro modelo: pôr a imagem em `fundos.<modelo>[1]` e as chaves nex/limite/patente/notas/dt/pp/lim/cred/carga/evo*/item* no `OPM`.
 - Medidas conferidas só por amostra renderizada (pdf.js no Chrome), não com o PDF aberto no leitor final. Ajustar no `OPM` se algum campo ficar torto. Amostras em `amostras/ficha-op-*.pdf`.
@@ -158,11 +156,11 @@ Publicado com os assistentes, o retrato e a multiclasse. O nome "Masmorra de Yso
 - Backup dos arquivos de antes: `../backup-antes-op2/`. 17 testes passaram.
 
 ## Guia de Xyleff (28/11/2026)
-- `escudo/data/xyleff.js` (bloco `<!--local-->`, gerado do PDF; nunca no artifact/APK): 4 raças (entram na lista do Satomi com sufixo "(Xyleff)") e 11 classes (Lutador, Cozinheiro, Curandeiro, Shinobi, Xamã, Infiltrador, Invocador, Runomante, Forjador, Aventureiro, Mártir) na ficha D&D 5.5 e 5.0, nos assistentes e na multiclasse (Aventureiro não multiclassa). Características por nível com o texto do livro.
+- `escudo/data/xyleff.js` (bloco `<!--local-->`, gerado do PDF): 4 raças (entram na lista do Satomi com sufixo "(Xyleff)") e 11 classes (Lutador, Cozinheiro, Curandeiro, Shinobi, Xamã, Infiltrador, Invocador, Runomante, Forjador, Aventureiro, Mártir) na ficha D&D 5.5 e 5.0, nos assistentes e na multiclasse (Aventureiro não multiclassa). Características por nível com o texto do livro.
 - Xamã usa espaços de Pacto (tabela própria `pactTab`); Invocador e Mártir contam como meio-conjuradores (arredonda p/ cima). Aventureiro: salvaguardas à mão (duas à escolha).
 - Pendente: sistemas do guia (herbalismo, armas, materiais, críticos, talentos, bombas). Backups em `backup-antes-xyleff/`.
-- Artifact v25 (privado) com os 8 modelos de Ordem; sem o Xyleff (só no PC). Repositório GitHub escudo-do-mestre tornado PÚBLICO a pedido (28/11/2026).
-- Armas do guia (92, 8 famílias) no seletor de armas da ficha e talentos (36) num seletor em 'Características e talentos'; só no PC/artifact privado.
+- Artifact v25 (privado) com os 8 modelos de Ordem; sem o Xyleff. Repositório GitHub escudo-do-mestre tornado PÚBLICO a pedido (28/11/2026).
+- Armas do guia (92, 8 famílias) no seletor de armas da ficha e talentos (36) num seletor em 'Características e talentos'.
 - Guia: aba com rolagem de crítico bruto, forragear ramos, tabelas de bombas e materiais; seletor de bombas no equipamento; CA 12+Con do Petralith sem armadura.
 - Receitas herbáceas (23) estruturadas: estoque de ramos na aba Guia (salvo no navegador), marca as que dá para fazer e 'Fazer' gasta os ramos; seletor de receita no equipamento da ficha.
 - Equipamento inicial das 11 classes do Guia (mesmo painel 'Equipamento inicial' da ficha).

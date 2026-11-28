@@ -40,7 +40,7 @@ def juntar(modo):
         html = artifact.sub("", html)
     else:
         if modo == "privado":
-            # artifact só do dono: leva também os modelos de ficha sobre imagens (nunca em link público)
+            # artifact só do dono: leva também os modelos de ficha sobre imagens
             fundos = lambda m: m.group(1) if ("data/fichas-fundo" in m.group(1) or "data/xyleff" in m.group(1)) else ""
             html = local.sub(fundos, html)
         html = local.sub("", html)

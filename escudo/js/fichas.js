@@ -30,7 +30,7 @@
     "Paladino":   {hd:10, saves:["sab","car"], n:2, sk:["atl","inm","inu","med","prs","rel"], cast:"car", kind:"half"},
     "Patrulheiro":{hd:10, saves:["for","des"], n:3, sk:["atl","fur","inu","inv","lid","nat","per","sob"], cast:"sab", kind:"half", ed:"2014"}
   };
-  Object.assign(CLASSES, (ESCUDO.data.xyleff || {}).classes || {});   // Guia de Xyleff (só no PC)
+  Object.assign(CLASSES, (ESCUDO.data.xyleff || {}).classes || {});   // Guia de Xyleff
   const classList = ed => Object.keys(CLASSES).filter(k => !CLASSES[k].ed || CLASSES[k].ed === ed);
   const classSkills = (c, ed) => { const d = CLASSES[c]; if (!d) return []; return d.sk.concat(ed === "2024" ? (d.sk24||[]) : (d.sk14||[])); };
 
@@ -92,7 +92,7 @@
   const pickSel = (id, groups, label, fmt) => '<select id="' + id + '"><option value="">' + label + '</option>' +
     Object.entries(groups).map(([g, l]) => '<optgroup label="' + g + '">' + l.map(w => '<option value="' + esc(w[0]) + '">' + esc(fmt(w)) + '</option>').join("") + '</optgroup>').join("") + '</select>';
 
-  /* talentos do Guia de Xyleff (só no PC): escolher acrescenta nome e texto na caixa */
+  /* talentos do Guia de Xyleff: escolher acrescenta nome e texto na caixa */
   const xyTal = () => (ESCUDO.data.xyleff || {}).talentos || [];
   const xftPick = () => { const T = xyTal(); if (!T.length) return "";
     const cats = [...new Set(T.map(t => t.cat))];

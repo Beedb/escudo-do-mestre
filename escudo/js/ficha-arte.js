@@ -447,7 +447,7 @@ window.ESCUDO = window.ESCUDO || {};
       }});
     }
 
-    /* ---------- fichas sobre imagens (data/fichas-fundo.js, só no PC) ----------
+    /* ---------- fichas sobre imagens (data/fichas-fundo.js) ----------
        As medidas são em pixels da imagem original; "sobre" converte para o A4. */
     async function sobre(folha, cor){   // cor: cor padrão do texto (fundos escuros)
       const pg = K.page(), [x0, y0, x1, y1] = folha.box, kx = W / (x1 - x0), ky = H / (y1 - y0);
@@ -616,7 +616,7 @@ window.ESCUDO = window.ESCUDO || {};
       P.caixa(215, 1680, 520, 126, c.profs, "Proficiências e outras características");
     }
 
-    /* ---------- D&D sobre imagens (data/fichas-fundo-dnd.js, só no PC) ----------
+    /* ---------- D&D sobre imagens (data/fichas-fundo-dnd.js) ----------
        Fundos em branco de 1414 x 2000; os rótulos em português são desenhados na hora. */
     async function fonteDe(nome){
       if (!fontes[nome]){ const ff = new FontFace("fx-" + nome, "url(" + ESCUDO.fundos.fontes[nome] + ")"); fontes[nome] = ff.load().then(x => document.fonts.add(x)); }

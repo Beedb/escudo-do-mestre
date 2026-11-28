@@ -1,4 +1,4 @@
-/* SÓ NO PC, uso pessoal: mais fichas de Ordem Paranormal de outros autores (imagens do usuário). Não publicar nem distribuir.
+/* Mais fichas de Ordem Paranormal de outros autores (imagens do usuário).
    Carregar DEPOIS de fichas-fundo.js. Sem 2ª página (só 1 imagem): a 2ª página sai com a arte do site. */
 window.ESCUDO = window.ESCUDO || {};
 ESCUDO.fundos = ESCUDO.fundos || {};

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Gera o APK. Uso pessoal: leva as imagens de outros autores e o conteúdo dos livros. Não distribuir.
+# Gera o APK. Leva as imagens de outros autores e o conteúdo dos livros.
 set -e
 cd "$(dirname "$0")"
 VERSAO=${VERSAO:-1}
