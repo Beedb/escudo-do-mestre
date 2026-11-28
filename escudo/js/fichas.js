@@ -577,6 +577,20 @@
   ESCUDO.pf = ESCUDO.fichaImpressa({C, esc, sg, cd, mod, score, prof, skillTotal, hpMax, ac, initiative, speedOf, featOf, slotsOf, featHTML, WPN, op: opCalc, t20md: c => T20.markdown(c)});
 
   ESCUDO.pdfFicha = ESCUDO.fichaPDF({C, sg, cd, mod, score, prof, skillTotal, hpMax, ac, initiative, speedOf, featOf, slotsOf, featHTML, op: opCalc, t20: T20.calc, toast});
+  /* para a Mesa (js/mesa.js): lista das fichas, PV e CA atuais, abrir uma ficha */
+  ESCUDO.fichasVTT = {
+    lista: () => D.chars.map(c => ({id:c.id, n:c.name || "Sem nome", img:c.img || ""})),
+    info: id => { const c = D.chars.find(x => x.id === id); if (!c) return null;
+      let max = 0, hp = null, ca = 0;
+      try {
+        if (c.ed === "op"){ const r = opCalc(c); max = r.pv; ca = r.def; hp = c.pv; }
+        else if (c.ed === "t20"){ const r = T20.calc(c); max = r.pv; ca = r.def; hp = c.tpv; }
+        else { max = hpMax(c); ca = ac(c); hp = c.hp; }
+      } catch(e){}
+      return {n:c.name || "Sem nome", img:c.img || "", max:+max || 0, hp:hp == null ? +max || 0 : +hp, ca:+ca || 0};
+    },
+    abrir: id => { if (!D.chars.some(c => c.id === id)) return; D.cur = id; save(); renderSheet(); location.hash = "#fichas"; }
+  };
   $("ch-pdf").onclick = () => ESCUDO.pdfFicha.baixar("ilustrada");
   $("ch-pdf-simples").onclick = () => ESCUDO.pdfFicha.baixar("simples");
 

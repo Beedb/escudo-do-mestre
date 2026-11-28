@@ -1,0 +1,63 @@
+/* Aba Mesa (js/mesa.js) e tela dos jogadores (#mesa-tela) */
+.ms{display:grid;gap:8px}
+.ms-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:6px 10px}
+.ms-top label{display:flex;align-items:center;gap:6px}
+.ms-esp{flex:1}
+.ms-zoom{display:flex;align-items:center;gap:4px}
+.ms-zoom b{font-family:var(--f-num);font-size:.85rem;min-width:46px;text-align:center}
+.ms-cor input{width:34px;height:26px;padding:1px}
+.ms-body{display:grid;grid-template-columns:auto 1fr 300px;gap:8px;align-items:start}
+.ms-ferr{display:flex;flex-direction:column;gap:4px;background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:5px;position:sticky;top:8px}
+.ms-ferr button{width:38px;height:38px;padding:7px;display:grid;place-items:center;border-radius:5px}
+.ms-ferr button:nth-child(4),.ms-ferr button:nth-child(8),.ms-ferr button:nth-child(10){margin-bottom:6px}
+.ms-ferr button[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.ms-ferr svg,.ms svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ms-palco{position:relative;height:calc(100vh - 150px);min-height:420px;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:#15181c}
+.ms-cv{display:block;width:100%;height:100%;touch-action:none;outline:none}
+.ms-dica{position:absolute;left:10px;top:10px;max-width:min(520px,calc(100% - 20px));font-size:.82rem;color:#e8e8e8;background:rgba(10,12,15,.72);padding:4px 9px;border-radius:4px;pointer-events:none}
+.ms-msg{position:absolute;right:10px;top:10px;background:var(--ink);color:var(--sheet);padding:5px 10px;border-radius:4px;font-weight:600}
+.ms-msg:empty{display:none}
+.ms-ini{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:calc(100% - 20px);background:rgba(10,12,15,.78);padding:5px;border-radius:6px}
+.ms-ini[hidden]{display:none}
+.ms-ini button{background:#2a2f36;color:#e8e8e8;border-color:#3a4049;font-size:.85rem}
+.ms-ini button.vez{background:#ffce54;color:#1b1b1b;border-color:#ffce54}
+.ms-ini button.caido{opacity:.45;text-decoration:line-through}
+.ms-lado{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;max-height:calc(100vh - 150px);min-height:420px;overflow:auto}
+.ms-abas{display:flex;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--sheet);z-index:1}
+.ms-abas button{flex:1;border:0;border-radius:0;background:none;padding:8px 4px;color:var(--pencil)}
+.ms-abas button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--blood)}
+.ms-cx{padding:10px 12px;border-bottom:1px solid var(--rule);display:grid;gap:7px}
+.ms-cx h3{margin:0;font-size:1rem}
+.ms-cx label{display:grid;gap:2px;font-size:.85rem;color:var(--pencil)}
+.ms-cx label input,.ms-cx label select{color:var(--ink)}
+.ms-cx label.ms-chk{display:flex;align-items:center;gap:6px;color:var(--ink)}
+.ms-cx .bt{display:flex;flex-wrap:wrap;gap:6px}
+.ms-cx .note{margin:0}
+.ms-l2{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:6px}
+.ms-sel{background:var(--mark)}
+.ms-lst{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.ms-lst li{display:flex;align-items:center;gap:8px}
+.ms-lst li>span:nth-child(2),.ms-lst .ms-lk{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.ms-lst small{color:var(--pencil)}
+.ms-lst em{font-size:.8rem;color:var(--pencil)}
+.ms-lst img,.ms-bola{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none;background:var(--moss);display:inline-block}
+.ms-bola.mon{background:var(--blood)}
+.ms-lk{border:0;background:none;padding:0;font-weight:500}
+.ms-conf{background:var(--mark);padding:6px 8px;border-radius:4px}
+@media (max-width:980px){
+  .ms-body{grid-template-columns:auto 1fr}
+  .ms-lado{grid-column:1 / -1;max-height:none;min-height:0}
+}
+@media (max-width:620px){
+  .ms-body{grid-template-columns:1fr}
+  .ms-ferr{flex-direction:row;flex-wrap:wrap;position:static}
+  .ms-ferr button:nth-child(n){margin-bottom:0}
+  .ms-palco{height:70vh;min-height:320px}
+}
+/* tela dos jogadores: só o mapa, a janela toda */
+body.mesa-tela{overflow:hidden}
+#view-mesa-tela{position:fixed;inset:0;z-index:9999;background:#000}
+#view-mesa-tela .ms-tbt{position:absolute;right:10px;top:10px;display:flex;gap:6px;opacity:0;transition:opacity .3s}
+#view-mesa-tela.ativo .ms-tbt{opacity:.85}
+#view-mesa-tela .ms-tbt button{background:#2a2f36;color:#eee;border-color:#3a4049}
+#view-mesa-tela .ms-ini button{font-size:1rem}

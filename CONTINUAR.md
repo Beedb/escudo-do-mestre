@@ -175,3 +175,12 @@ Publicado com os assistentes, o retrato e a multiclasse. O nome "Masmorra de Yso
 - PDF: pendrive `AS_0-05/Eu/RPG/Sistemas/DnD/Livros/`. Corrigidos: truques do Invocador nv 1 (3), Pontos Rúnicos nv 20 (20), Ataque Extra e Evolução Arcana (são da Invocação Principal; texto movido para ela), escolha INT/Mago ou CAR/Feiticeiro do Invocador (`c.invCar`, ficha e assistentes 5.5/5.0), Ginga Fluida, Ilusões Reais, Protocolo Mestre, texto de Recusa do Chamado, Mutações Médias/Fortes. 16 testes ok.
 - O item "recursos de classe sempre vazios" era alarme falso: `xyleff.texto` é montado no fim de `xyleff.js`.
 - Lista de recursos filtrada por classe e subclasse; `invCar` vai no `.md` (`conjuracao: Carisma`); a importação aceita classes do Xyleff na linha `multiclasse`. Não conferidos a fundo: itens ausentes, propriedades de armas, valores de armaduras e materiais, traços de raças, aba Guia.
+
+## Mesa virtual (28/11/2026)
+- Aba **Mesa** (`js/mesa.js`, `css/mesa.css`), para jogo presencial (caminho 1 do que foi proposto; online fica para depois, por WebRTC ou servidorzinho).
+- Cenas com mapa (imagem no IndexedDB `escudo-mesa`) ou tabuleiro liso; grade ajustável (tamanho do quadrado, deslocamento, cor, opacidade, "quadrados na largura"), metros por quadrado.
+- Tokens: das fichas (PV e CA vêm da ficha por `ESCUDO.fichasVTT` em `fichas.js`), do Combate (PV e condições de lá; "Pôr todos" entra oculto) e avulsos com imagem. Tamanho ½ a 4×4, cor, luz forte/penumbra (tocha, lanterna...), oculto. Duplo clique abre a ficha.
+- Ferramentas: selecionar/mover (encaixa no quadrado; Alt solta livre; setas; Delete), arrastar mapa, régua (diagonal conta 1 quadrado, como no LdJ), desenho, áreas (esfera, cone, linha, cubo), névoa (pincel e retângulo com Shift), escuridão com luz dos tokens, sinal no mapa, borracha. Atalhos V H R D C N P E.
+- Faixa de iniciativa embaixo do mapa (da aba Combate), com a vez marcada no token.
+- **Tela dos jogadores**: botão abre `index.html#mesa-tela` noutra janela (TV/2º monitor): só o mapa, névoa opaca, sem ocultos, PV só dos personagens. Sincroniza por localStorage (`escudo-mesa-v1`) + BroadcastChannel (régua, sinais e "Jogadores seguem minha vista"). "Ver como jogador" mostra isso na mesma tela (bom no APK).
+- Sem paredes/linha de visão, áudio e mesa online (ideias das imagens do WorldCraft que ficaram para depois). Teste `testes/mesa.js`.
