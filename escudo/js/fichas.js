@@ -103,6 +103,11 @@
       '<div class="bt pick"><select id="pick-xrc"><option value="">Receita herbácea do Guia…</option>' + (((ESCUDO.data.xyleff || {}).sist || {}).receitas || []).map(r => '<option>' + esc(r.n) + '</option>').join("") + '</select><button type="button" data-act="addxrc">Adicionar</button></div>'; };
   const xciPick = () => { const S = ((ESCUDO.data.xyleff || {}).sist || {}).seq || []; if (!S.length) return "";
     return '<div class="bt pick"><select id="pick-xci"><option value="">Característica inicial do Guia…</option>' + S.map(s => '<option>' + esc(s.n) + '</option>').join("") + '</select><button type="button" data-act="addxci">Adicionar</button></div>'; };
+  const XSIS = () => ((ESCUDO.data.xyleff || {}).sist || {});
+  const xroPick = () => { const S = XSIS().regras || []; if (!S.length) return "";
+    return '<div class="bt pick"><select id="pick-xro"><option value="">Regra opcional do Guia…</option>' + S.map(s => '<option>' + esc(s.n) + '</option>').join("") + '</select><button type="button" data-act="addxro">Adicionar</button></div>'; };
+  const xmPick = c => { const S = XSIS().mods || []; if (!S.length || !c.attacks.length) return "";
+    return '<div class="bt pick"><select id="pick-xma">' + c.attacks.map((a, i) => '<option value="' + i + '">' + esc(a.n || "Ataque " + (i + 1)) + '</option>').join("") + '</select><select id="pick-xmm"><option value="">Modificação de arma do Guia…</option>' + S.map(s => '<option>' + esc(s.n) + ' (' + esc(s.custo) + ')</option>').join("") + '</select><button type="button" data-act="addxmd">Aplicar</button></div>'; };
   function blank(ed){
     if (ed === "op") return opDefaults(Object.assign(blank("2024"), {ed:"op"}));
     if (ed === "t20") return T20.defaults(Object.assign(blank("2024"), {ed:"t20"}));
@@ -385,9 +390,9 @@
       [["pc","PC"],["pp","PP"],["pe","PE"],["po","PO"],["pl","PL"]].map(([k,n]) => '<label>' + n + num("coins." + k, c.coins[k]) + '</label>').join("") + '</div>' +
       startHTML(c) +
       '<div class="bt pick">' + pickSel("pick-gear", GEAR, "Armadura ou item do Livro do Jogador…", w => w[0] + " · " + (w[4] ? w[4].split(" · ")[0] + " · " : "") + w[2]) +
-      '<button type="button" data-act="addgear">Adicionar</button></div>' + xbPick() +
+      '<button type="button" data-act="addgear">Adicionar</button></div>' + xbPick() + xmPick(c) +
       '<textarea data-k="equip" rows="6" placeholder="Um item por linha">' + esc(c.equip) + '</textarea></section>';
-    P.ft = '<section class="csb cs-ft"><h2>Características e talentos</h2>' + featHTML(c) + xftPick() + xciPick() + '<textarea data-k="feats" rows="8" placeholder="Traços da espécie, da classe e talentos">' + esc(c.feats) + '</textarea>' +
+    P.ft = '<section class="csb cs-ft"><h2>Características e talentos</h2>' + featHTML(c) + xftPick() + xciPick() + xroPick() + '<textarea data-k="feats" rows="8" placeholder="Traços da espécie, da classe e talentos">' + esc(c.feats) + '</textarea>' +
       '<h2>Idiomas e proficiências</h2><textarea data-k="langs" rows="3" placeholder="Idiomas, armas, armaduras, ferramentas">' + esc(c.langs) + '</textarea></section>';
     P.nt = '<section class="csb cs-nt"><h2>Personalidade e anotações</h2><textarea data-k="traits" rows="4" placeholder="Personalidade, ideais, vínculos, defeitos">' + esc(c.traits) + '</textarea>' +
       '<textarea data-k="notes" rows="5" placeholder="Anotações livres">' + esc(c.notes) + '</textarea></section>';
@@ -644,6 +649,17 @@
       const s = (((ESCUDO.data.xyleff || {}).sist || {}).seq || []).find(x => x.n === $("pick-xci").value); if (!s) { toast("Escolha uma característica na lista."); return; }
       c.feats = (c.feats ? c.feats.replace(/\s+$/, "") + "\n\n" : "") + s.n + " (característica inicial, Guia de Xyleff): " + s.desc + (s.mal ? " Malefício: " + s.mal : "") + (s.ben ? " Benefício: " + s.ben : "");
       renderSheet(); toast(s.n + " adicionada.");
+    }
+    else if (act === "addxro"){
+      const s = (XSIS().regras || []).find(x => x.n === $("pick-xro").value); if (!s) { toast("Escolha uma regra na lista."); return; }
+      c.feats = (c.feats ? c.feats.trimEnd() + String.fromCharCode(10, 10) : "") + s.n + " (regra opcional, Guia de Xyleff): " + s.txt;
+      renderSheet(); toast(s.n + " adicionada.");
+    }
+    else if (act === "addxmd"){
+      const nome = $("pick-xmm").value.replace(/ [(][^)]*[)]$/, ""), m = (XSIS().mods || []).find(x => x.n === nome), a = c.attacks[+$("pick-xma").value];
+      if (!m || !a) { toast("Escolha a arma e a modificação."); return; }
+      a.props = (a.props ? a.props + ", " : "") + "Mod: " + m.n; a.modtxt = ((a.modtxt || "") + " " + m.n + ": " + m.efeito).trim();
+      renderSheet(); toast(m.n + " aplicada em " + (a.n || "arma") + " (custo " + m.custo + ").");
     }
     else if (act === "addxrc"){
       const r = (((ESCUDO.data.xyleff || {}).sist || {}).receitas || []).find(x => x.n === $("pick-xrc").value); if (!r) { toast("Escolha uma receita na lista."); return; }

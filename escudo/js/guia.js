@@ -49,7 +49,17 @@
       tab(["Grupo", "Tier", "Material", "Custo", "Dureza", "Mod.", "Descrição"], XS.mats.map(m => [m.g, m.tier, m.n, m.custo, m.dureza, m.mod, m.desc])) + '</details>';
     const rec = '<details class="howto"><summary>Receitas herbáceas (' + XS.receitas.length + ')</summary><p class="note">Anote os ramos que você tem; as receitas que dá para fazer ficam marcadas. “Fazer” gasta os ramos.</p>' +
       '<div id="gd-inv" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">' + CORES.map(c => '<label>' + esc(c[0]) + ' ' + c[1] + ' <input type="number" min="0" data-cor="' + c[0] + '" style="width:4.2em"></label>').join("") + '</div><div id="gd-rec"></div></details>';
-    return '<h3 style="margin:14px 0 4px">Ferramentas</h3>' + crit + ramos + rec + bombas + propsT + seqT + mats;
+    const cats = [...new Set(XS.regras.map(r => r.cat))];
+    const regrasT = cats.map(cat => '<details class="howto"><summary>' + esc(cat) + ' (' + XS.regras.filter(r => r.cat === cat).length + ')</summary>' +
+      XS.regras.filter(r => r.cat === cat).map(r => '<details><summary><b>' + esc(r.n) + '</b></summary><p>' + esc(r.txt) + '</p></details>').join("") + '</details>').join("");
+    const mm = XS.mats.map(m => ({n: m.n, f: parseFloat(String(m.custo).replace(",", "."))})).filter(m => m.f > 0);
+    const modsT = '<details class="howto"><summary>Modificações de armas e equipamentos (' + XS.mods.length + ')</summary>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center"><label>Preço base (po) <input id="gd-mb" type="number" value="30" style="width:80px"></label>' +
+      '<label>Material <select id="gd-mm"><option value="1">Sem material (×1)</option>' + mm.map(m => '<option value="' + m.f + '">' + esc(m.n) + ' (×' + m.f + ')</option>').join("") + '</select></label>' +
+      '<select id="gd-ms" multiple size="6" style="min-width:220px">' + XS.mods.map((m, i) => '<option value="' + i + '">' + esc(m.n) + ' (' + esc(m.custo) + ')</option>').join("") + '</select>' +
+      '<div id="gd-mr" class="note"></div></div>' +
+      tab(["Modificação", "Custo", "Compatível", "Efeito"], XS.mods.map(m => [m.n, m.custo, m.compat, m.efeito])) + '</details>';
+    return '<h3 style="margin:14px 0 4px">Ferramentas</h3>' + crit + ramos + rec + bombas + propsT + regrasT + modsT + seqT + mats;
   }
   const nav = document.querySelector(".tabs");
   const main = document.createElement("main");
@@ -99,6 +109,12 @@
       const rola = x => { if (!x) return null; const [n, f] = x.dado.split("d").map(Number); const v = Array.from({length: n}, () => d(f)); return v.reduce((s, y) => s + y, 0) + " (" + v.join("+") + ") " + x.tipo; };
       main.querySelector("#gd-bres").textContent = b.dano ? "Bomba: " + rola(b.dano) + " (metade se passar, quando o efeito disser) · Bombinha: " + (rola(b.danoBombinha) || "—") : "Esta bomba não causa dano em dados.";
     });
+  }
+  if (XS && XS.mods && main.querySelector("#gd-ms")){
+    const calc = () => { const base = +main.querySelector("#gd-mb").value || 0, f = +main.querySelector("#gd-mm").value || 1;
+      const sel = [...main.querySelector("#gd-ms").selectedOptions].map(o => XS.mods[+o.value]), soma = sel.reduce((s, m) => s + m.po, 0);
+      main.querySelector("#gd-mr").innerHTML = 'Criar já modificada: (' + base + ' + ' + soma + ') × ' + f + ' = <b>' + (base + soma) * f + ' po</b><br>Modificar item já pronto: ' + soma + ' × ' + f + ' = <b>' + soma * f + ' po</b>'; };
+    ["gd-mb", "gd-mm", "gd-ms"].forEach(i => main.querySelector("#" + i).addEventListener("input", calc)); calc();
   }
   if (XS && XS.receitas){
     main.querySelectorAll("#gd-inv input").forEach(i => { i.value = estoque[i.dataset.cor] || ""; i.addEventListener("input", () => { estoque[i.dataset.cor] = Math.max(0, +i.value || 0); salva(); pintaRec(); }); });

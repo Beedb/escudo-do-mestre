@@ -167,3 +167,4 @@ Publicado com os assistentes, o retrato e a multiclasse. O nome "Masmorra de Yso
 - Receitas herbáceas (23) estruturadas: estoque de ramos na aba Guia (salvo no navegador), marca as que dá para fazer e 'Fazer' gasta os ramos; seletor de receita no equipamento da ficha.
 - Equipamento inicial das 11 classes do Guia (mesmo painel 'Equipamento inicial' da ficha).
 - Efeitos das bombas estruturados (dano, bombinha, rolagem), propriedades e maestrias, características iniciais (23, seletor na ficha), armaduras/escudos/focos do guia nos itens (Placas encouraçada CA 19).
+- Regras opcionais de combate (31) + condições/ferimentos novos (12) e 25 modificações de armas: tabelas e calculadora de preço na aba Guia; na ficha, seletores 'Regra opcional do Guia' (vai para talentos) e 'Modificação de arma' (anexa em props do ataque).
