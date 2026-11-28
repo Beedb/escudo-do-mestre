@@ -18,6 +18,8 @@ jobs:
       url: ${{ steps.dep.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Versão nos arquivos (o navegador não fica com a cópia antiga)
+        run: sed -i -E "s#(src|href)=\"((js|css|data)/[^\"?]+)\"#\1=\"\2?v=${GITHUB_SHA::8}\"#g" escudo/index.html && grep -c "?v=" escudo/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: escudo
