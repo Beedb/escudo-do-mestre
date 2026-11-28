@@ -304,3 +304,6 @@ span.grim-p{cursor:default;color:var(--pencil)}
 .grim-conc{margin:4px 0;padding:4px 8px;background:var(--mark);border-radius:4px}
 .grim-log{font-size:.85rem;color:var(--pencil);margin:8px 0 0}
 @media print{.side,.bnav,.fab,.site.top,.ch-camp-bar,.cs-inv .inv-add{display:none!important}.app{display:block}}
+
+/* apagar encontros salvos */
+.enc-x{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:flex-end;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line,rgba(127,127,127,.3));font-size:.85rem}

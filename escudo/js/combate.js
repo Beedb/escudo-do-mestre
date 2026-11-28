@@ -20,7 +20,7 @@
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e){ S = null; }
   if (window.claude?.hot?.data?.S) S = window.claude.hot.data.S;
   if (!S || !Array.isArray(S.list)) S = {};
-  S.list ||= []; S.log ||= []; S.pcs ||= []; S.custom ||= []; S.seq ||= []; S.round ||= 1;
+  S.list ||= []; S.log ||= []; S.pcs ||= []; S.custom ||= []; S.encOff ||= []; S.seq ||= []; S.round ||= 1;
   window.claude?.hot?.snapshot?.(() => ({S}));
 
   let tt, pendingDel = null;
@@ -132,9 +132,13 @@
       e.m.map(m => m[3] + "× " + esc(m[0])).join(", ") + '</div></div>' +
       (del ? (pendingDel === key ? '<button class="x" style="color:var(--blood)" type="button" data-delenc="' + key + '">excluir?</button>' : '<button class="x" type="button" data-askdel="' + key + '" aria-label="Excluir encontro">×</button>') : '<span></span>') +
       '<button type="button" data-enc="' + key + '">Pôr</button></div>';
-    $("enc").innerHTML = (ENCOUNTERS.length ? '<div class="grp">Esta sessão</div>' + ENCOUNTERS.map((e,i) => row(e, "s"+i, false)).join("") : "") +
+    const sess = ENCOUNTERS.map((e,i) => [e, i]).filter(([e]) => !S.encOff.includes(e.label)), ocultos = ENCOUNTERS.length - sess.length;
+    $("enc").innerHTML = ((sess.length ? '<div class="grp">Esta sessão</div>' + sess.map(([e,i]) => row(e, "s"+i, true)).join("") : "") +
       (S.custom.length ? '<div class="grp">Seus encontros</div>' + S.custom.map((e,i) => row(e, "c"+i, true)).join("") : "") ||
-      '<p class="note">Nenhum encontro salvo. Monte ou sorteie um e clique em Salvar.</p>';
+      '<p class="note">Nenhum encontro salvo. Monte ou sorteie um e clique em Salvar.</p>') +
+      ((sess.length || S.custom.length || ocultos) ? '<div class="enc-x">' +
+        (sess.length || S.custom.length ? (pendingDel === "all" ? '<span>Apagar todos os encontros salvos?</span><button type="button" class="x" style="color:var(--blood)" data-delall="1">Sim, apagar</button><button type="button" class="x" data-askdel="">Não</button>' : '<button type="button" class="x" data-askdel="all">Apagar todos</button>') : "") +
+        (ocultos ? '<button type="button" class="x" data-encvolta="1">Trazer de volta os da sessão (' + ocultos + ')</button>' : "") + '</div>' : "");
     $("log").innerHTML = S.log.map(l => '<div>' + (l.r ? '<span class="r">R' + l.r + '</span>' : "") + esc(l.m) + '</div>').join("") || '<div class="note">Danos, curas e rodadas aparecem aqui.</div>';
     save();
   }
@@ -151,8 +155,10 @@
     else if (d.delpc){ const x = anyById(d.delpc); S.pcs = S.pcs.filter(p => p !== x); if (S.cur === x.id) S.cur = null; }
     else if (d.uncond){ const [id,x] = d.uncond.split("|"); const c = byId(id); c.cond = c.cond.filter(y => y !== x); }
     else if (d.enc){ const en = d.enc[0] === "s" ? ENCOUNTERS[+d.enc.slice(1)] : S.custom[+d.enc.slice(1)]; en.m.forEach(m => add(m[0], m[1], m[2], m[3])); pendingDel = null; }
-    else if (d.askdel){ pendingDel = d.askdel; }
-    else if (d.delenc){ const en = S.custom.splice(+d.delenc.slice(1), 1)[0]; pendingDel = null; toast("Excluído: " + en.label + "."); }
+    else if (d.askdel !== undefined){ pendingDel = d.askdel || null; }
+    else if (d.delenc){ const i = +d.delenc.slice(1), en = d.delenc[0] === "s" ? ENCOUNTERS[i] : S.custom.splice(i, 1)[0]; if (d.delenc[0] === "s") S.encOff.push(en.label); pendingDel = null; toast("Excluído: " + en.label + "."); }
+    else if (d.delall){ const n = S.custom.length + ENCOUNTERS.filter(e => !S.encOff.includes(e.label)).length; S.custom = []; S.encOff = ENCOUNTERS.map(e => e.label); pendingDel = null; toast(n + " encontro" + (n === 1 ? "" : "s") + " apagado" + (n === 1 ? "" : "s") + "."); }
+    else if (d.encvolta){ S.encOff = []; toast("Encontros da sessão de volta."); }
     else if (d.delrow){ const r = t.closest(".rw"); if (document.querySelectorAll("#rows .rw").length > 1) r.remove(); else r.querySelectorAll("input").forEach(i => i.value = i.dataset.f === "qty" ? 1 : ""); return; }
     else return;
     render();
