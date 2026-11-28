@@ -1,0 +1,120 @@
+Plebeu|0|H|10|4
+Nobre|1/8|H|15|9
+Bandido|1/8|H|12|11
+Cultista|1/8|H|12|9
+Combatente de Infantaria|1/8|H|13|9
+Goblin Lacaio|1/8|F|12|7
+Kobold Combatente|1/8|D|14|7
+Goblin Combatente|1/4|F|15|10
+Kobold Alado|1/4|D|15|10
+Gnoll Combatente|1/2|In|15|27
+Espião|1|H|12|27
+Bugbear Combatente|1|F|14|33
+Goblin Chefe|1|F|17|21
+Druida|2|H|13|44
+Sacerdote|2|H|13|38
+Mago Aprendiz|2|H|15|49
+Berserker|2|H|13|67
+Bandido Capitão|2|H|15|52
+Gnoll Senhor da Alcateia|2|In|15|49
+Combatente Veterano|3|H|17|65
+Batedor Capitão|3|H|15|66
+Hobgoblin Capitão|3|F|17|58
+Goblin Maleficista|3|F|13|45
+Gladiador|5|H|16|112
+Hobgoblin Senhor da Guerra|6|F|20|112
+Mastim|1/8|B|12|5
+Rato Gigante|1/8|B|13|7
+Lobo|1/4|B|12|11
+Pantera|1/4|B|13|13
+Rã Gigante|1/4|B|11|18
+Texugo Gigante|1/4|B|13|15
+Morcego Gigante|1/4|B|13|22
+Aranha-lobo Gigante|1/4|B|13|11
+Enxame de Ratos|1/4|B|10|14
+Enxame de Morcegos|1/4|B|12|11
+Enxame de Corvos|1/4|B|12|11
+Urso Negro|1/2|B|11|19
+Crocodilo|1/2|B|12|13
+Aranha Gigante|1|B|14|26
+Lobo Atroz|1|B|14|22
+Urso Pardo|1|B|11|22
+Tigre|1|B|13|30
+Hiena Gigante|1|B|12|45
+Sapo Gigante|1|B|11|39
+Enxame de Piranhas|1|B|13|28
+Javali Gigante|2|B|13|42
+Tigre-dentes-de-sabre|2|B|13|52
+Archelon|4|B|17|90
+Hipopótamo|4|B|14|82
+Crocodilo Gigante|5|B|14|85
+Tricerátopo|5|B|14|114
+Mamute|6|B|13|126
+Garra Rastejante|0|M|12|2
+Esqueleto|1/4|M|14|13
+Zumbi|1/4|M|8|15
+Sombra|1/2|M|12|27
+Esqueleto Cavalo de Guerra|1/2|M|13|22
+Carniçal|1|M|12|22
+Espectro|1|M|12|22
+Carneçal|2|M|13|36
+Fogo-fátuo|2|M|19|27
+Ogro Zumbi|2|M|8|85
+Enxame de Garras Rastejantes|3|M|12|49
+Fantasma|4|M|11|45
+Banshee|4|M|12|54
+Aparição|5|M|13|67
+Cria Vampírica|5|M|16|90
+Homúnculo|0|C|13|4
+Espada Voadora Animada|1/4|C|17|14
+Vassoura Animada|1/4|C|15|14
+Armadura Animada|1|C|18|33
+Tapete Animado do Sufocamento|2|C|12|27
+Golem de Carne|5|C|9|127
+Cocatrice|1/2|Mo|11|22
+Harpia|1|Mo|11|38
+Hipogrifo|1|Mo|11|26
+Mímico|2|Mo|12|58
+Ankheg|2|Mo|14|45
+Grifo|2|Mo|12|59
+Dúplice|3|Mo|14|52
+Urso-coruja|3|Mo|13|59
+Basilisco|3|Mo|15|52
+Mantícora|3|Mo|14|68
+Lobisomem|3|Mo|15|71
+Bulete|5|Mo|17|94
+Quimera|6|Mo|14|114
+Medusa|6|Mo|15|127
+Hidra|8|Mo|15|184
+Nótico|2|Ab|15|45
+Otyugh|5|Ab|14|104
+Lêmure|0|In|9|9
+Diabrete|1|In|13|21
+Quasit|1|In|13|25
+Súcubo|4|In|15|71
+Sátiro|1/2|F|13|31
+Megera Verde|3|F|17|82
+Magmin|1/2|E|14|13
+Gárgula|2|E|15|67
+Elemental do Ar|5|E|15|90
+Elemental da Terra|5|E|17|147
+Elemental do Fogo|5|E|13|93
+Elemental da Água|5|E|14|114
+Ogro Ogrillon|1|G|12|52
+Ogro|2|G|11|68
+Ettin|4|G|12|85
+Troll|5|G|15|94
+Arbusto Desperto|0|P|9|10
+Fungo Violeta|1/4|P|5|18
+Árvore Desperta|2|P|13|59
+Limo Cinzento|1/2|Go|9|22
+Geleia Ocre|2|Go|8|52
+Cubo Gelatinoso|2|Go|6|63
+Pseudodragão|1/4|D|14|10
+Dragão Branco Filhote|2|D|16|32
+Dragão Negro Filhote|2|D|17|33
+Dragão Verde Filhote|2|D|17|38
+Dragão Azul Filhote|3|D|17|65
+Dragão Vermelho Filhote|4|D|17|75
+Pégaso|2|Ce|12|59
+Unicórnio|5|Ce|12|97

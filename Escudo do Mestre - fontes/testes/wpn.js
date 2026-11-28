@@ -1,0 +1,12 @@
+const {JSDOM}=require("jsdom");const fs=require("fs");
+const html=fs.readFileSync(process.argv[2],"utf8");const errs=[];
+const dom=new JSDOM(html,{runScripts:"dangerously",url:"http://x/#fichas",beforeParse(w){w.addEventListener("error",e=>errs.push(e.message));w.console.error=m=>errs.push(String(m));}});
+const d=dom.window.document,q=s=>d.querySelector(s),o=id=>q('[data-out="'+id+'"]').textContent;
+const setv=(k,v)=>{const e=q('[data-k="'+k+'"]');e.value=v;e.dispatchEvent(new dom.window.Event("change",{bubbles:true}));};
+setv("cls","Ladino");setv("lvl","4");setv("base.des","16");setv("base.for","10");
+const add=n=>{q("#pick-wpn").value=n;q('[data-act="addwpn"]').click();};
+add("Rapieira");add("Espada Grande");add("Arco Curto");
+d.querySelectorAll(".atr:not(.h)").forEach((r,i)=>console.log(r.querySelector("input").value,"|",r.querySelector("select").value,"| prof",r.querySelector('input[type=checkbox]').checked,"|",o("atk-"+i),o("dmg-"+i),"|",r.querySelector(".atn").textContent));
+q("#pick-gear").value="Poção de Cura (2d4 + 2)";q('[data-act="addgear"]').click();
+console.log("equip:\n"+q('[data-k="equip"]').value);
+console.log("opções armas",q("#pick-wpn").options.length-1,"itens",q("#pick-gear").options.length-1,"erros:",errs.length?errs:"nenhum");

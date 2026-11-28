@@ -1,0 +1,5 @@
+apk/chave/
+apk/build/
+__pycache__/
+*.idsig
+node_modules/

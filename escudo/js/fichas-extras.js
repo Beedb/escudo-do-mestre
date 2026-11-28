@@ -1,0 +1,299 @@
+/* Ficha de D&D: Dados de Vida e descansos, lista de magias, equipamento inicial e a ajuda "Como usar".
+   Chamado por fichas.js, que passa as funções internas dele. */
+window.ESCUDO = window.ESCUDO || {};
+ESCUDO.fichaExtras = function(F){
+  const {$, esc, num, C, cd, cd1, dados, usadosHD, conjuradores, circuloDe, mod, hpMax, renderSheet, toast, addWeapon, WPN, GEAR} = F;
+  const MAG = ESCUDO.data.magias, EQ = ESCUDO.data.equip;
+  const die = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return 1 + (a[0] % n); };
+  const roll = (label, n) => { const v = die(n); if (window.Dados) Dados.roll(label, String(v), "(d" + n + ")"); return v; };
+  const avg = hd => hd / 2 + 1;
+  const MC = ESCUDO.multi;
+
+  /* PV rolado: nível 1 usa o máximo; nível sem valor usa a média */
+  function rolledHP(c){
+    const hd = dados(c), m = mod(c,"con"), L = Math.max(1, c.lvl);
+    let v = Math.max(1, hd[0] + m);
+    for (let i = 2; i <= L; i++) v += Math.max(1, (+(c.hpRolls || {})[i] || avg(hd[i-1])) + m);
+    return v;
+  }
+  function hpRollsHTML(c){
+    if (c.hpMode !== "rolled") return "";
+    c.hpRolls = c.hpRolls || {};
+    const dv = dados(c);
+    if (c.lvl < 2) return '<p class="note hprolls">No nível 1 o PV usa o máximo do Dado de Vida.</p>';
+    let h = "";
+    for (let i = 2; i <= c.lvl; i++){ const hd = dv[i-1]; h += '<div class="hproll"><label>Nível ' + i + (MC.tem(c) ? " (d" + hd + ")" : "") + num("hpRolls." + i, c.hpRolls[i] || "", 'min="1" max="' + hd + '" placeholder="' + avg(hd) + '"') + '</label><button type="button" data-act="hproll" data-i="' + i + '" aria-label="Rolar o nível ' + i + '" title="Rolar 1d' + hd + '">🎲</button></div>'; }
+    return '<div class="hprolls"><p class="note">Digite o resultado do dado físico ou clique em 🎲. Campo vazio conta a média.</p>' + h + '</div>';
+  }
+  const restHTML = c => { const tipos = [...new Set(dados(c))].sort((a, b) => b - a);
+    return '<div class="rest-bt">' + (tipos.length > 1 ? '<label>Qual dado<select id="hd-die">' + tipos.map(h => '<option value="' + h + '">d' + h + '</option>').join("") + '</select></label>' : "") +
+    '<label>Dado de Vida (vazio = rolar)<input type="number" min="1" max="' + tipos[0] + '" id="hd-val"></label>' +
+    '<button type="button" data-act="hdspend">Gastar Dado de Vida</button><button type="button" data-act="rshort">Descanso curto</button><button type="button" data-act="rlong">Descanso longo</button></div>'; };
+
+  /* listas de magias: escolher acrescenta o nome na caixa do círculo */
+  function spellPick(c, lv){
+    // em multiclasse, cada classe só oferece os círculos que ela alcança sozinha
+    const grupos = (MC.tem(c) ? conjuradores(c).filter(y => lv === 0 || circuloDe(MC.vista(c, y.x)) >= lv).map(y => y.d.list || y.x.cls) : [cd(c).list || c.cls])
+      .map(n => [n, ((MAG[c.ed] || {})[n] || [])[lv]]).filter(g => g[1] && g[1].length);
+    if (!grupos.length) return "";
+    const ops = l => l.map(n => '<option>' + esc(n) + '</option>').join("");
+    return '<select data-spell="' + lv + '" aria-label="Adicionar magia"><option value="">Adicionar magia de ' + esc([...new Set(grupos.map(g => g[0]))].join(" ou ")) + '…</option>' +
+      (grupos.length > 1 ? grupos.map(g => '<optgroup label="' + esc(g[0]) + '">' + ops(g[1]) + '</optgroup>').join("") : ops(grupos[0][1])) + '</select>';
+  }
+  /* traços da raça do guia do Satomi (traduzidos do livro) */
+  function satomiHTML(c){
+    const m = c.ed !== "op" && c.ed !== "t20" && /^(.*) \(Satomi\)$/.exec(c.species || ""), r = m && (ESCUDO.data.satomi || {})[m[1]];
+    if (!r) return "";
+    const sub = r.subs.find(s => s.n === c.subrace), partes = [r].concat(sub || []);
+    const escolha = partes.map(x => x.asiTxt).filter(Boolean).join(" ");
+    return '<details class="howto"><summary>Traços de ' + esc(c.species) + (sub ? ", " + esc(sub.n) : "") + (r.tam ? " · tamanho " + esc(r.tam) : "") + '</summary><ul>' +
+      partes.flatMap(x => x.tr).map(([n, t]) => '<li><b>' + esc(n) + ':</b> ' + esc(t) + '</li>').join("") + '</ul>' +
+      (c.ed === "2024" ? '<p class="note">Na 5.5 os aumentos de atributo vêm do antecedente: os do livro não são aplicados.</p>' : escolha ? '<p class="note">Bônus à escolha (ponha na linha Racial): ' + esc(escolha) + '</p>' : "") +
+      (r.subs.length && !sub ? '<p class="note">Esta raça tem sub-raças: escolha uma.</p>' : "") + '</details>';
+  }
+  /* características que o nível já dá (só os nomes) */
+  function featHTML(c){
+    return satomiHTML(c) + (MC.tem(c) ? MC.lista(c).map(x => classeHTML(MC.vista(c, x), x.cls)).join("") : classeHTML(c));
+  }
+  function classeHTML(c, nomeCls){
+    const T = ESCUDO.data.caracteristicas, op = c.ed === "op";
+    const lvl = op ? +c.nex || 5 : c.lvl;
+    const base = op ? T.op[c.cls] : ((T[c.ed] || {})[c.cls] || {}).base;
+    const subc = op ? null : (((T[c.ed] || {})[c.cls] || {}).sub || {})[c.sub];
+    const trilha = op ? (ESCUDO.data.opPoderes.trilha[c.trilha] || []).map((n, i) => [[10,40,65,99][i], "Trilha: " + n]) : [];
+    if (!base) return c.cls === "Artífice" ? '<p class="note">As características do Artífice não estão na ficha: anote pelo Tasha.</p>' : "";
+    const all = base.concat(subc || [], trilha).filter(x => x[0] <= lvl).sort((a, b) => a[0] - b[0]);
+    const by = {}; all.forEach(([n, nome]) => (by[n] = by[n] || []).push(nome));
+    return '<details class="howto"><summary>Características ' + (nomeCls ? "de " + esc(nomeCls) + " " : "") + (op ? "até o NEX " + lvl + "%" : "até o nível " + lvl) + ' (' + all.length + ')</summary><ul>' +
+      Object.keys(by).map(n => '<li><b>' + n + (op ? "%" : "º") + ':</b> ' + esc(by[n].join(", ")) + '</li>').join("") + '</ul>' +
+      (c.ed === "2014" ? '<p class="note">Na 5.0 aparecem só as da classe: as da subclasse ficam no livro.</p>' : "") + '</details>';
+  }
+
+  /* limites de magia da classe */
+  const arcana = c => [11,13,15,17].filter(n => MC.nivel(c, "Bruxo") >= n).length;
+  const TERCO = [3,4,4,4,5,6,6,7,8,8,9,10,10,11,11,11,12,13]; // níveis 3 a 20
+  function limitsOf(c){
+    if (!MC.tem(c)) return limitesDe(c);
+    const partes = MC.lista(c).map(x => ({cls:x.cls, l:limitesDe(MC.vista(c, x))})).filter(p => p.l);
+    if (!partes.length) return null;
+    return {truques: partes.reduce((s, p) => s + p.l.truques, 0), magias: partes.reduce((s, p) => s + p.l.magias, 0), grimorio: partes.some(p => p.l.grimorio), nome:"preparadas", partes};
+  }
+  function limitesDe(c){
+    if (cd1(c).kind === "third"){
+      const ladino = c.cls === "Ladino";
+      return {truques: (ladino ? 3 : 2) + (c.lvl >= 10 ? 1 : 0), magias: TERCO[Math.min(20, c.lvl) - 3], nome: c.ed === "2024" ? "preparadas" : "conhecidas", grimorio: false};
+    }
+    const l = (ESCUDO.data.limites[c.ed] || {})[c.cls]; if (!l) return null;
+    const n = Math.max(1, Math.min(20, c.lvl));
+    let m = l.magias ? l.magias[n-1] : Math.max(1, mod(c, l.formula[0]) + (l.formula[1] === "nivel" ? n : Math.floor(n/2)));
+    if (l.desde && n < l.desde) m = 0;
+    return {truques: l.truques[n-1], magias: m, nome: l.nome || "preparadas", grimorio: !!l.grimorio};
+  }
+  const classesDe = c => MC.tem(c) ? MC.lista(c) : [c];
+  const subTabela = (c, x) => (((ESCUDO.data.subMagias || {})[c.ed] || {})[x.sub] || []);
+  const bonusSpells = c => new Set(classesDe(c).flatMap(x => subTabela(c, x)).filter(v => !/expandida/.test(v[0]))
+    .flatMap(v => v[1]).flatMap(r => r[1].toLowerCase().split(", ")));
+  const spellLines = (c, i, bonus) => String(c.spells[i] || "").split(/[\n,;]/).map(x => x.trim()).filter(x => x && !x.endsWith("*") && !bonus.has(x.toLowerCase()));
+  // círculo que só vem da Arcana Mística do Bruxo (não conta no limite)
+  const arcanaSo = (c, i) => i > 5 && MC.nivel(c, "Bruxo") > 0 && !(MC.tem(c) && conjuradores(c).some(y => y.x.cls !== "Bruxo" && circuloDe(MC.vista(c, y.x)) >= i));
+  function countSpells(c){
+    const b = bonusSpells(c); let t = spellLines(c, 0, b).length, m = 0;
+    for (let i = 1; i <= 9; i++) if (!arcanaSo(c, i)) m += spellLines(c, i, b).length;
+    return {t, m};
+  }
+  function limitText(c){
+    const l = limitsOf(c); if (!l) return "";
+    const n = countSpells(c), over = n.t > l.truques || (!l.grimorio && n.m > l.magias);
+    return "Truques " + n.t + "/" + l.truques + " · magias " + (l.grimorio ? "no grimório " + n.m + " (prepare até " + l.magias + ")" : l.nome + " " + n.m + "/" + l.magias) +
+      (over ? " · passou do limite da classe" : "") + (l.partes ? ". Cada classe prepara como se fosse a única (" + l.partes.map(p => p.cls + ": " + p.l.truques + " truques, " + p.l.magias + " " + p.l.nome).join("; ") + "); a ficha confere só o total" : "") + ". As magias dadas pela subclasse não contam; para as de espécie, raça ou talento, ponha * no fim do nome." +
+      (!l.partes && cd(c).kind === "third" && c.ed === "2014" ? " Na 5.0, confira as escolas permitidas no livro (" + (c.cls === "Ladino" ? "encantamento e ilusão" : "abjuração e evocação") + ", com exceções)." : "");
+  }
+  function addSpell(t){
+    const c = C(), lv = +t.dataset.spell, name = t.value; if (!name) return;
+    const lines = String(c.spells[lv] || "").split("\n").filter(x => x.trim());
+    if (lines.includes(name)){ toast(name + " já está na ficha."); t.value = ""; return; }
+    const l = limitsOf(c), b = bonusSpells(c);
+    if (l && !b.has(name.toLowerCase())){
+      const n = countSpells(c);
+      let msg = "";
+      if (lv === 0 && n.t >= l.truques) msg = "Limite de truques do nível: " + l.truques + ".";
+      else if (arcanaSo(c, lv)){ if (spellLines(c, lv, b).length >= 1) msg = "Arcana Mística: só uma magia de " + lv + "º círculo."; }
+      else if (lv > 0 && !l.grimorio && n.m >= l.magias) msg = "Limite de magias do nível: " + l.magias + ".";
+      if (msg){ toast(msg + " Tire uma antes de adicionar outra."); t.value = ""; return; }
+    }
+    c.spells[lv] = lines.concat(name).join("\n");
+    renderSheet();
+  }
+
+  /* magias que a subclasse dá (tabelas dos livros) */
+  function subSpellsHTML(c){
+    return classesDe(c).map(x => { const v = subTabela(c, x);
+    if (!v.length) return "";
+    return '<details class="start subm"><summary>Magias de ' + esc(x.sub) + '</summary>' + v.map(([nome, linhas]) =>
+      (nome ? '<p><b>' + esc(nome) + '</b></p>' : '') + '<ul>' + linhas.map(([n, m]) => '<li><b>' + (/expandida/.test(nome) ? n + 'º círculo' : 'Nível ' + n) + ':</b> ' + esc(m) + '</li>').join("") + '</ul>').join("") + '</details>';
+    }).join("");
+  }
+
+  /* Ordem Paranormal: limites do livro e listas de poderes e rituais */
+  const PW = ESCUDO.data.opPoderes, TNEX = [10,40,65,99];
+  const lines = t => String(t || "").split("\n").map(x => x.trim()).filter(Boolean);
+  const base = s => s.replace(/\s*\(NEX \d+%\)$/, "").replace(/ #\d+$/, "").trim();
+  const REPEAT = ["Transcender", "Treinamento em Perícia"];
+  function opState(c){
+    const nex = +c.nex || 5, at = k => +(c.at || {})[k] || 0;
+    const meus = lines(c.poderes).map(base);
+    const allClass = new Set(Object.values(PW.classe).flat());
+    const par = meus.map(n => PW.paranormais.find(p => p[0] === n)).filter(Boolean);
+    const elem = {}; par.forEach(p => elem[p[1]] = (elem[p[1]] || 0) + 1);
+    const outras = new Set(Object.entries(PW.trilha).filter(([t]) => t !== c.trilha).map(([, l]) => l[0]));
+    const usados = par.length + meus.filter(n => (allClass.has(n) && n !== "Transcender") || outras.has(n)).length;
+    const vagas = Math.min(6, Math.floor(nex / 15)) + (nex >= 50 ? 1 : 0);
+    const oc = c.cls === "Ocultista";
+    const circ = oc ? (nex >= 85 ? 4 : nex >= 55 ? 3 : nex >= 25 ? 2 : 1) : (nex >= 75 ? 3 : nex >= 45 ? 2 : 1);
+    const aprendidos = par.filter(p => /^Aprender Ritual/.test(p[0])).length;
+    let maxRit = Math.min(aprendidos, Math.max(0, at("int")));
+    if (oc){
+      maxRit += 3 + (nex >= 99 ? 20 : Math.floor(nex / 5)) - 1;
+      if (c.trilha === "Graduado"){
+        const novos = [25,55,85].filter(n => nex >= n).length;
+        if (nex >= 10) maxRit += 1 + novos;
+        if (nex >= 40) maxRit += at("int") + [55,85].filter(n => nex >= n).length;
+        if (nex >= 99) maxRit += 1;
+      }
+    }
+    const treinado = nome => { const k = ESCUDO.data.op.OSK.find(x => x[1] === nome); return !!k && +(c.per || {})[k[0]] > 0; };
+    return {treinado, nex, at, meus, elem, usados, vagas, circ, maxRit, rituais: lines(c.rituais).length};
+  }
+  function why(s, name){
+    const p = PW.pre[name] || {};
+    if (p.nex && s.nex < p.nex) return "NEX " + p.nex + "%";
+    if (p.at && s.at(p.at[0]) < p.at[1]) return p.at[0].toUpperCase() + " " + p.at[1];
+    if (p.poder && !s.meus.includes(p.poder)) return p.poder;
+    if (p.txt){
+      const t = p.txt.replace("treinado em ", ""), nomes = t.split(/ ou | e /);
+      if (!(/ ou /.test(t) ? nomes.some(s.treinado) : nomes.every(s.treinado))) return p.txt;
+    }
+    return "";
+  }
+  function opLimitText(c, campo){
+    const s = opState(c);
+    if (campo === "poderes") return "Poderes de classe e paranormais: " + s.usados + "/" + s.vagas + (s.usados > s.vagas ? " · passou do limite" : "") + " (um a cada 15% de NEX" + (s.nex >= 50 ? ", mais a Versatilidade" : "") + "). Habilidades de trilha liberam em 10, 40, 65 e 99%.";
+    return "Rituais: " + s.rituais + "/" + s.maxRit + (s.rituais > s.maxRit ? " · passou do limite" : "") + " · até o " + s.circ + "º círculo." + (c.cls === "Ocultista" ? "" : " Fora do Ocultista, só com Aprender Ritual, até o valor do Intelecto.");
+  }
+  function opPickHTML(c, campo){
+    const s = opState(c);
+    const opt = (v, t, off) => '<option value="' + esc(v) + '"' + (off ? " disabled" : "") + '>' + esc(t + (off ? " (exige " + off + ")" : "")) + '</option>';
+    const group = (g, l) => l.length ? '<optgroup label="' + esc(g) + '">' + l.join("") + '</optgroup>' : "";
+    let h = "";
+    if (campo === "poderes"){
+      const tr = (PW.trilha[c.trilha] || []).map((n, i) => { const t = n + " (NEX " + TNEX[i] + "%)"; return opt(t, t, s.nex < TNEX[i] ? "NEX " + TNEX[i] + "%" : ""); });
+      h = group("Trilha " + c.trilha, tr) +
+        group("Poderes de " + c.cls, (PW.classe[c.cls] || []).map(n => { return opt(n, n, why(s, n)); }));
+      if (s.nex >= 50) h += group("Versatilidade: 1ª habilidade de outra trilha", Object.entries(PW.trilha).filter(([t]) => t !== c.trilha && ((ESCUDO.data.op.OCLS[c.cls] || {}).tr || []).includes(t)).map(([t, l]) => opt(l[0], l[0] + " · " + t)));
+      ["Conhecimento","Energia","Morte","Sangue"].forEach(e => h += group("Paranormal: " + e + " (via Transcender)", PW.paranormais.filter(p => p[1] === e).map(p => opt(p[0], p[0], (s.elem[e] || 0) < p[2] ? e + " " + p[2] : ""))));
+    } else h = [1,2,3,4].map(k => group(k + "º círculo", PW.rituais.filter(r => r[2] === k).map(r => { const t = r[0] + " (" + r[1] + " " + k + ")"; return opt(t, t, k > s.circ ? "acesso ao " + k + "º círculo" : ""); }))).join("");
+    return '<p class="note">' + esc(opLimitText(c, campo)) + '</p><select class="oppick" data-add="' + campo + '" aria-label="Adicionar ' + (campo === "poderes" ? "poder" : "ritual") + '"><option value="">Adicionar ' + (campo === "poderes" ? "poder" : "ritual") + ' do livro…</option>' + h + '</select>';
+  }
+  function addLine(t){
+    const c = C(), k = t.dataset.add; let v = t.value; if (!v) return;
+    const s = opState(c), l = lines(c[k]), stop = m => { toast(m); t.value = ""; };
+    const repete = REPEAT.includes(v) || /^Aprender Ritual/.test(v);
+    if (k === "poderes"){
+      const par = PW.paranormais.find(p => p[0] === v);
+      const trilha = (PW.trilha[c.trilha] || []).some((n, i) => v === n + " (NEX " + TNEX[i] + "%)");
+      const vezes = l.map(base).filter(x => x === v).length;
+      if (vezes && !repete && !(par && s.nex >= 50 && vezes < 2)) return stop(v + " já está na ficha.");
+      if (!trilha && v !== "Transcender" && s.usados >= s.vagas) return stop("Sem vaga de poder neste NEX (" + s.vagas + ").");
+      if (vezes) v += " #" + (vezes + 1);
+    } else {
+      if (l.includes(v)) return stop(v + " já está na ficha.");
+      if (s.rituais >= s.maxRit) return stop("Limite de rituais: " + s.maxRit + ".");
+    }
+    c[k] = l.concat(v).join("\n"); renderSheet();
+  }
+
+  /* veste a armadura e cria os ataques que aparecem no texto do equipamento inicial */
+  const simple = s => s.toLowerCase().replace(/\s*\(.*?\)/g, "").replace(/^(\d+|um|uma|dois|duas|quatro|cinco|dez) /, "").replace(/^armadura de /, "").trim().split(" ").map(w => w.replace(/s$/, "")).join(" ");
+  function wear(c, texts){
+    const gear = Object.values(GEAR).flat().filter(g => g[3]), did = [];
+    texts.join(", ").split(/,\s*| e /).forEach(part => {
+      const k = simple(part); if (!k) return;
+      const g = gear.find(x => simple(x[0]) === k);
+      if (g){ if (g[3] === "escudo") c.shield = true; else c.armor = g[3]; did.push(g[0]); return; }
+      const w = Object.keys(WPN).find(n => simple(n) === k);
+      if (w && !c.attacks.some(a => a.n === w)){ addWeapon(c, w); did.push(w); }
+    });
+    return did;
+  }
+
+  /* equipamento inicial */
+  function startHTML(c){
+    const opts = (key, list) => '<select id="' + key + '">' + list.map((t, i) => '<option value="' + i + '">(' + "ABC"[i] + ') ' + esc(t) + '</option>').join("") + '</select>';
+    let h = "";
+    if (c.ed === "2024"){
+      if (EQ.c24[c.cls]) h += '<div class="bt pick">' + opts("start-cls", EQ.c24[c.cls]) + '<button type="button" data-act="startcls">Pegar da classe</button></div>';
+      if (EQ.b24[c.bg]) h += '<div class="bt pick">' + opts("start-bg", EQ.b24[c.bg]) + '<button type="button" data-act="startbg">Pegar do antecedente</button></div>';
+    } else if (EQ.c14[c.cls]) {
+      h = EQ.c14[c.cls].map(alt => alt.length > 1 ? '<div class="bt pick"><select class="start14" aria-label="Escolha de equipamento">' + alt.map(a => '<option>' + esc(a) + '</option>').join("") + '</select></div>' : '<p class="note start14" data-v="' + esc(alt[0]) + '">+ ' + esc(alt[0]) + '</p>').join("") +
+        '<div class="bt"><button type="button" data-act="start14">Pegar equipamento da classe</button></div>';
+    }
+    return h ? '<details class="start"><summary>Equipamento inicial</summary>' + h + '<p class="note">Os itens entram na lista, as moedas são somadas, a armadura é vestida e as armas citadas pelo nome viram ataques.</p></details>' : "";
+  }
+  function addEquip(c, items){ c.equip = [String(c.equip || "").replace(/\s+$/, "")].concat(items).filter(Boolean).join("\n"); }
+  function take(c, text){
+    const items = [];
+    text.split(/,\s*| e (?=\d+ PO)/).forEach(p => {
+      const m = p.trim().match(/^(\d+) PO$/);
+      if (m) c.coins.po = (+c.coins.po || 0) + +m[1]; else if (p.trim()) items.push(p.trim());
+    });
+    addEquip(c, items); done(c, items);
+  }
+  function done(c, items){
+    const did = wear(c, items); renderSheet(); toast("Equipamento inicial adicionado." + (did.length ? " Vestido ou nos ataques: " + did.join(", ") + "." : ""));
+  }
+
+  function click(c, b){
+    const act = b.dataset.act;
+    const hd = +(($("hd-die") || {}).value) || dados(c)[0];
+    if (act === "hproll"){ const i = b.dataset.i; c.hpRolls[i] = roll("Dado de Vida · nível " + i, dados(c)[i-1]); renderSheet(); }
+    else if (act === "hdspend"){
+      if (!hpMax(c) || !(c.lvl - (+c.hdUsed || 0) > 0)){ toast(hpMax(c) ? "Sem Dados de Vida. Eles voltam no descanso longo." : "Escolha a classe primeiro."); return true; }
+      const u = MC.tem(c) ? usadosHD(c) : null;
+      if (u && !((u.tem[hd] || 0) - (u.por[hd] || 0) > 0)){ toast("Sem dados d" + hd + " sobrando."); return true; }
+      const typed = $("hd-val").value;
+      if (typed !== "" && !(+typed >= 1 && +typed <= hd)){ toast("O resultado do d" + hd + " vai de 1 a " + hd + "."); return true; }
+      const v = typed !== "" ? +typed : roll("Descanso curto · Dado de Vida", hd);
+      const mx = hpMax(c), now = c.hp ?? mx, gain = Math.max(c.ed === "2024" ? 1 : 0, v + mod(c,"con"));
+      if (u) u.por[hd] = (u.por[hd] || 0) + 1;
+      c.hdUsed = (+c.hdUsed || 0) + 1; c.hp = Math.min(mx, now + gain); if (c.hp === mx) c.hp = null;
+      if (now === 0 && gain > 0){ c.ds = 0; c.df = 0; }
+      renderSheet(); toast("Dado " + v + ", cura " + gain + ": " + now + " → " + (c.hp ?? mx) + ".");
+    }
+    else if (act === "rshort"){ delete c.slotsUsed.p; renderSheet(); toast("Descanso curto: gaste Dados de Vida para curar." + (conjuradores(c).some(y => y.d.kind === "pact") ? " Espaços de pacto recuperados." : "")); }
+    else if (act === "rlong"){
+      const used = +c.hdUsed || 0;
+      const u = MC.tem(c) ? usadosHD(c) : null;
+      c.hdUsed = c.ed === "2024" ? 0 : Math.max(0, used - Math.max(1, Math.floor(c.lvl / 2)));
+      if (u){ let volta = used - c.hdUsed; Object.keys(u.tem).sort((a, b) => b - a).forEach(h => { const n = Math.min(volta, u.por[h] || 0); u.por[h] -= n; volta -= n; }); }
+      c.hp = null; c.temp = 0; c.slotsUsed = {}; c.ds = 0; c.df = 0;
+      renderSheet(); toast("Descanso longo: PV cheio, espaços de magia zerados e " + (used - c.hdUsed) + " Dado(s) de Vida recuperado(s).");
+    }
+    else if (act === "startcls") take(c, EQ.c24[c.cls][+$("start-cls").value]);
+    else if (act === "startbg") take(c, EQ.b24[c.bg][+$("start-bg").value]);
+    else if (act === "start14"){ const items = [...document.querySelectorAll("#sheet .start14")].map(e => e.dataset.v || e.value); addEquip(c, items); done(c, items); }
+    else return false;
+    return true;
+  }
+
+  const helpHTML = '<details class="csb howto"><summary>Como usar a ficha</summary><ul>' +
+    '<li><b>Outra…</b> nas listas abre um campo para escrever o que quiser.</li>' +
+    '<li><b>Atributos:</b> "Usar a sugestão da classe" preenche os valores base.</li>' +
+    '<li><b>Perícias:</b> clique na bolinha: vazio, proficiente, especialista. ◆ marca as da classe.</li>' +
+    '<li><b>PV:</b> digite um valor e use Dano ou Cura; o PV temporário é gasto primeiro. No cálculo "Rolado", informe cada nível.</li>' +
+    '<li><b>Descanso:</b> no curto, gaste Dados de Vida (rolando aqui ou digitando o dado físico). O longo recupera PV, magias e Dados de Vida.</li>' +
+    '<li><b>Magias e equipamento:</b> use as listas ou escreva nas caixas. "Equipamento inicial" fica na seção Equipamento.</li>' +
+    '<li><b>Dados:</b> clique em qualquer número da ficha para rolar.</li>' +
+    '<li><b>Guardar:</b> Gerar PDF (quando o botão aparecer), Copiar para o Obsidian e backup. Para trazer uma ficha de um .md, use Importar .md; Baixar modelo .md dá um em branco no sistema da ficha aberta. Os dados ficam só neste navegador, então faça backup.</li></ul></details>';
+
+  return {featHTML, limitText, arcana, opLimitText, subSpellsHTML, opPickHTML, addLine, rolledHP, hpRollsHTML, restHTML, spellPick, addSpell, startHTML, extraClick: click, helpHTML, limitsOf, take, addEquip, wear, opState};
+};

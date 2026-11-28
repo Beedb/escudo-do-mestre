@@ -1,0 +1,504 @@
+<title>Vigília de Combate</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: inimigos em cards à esquerda (o foco), encontros e registro numa coluna estreita à direita */
+:root{
+  --bg:#eceeea; --panel:#fbfbf8; --line:#d3d7cf; --fg:#1f241f; --muted:#5f6a60;
+  --accent:#3f6b4f; --accent-fg:#fff; --hp:#3f8a55; --hp-mid:#c08a2a; --hp-low:#b5443b; --temp:#3d6fb0; --dead:#9aa09a; --turn:#fff4d6; --pc:#7a4fa8;
+  --f-display:"Alegreya SC", Georgia, serif; --f-ui:"IBM Plex Sans", system-ui, sans-serif; --f-num:"IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#151916; --panel:#1d231f; --line:#323b34; --fg:#e3e8e2; --muted:#98a39a;
+  --accent:#8cc49f; --accent-fg:#0f1511; --hp:#5fb478; --hp-mid:#d9a94a; --hp-low:#e06b62; --temp:#7fa8e0; --dead:#5d655f; --turn:#3a3420; --pc:#b892e0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151916; --panel:#1d231f; --line:#323b34; --fg:#e3e8e2; --muted:#98a39a;
+  --accent:#8cc49f; --accent-fg:#0f1511; --hp:#5fb478; --hp-mid:#d9a94a; --hp-low:#e06b62; --temp:#7fa8e0; --dead:#5d655f; --turn:#3a3420; --pc:#b892e0; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-ui);font-size:14px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 40px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:14px}
+h1{font-family:var(--f-display);font-size:1.7rem;margin:0}
+h2{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0;font-weight:600}
+.hint{color:var(--muted);font-size:.82rem;margin:0}
+.cols{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:920px){.cols{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:12px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-weight:500;border-radius:6px;padding:6px 11px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+button.sm{padding:3px 8px;font-size:.82rem}
+button.dmg{border-color:var(--hp-low);color:var(--hp-low)}
+button.heal{border-color:var(--hp);color:var(--hp)}
+input,select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 7px;min-width:0}
+input[type=number]{font-family:var(--f-num)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+label.check{display:flex;gap:6px;align-items:center}
+.summary{display:flex;flex-wrap:wrap;gap:14px;font-size:.9rem;color:var(--muted)}
+.summary b{color:var(--fg);font-family:var(--f-num)}
+.toast{min-height:1.4em;font-size:.88rem;color:var(--hp-low);font-weight:500}
+
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.c{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:8px;background:var(--panel);min-width:0}
+.c.down{background:var(--bg);opacity:.55}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.name strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1rem}
+.name small{color:var(--muted)}
+.ac{font-family:var(--f-num);font-size:.85rem;border:1px solid var(--line);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.big{font-family:var(--f-num);font-variant-numeric:tabular-nums;font-size:1.6rem;line-height:1}
+.big small{font-size:.9rem;color:var(--muted)}
+.big .t{font-size:.95rem;color:var(--temp)}
+.state{font-size:.75rem;border-radius:99px;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
+.meter i{display:block;height:100%}
+.act{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
+.act input{width:100%}
+.more{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.chip{font-size:.75rem;border:1px solid var(--line);border-radius:99px;padding:1px 4px 1px 8px;display:inline-flex;gap:4px;align-items:center}
+.chip button{border:0;padding:0 4px;background:none;font-size:.85rem;line-height:1}
+.chips select{font-size:.8rem;padding:2px 4px}
+.edit{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.82rem;color:var(--muted)}
+.edit input{width:60px}
+.edit input[type=text]{width:100%}
+.empty{grid-column:1/-1;border:1px dashed var(--line);border-radius:8px;padding:24px;text-align:center;color:var(--muted)}
+
+.enc{display:grid;gap:6px}
+.enc button{text-align:left;display:grid;gap:1px}
+.enc button small{color:var(--muted);font-weight:400}
+.custom{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:6px}
+.custom input{width:100%}
+.custom.hdr{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.rowx{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto;gap:6px}
+.rowx input{width:100%}
+.custom.hdr{grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) 30px}
+.encitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}
+.encitem > button:first-child{text-align:left;display:grid;gap:1px}
+.encitem small{color:var(--muted);font-weight:400}
+.gen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gen label{display:grid;gap:3px;font-size:.78rem;color:var(--muted);min-width:0}
+.gen label input,.gen label select{width:100%}
+.gen .wide{grid-column:span 2}
+.gen label.check{display:flex;align-items:center;color:var(--fg);font-size:.85rem}
+@media (max-width:480px){.gen{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.genres{display:grid;gap:4px}
+.genres div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.genres small{color:var(--muted)}
+.genres .xp{font-family:var(--f-num);font-size:.85rem;color:var(--muted)}
+.genxp{margin:6px 0;font-family:var(--f-num)}
+.sec{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+.log{display:grid;gap:4px;max-height:300px;overflow:auto;font-size:.85rem}
+.log div{border-bottom:1px dashed var(--line);padding-bottom:3px}
+.confirm{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.round{font-family:var(--f-display);font-size:1.3rem}
+.now{color:var(--muted)} .now b{color:var(--fg)}
+.order{display:grid;gap:4px}
+.o{display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.o input{width:100%}
+.o.cur{border-color:var(--hp-mid);background:var(--turn);box-shadow:inset 3px 0 0 var(--hp-mid)}
+.o.down{opacity:.5}
+.o .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:.72rem;border-radius:99px;padding:0 7px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.pc{color:var(--pc);border-color:var(--pc)}
+.o .hpmini{font-family:var(--f-num);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.c.cur{border-color:var(--hp-mid);box-shadow:inset 0 0 0 1px var(--hp-mid);background:var(--turn)}
+</style>
+
+<div class="wrap">
+  <div>
+    <h1>Vigília de Combate</h1>
+    <p class="hint">Controle de vida dos inimigos da Masmorra de Ysolde. Fica salvo neste navegador.</p>
+  </div>
+
+  <section class="panel" aria-labelledby="h-ini">
+    <div class="bar">
+      <div class="row"><span class="round" id="round">Rodada 1</span><span class="now" id="now"></span></div>
+      <div class="row">
+        <button id="btn-sort" type="button">Ordenar iniciativa</button>
+        <button id="btn-prev" type="button">Voltar turno</button>
+        <button id="btn-next" class="primary" type="button">Próximo turno</button>
+      </div>
+    </div>
+    <h2 id="h-ini">Ordem de iniciativa</h2>
+    <div class="order" id="order"></div>
+    <div class="row">
+      <input id="pc-name" type="text" placeholder="Nome do PJ ou aliado" aria-label="Nome do PJ" style="flex:1;min-width:160px">
+      <button id="btn-pc" type="button">Adicionar PJ</button>
+    </div>
+    <p class="hint">Digite a iniciativa de cada um e clique em Ordenar. Empates mantêm a ordem atual. Inimigos derrotados são pulados.</p>
+  </section>
+
+  <div class="cols">
+    <section class="panel" aria-labelledby="h-comb">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="h-comb">Inimigos</h2>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="editmode"> Editar nome, PV e CA</label>
+          <label class="check"><input type="checkbox" id="hidedown"> Esconder derrotados</label>
+        </div>
+      </div>
+      <div class="summary" id="summary"></div>
+      <div class="toast" id="toast" role="status"></div>
+      <div class="list" id="list"></div>
+    </section>
+
+    <div style="display:grid;gap:16px;min-width:0">
+      <section class="panel" aria-labelledby="h-enc">
+        <h2 id="h-enc">Adicionar encontro</h2>
+        <div class="enc" id="enc"></div>
+        <div class="row"><button id="btn-clear" type="button">Encerrar luta</button></div>
+        <div class="confirm" id="clear-confirm" hidden>
+          <span>Remover todos os inimigos e zerar a iniciativa?</span>
+          <button id="clear-yes" type="button">Sim, remover</button>
+          <button id="clear-no" type="button">Cancelar</button>
+        </div>
+        <p class="hint">PV e CA dos encontros da sessão: conferir no Livro dos Monstros 2024.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="h-rand">
+        <h2 id="h-rand">Encontro aleatório</h2>
+        <div class="gen">
+          <label>PJs<input id="g-pcs" type="number" min="1" max="10" value="4"></label>
+          <label>Nível<input id="g-lvl" type="number" min="1" max="20" value="4"></label>
+          <label>Dificuldade
+            <select id="g-diff"><option value="0">Baixa</option><option value="1" selected>Moderada</option><option value="2">Alta</option></select></label>
+          <label>Máx. monstros<input id="g-max" type="number" min="1" max="20" value="6"></label>
+          <label class="wide">Tipo de criatura
+            <select id="g-type"><option value="">Qualquer</option></select></label>
+          <label class="check wide"><input type="checkbox" id="g-theme" checked> Todos do mesmo tipo</label>
+        </div>
+        <p class="hint" id="g-budget"></p>
+        <button id="btn-gen" class="primary" type="button">Gerar encontro</button>
+        <div id="g-out" hidden>
+          <div class="genres" id="g-list"></div>
+          <p class="genxp" id="g-xp"></p>
+          <div class="row">
+            <button id="g-again" type="button">Gerar outro</button>
+            <button id="g-fight" class="primary" type="button">Pôr na luta</button>
+            <button id="g-save" type="button">Salvar encontro</button>
+          </div>
+        </div>
+        <p class="hint">O XP vem do ND (regras de 2024). PV e CA são de referência: confira no Livro dos Monstros antes de usar.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="h-new">
+        <h2 id="h-new">Criar encontro</h2>
+        <input id="e-name" type="text" placeholder="Nome do encontro (ex.: Emboscada na estrada)" aria-label="Nome do encontro">
+        <div class="custom hdr"><span>Monstro</span><span>CA</span><span>PV</span><span>Qtd</span></div>
+        <div id="rows" style="display:grid;gap:6px"></div>
+        <div class="row">
+          <button id="btn-row" class="sm" type="button">+ Monstro</button>
+        </div>
+        <div class="row">
+          <button id="btn-save" class="primary" type="button">Salvar encontro</button>
+          <button id="btn-now" type="button">Só pôr na luta</button>
+        </div>
+        <p class="hint">Salvar guarda o encontro na lista acima para usar quando quiser. "Só pôr na luta" adiciona os monstros agora, sem guardar.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="h-log">
+        <h2 id="h-log">Registro</h2>
+        <div class="log" id="log"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const KEY = "vigilia-inimigos-v2";
+  const CONDS = ["Agarrado","Amedrontado","Atordoado","Caído","Cego","Concentrando","Contido","Enfeitiçado","Envenenado","Exaustão","Incapacitado","Invisível","Paralisado","Petrificado","Surdo"];
+  const ENCOUNTERS = [
+    {label:"Sala 1 · Átrio dos Retratos", m:[["Gárgula",15,67,2],["Garra Rastejante",12,2,6]]},
+    {label:"Sala 2 · Galeria dos Corpos Vazios", m:[["Armadura Animada",18,33,3],["Espada Voadora Animada",17,14,4],["Tapete Animado do Sufocamento",12,27,1]]},
+    {label:"Sala 4 · Laboratório", m:[["Nótico",15,45,1]]},
+    {label:"Sala 5 · Salão dos Espelhos", m:[["Dúplice",14,52,2]]},
+    {label:"Sala 7 · Santuário", m:[["Ysolde (Fantasma)",11,45,1],["Espectro",12,22,2],["Sombra",12,27,4]]}
+  ];
+  const $ = id => document.getElementById(id);
+
+  /* ---------- gerador aleatório ---------- */
+  const TYPES = {H:"Humanoide",B:"Besta",M:"Morto-vivo",C:"Constructo",Mo:"Monstruosidade",Ab:"Aberração",In:"Ínfero",F:"Fada",E:"Elemental",G:"Gigante",P:"Planta",Go:"Gosma",D:"Dragão",Ce:"Celestial"};
+  const CRXP = {"0":10,"1/8":25,"1/4":50,"1/2":100,"1":200,"2":450,"3":700,"4":1100,"5":1800,"6":2300,"7":2900,"8":3900,"9":5000,"10":5900};
+  // orçamento de XP por personagem (Livro do Mestre 2024): [baixo, moderado, alto]
+  const BUDGET = [null,[50,75,100],[100,150,200],[150,225,400],[250,375,500],[500,750,1100],[600,1000,1400],[750,1300,1700],[1000,1700,2100],[1300,2000,2600],[1600,2300,3100],[1900,2900,4100],[2200,3700,4700],[2600,4200,5400],[2900,4900,6200],[3300,5400,7800],[3800,6100,9800],[4500,7200,11700],[5000,8700,14200],[5500,10700,17200],[6400,13200,22000]];
+  const DIFF = ["Baixa","Moderada","Alta"];
+  const MONSTERS = "Plebeu|0|H|10|4\nNobre|1/8|H|15|9\nBandido|1/8|H|12|11\nCultista|1/8|H|12|9\nCombatente de Infantaria|1/8|H|13|9\nGoblin Lacaio|1/8|F|12|7\nKobold Combatente|1/8|D|14|7\nGoblin Combatente|1/4|F|15|10\nKobold Alado|1/4|D|15|10\nGnoll Combatente|1/2|In|15|27\nEspião|1|H|12|27\nBugbear Combatente|1|F|14|33\nGoblin Chefe|1|F|17|21\nDruida|2|H|13|44\nSacerdote|2|H|13|38\nMago Aprendiz|2|H|15|49\nBerserker|2|H|13|67\nBandido Capitão|2|H|15|52\nGnoll Senhor da Alcateia|2|In|15|49\nCombatente Veterano|3|H|17|65\nBatedor Capitão|3|H|15|66\nHobgoblin Capitão|3|F|17|58\nGoblin Maleficista|3|F|13|45\nGladiador|5|H|16|112\nHobgoblin Senhor da Guerra|6|F|20|112\nMastim|1/8|B|12|5\nRato Gigante|1/8|B|13|7\nLobo|1/4|B|12|11\nPantera|1/4|B|13|13\nRã Gigante|1/4|B|11|18\nTexugo Gigante|1/4|B|13|15\nMorcego Gigante|1/4|B|13|22\nAranha-lobo Gigante|1/4|B|13|11\nEnxame de Ratos|1/4|B|10|14\nEnxame de Morcegos|1/4|B|12|11\nEnxame de Corvos|1/4|B|12|11\nUrso Negro|1/2|B|11|19\nCrocodilo|1/2|B|12|13\nAranha Gigante|1|B|14|26\nLobo Atroz|1|B|14|22\nUrso Pardo|1|B|11|22\nTigre|1|B|13|30\nHiena Gigante|1|B|12|45\nSapo Gigante|1|B|11|39\nEnxame de Piranhas|1|B|13|28\nJavali Gigante|2|B|13|42\nTigre-dentes-de-sabre|2|B|13|52\nArchelon|4|B|17|90\nHipopótamo|4|B|14|82\nCrocodilo Gigante|5|B|14|85\nTricerátopo|5|B|14|114\nMamute|6|B|13|126\nGarra Rastejante|0|M|12|2\nEsqueleto|1/4|M|14|13\nZumbi|1/4|M|8|15\nSombra|1/2|M|12|27\nEsqueleto Cavalo de Guerra|1/2|M|13|22\nCarniçal|1|M|12|22\nEspectro|1|M|12|22\nCarneçal|2|M|13|36\nFogo-fátuo|2|M|19|27\nOgro Zumbi|2|M|8|85\nEnxame de Garras Rastejantes|3|M|12|49\nFantasma|4|M|11|45\nBanshee|4|M|12|54\nAparição|5|M|13|67\nCria Vampírica|5|M|16|90\nHomúnculo|0|C|13|4\nEspada Voadora Animada|1/4|C|17|14\nVassoura Animada|1/4|C|15|14\nArmadura Animada|1|C|18|33\nTapete Animado do Sufocamento|2|C|12|27\nGolem de Carne|5|C|9|127\nCocatrice|1/2|Mo|11|22\nHarpia|1|Mo|11|38\nHipogrifo|1|Mo|11|26\nMímico|2|Mo|12|58\nAnkheg|2|Mo|14|45\nGrifo|2|Mo|12|59\nDúplice|3|Mo|14|52\nUrso-coruja|3|Mo|13|59\nBasilisco|3|Mo|15|52\nMantícora|3|Mo|14|68\nLobisomem|3|Mo|15|71\nBulete|5|Mo|17|94\nQuimera|6|Mo|14|114\nMedusa|6|Mo|15|127\nHidra|8|Mo|15|184\nNótico|2|Ab|15|45\nOtyugh|5|Ab|14|104\nLêmure|0|In|9|9\nDiabrete|1|In|13|21\nQuasit|1|In|13|25\nSúcubo|4|In|15|71\nSátiro|1/2|F|13|31\nMegera Verde|3|F|17|82\nMagmin|1/2|E|14|13\nGárgula|2|E|15|67\nElemental do Ar|5|E|15|90\nElemental da Terra|5|E|17|147\nElemental do Fogo|5|E|13|93\nElemental da Água|5|E|14|114\nOgro Ogrillon|1|G|12|52\nOgro|2|G|11|68\nEttin|4|G|12|85\nTroll|5|G|15|94\nArbusto Desperto|0|P|9|10\nFungo Violeta|1/4|P|5|18\nÁrvore Desperta|2|P|13|59\nLimo Cinzento|1/2|Go|9|22\nGeleia Ocre|2|Go|8|52\nCubo Gelatinoso|2|Go|6|63\nPseudodragão|1/4|D|14|10\nDragão Branco Filhote|2|D|16|32\nDragão Negro Filhote|2|D|17|33\nDragão Verde Filhote|2|D|17|38\nDragão Azul Filhote|3|D|17|65\nDragão Vermelho Filhote|4|D|17|75\nPégaso|2|Ce|12|59\nUnicórnio|5|Ce|12|97".split("\n").map(l => { const [name,cr,t,ac,hp] = l.split("|"); return {name, cr, type:t, ac:+ac, hp:+hp, xp:CRXP[cr]}; });
+  const uid = () => Math.random().toString(36).slice(2,9);
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+  let S;
+  try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e){ S = null; }
+  if (window.claude?.hot?.data?.S) S = window.claude.hot.data.S;
+  if (!S || !Array.isArray(S.list)) S = {list:[], log:[], pcs:[], custom:[]};
+  if (!Array.isArray(S.pcs)) S.pcs = [];
+  if (!Array.isArray(S.custom)) S.custom = [];
+  if (!S.round) S.round = 1;
+  if (!Array.isArray(S.seq)) S.seq = [];
+  window.claude?.hot?.snapshot?.(() => ({S}));
+
+  /* ---------- iniciativa ---------- */
+  const all = () => S.pcs.concat(S.list);
+  const anyById = id => all().find(x => x.id === id);
+  function order(){
+    // segue S.seq (última ordenação); quem entrou depois vai para o fim
+    const items = all(), pos = new Map(S.seq.map((id,i) => [id,i]));
+    return items.slice().sort((a,b) => (pos.has(a.id) ? pos.get(a.id) : 1e6 + items.indexOf(a)) - (pos.has(b.id) ? pos.get(b.id) : 1e6 + items.indexOf(b)));
+  }
+  const skip = x => !x.pc && x.hp === 0;
+  function sortInit(){
+    const cur = order();
+    const num = x => { const v = parseFloat(x.init); return isNaN(v) ? -999 : v; };
+    S.seq = cur.map((x,i) => [x,i]).sort((a,b) => num(b[0]) - num(a[0]) || a[1] - b[1]).map(p => p[0].id);
+    const first = order().find(x => !skip(x));
+    S.cur = first ? first.id : null;
+    log("Iniciativa ordenada. Começa: " + (first ? first.name : "ninguém") + ".");
+  }
+  function step(dir){
+    const o = order(); if (!o.length) return;
+    if (!o.some(x => !skip(x))) return;
+    let i = o.findIndex(x => x.id === S.cur);
+    if (i < 0){ S.cur = o.find(x => !skip(x)).id; return; }
+    do {
+      i += dir;
+      if (i >= o.length){ i = 0; S.round++; log("Começou a rodada " + S.round + "."); }
+      if (i < 0){ i = o.length - 1; S.round = Math.max(1, S.round - 1); }
+    } while (skip(o[i]));
+    S.cur = o[i].id;
+  }
+
+  let tt, pendingDel = null;
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+  function toast(m){ $("toast").textContent = m; clearTimeout(tt); tt = setTimeout(() => $("toast").textContent = "", 6000); }
+  function log(m){ S.log.unshift({m}); S.log = S.log.slice(0,200); }
+  const byId = id => S.list.find(c => c.id === id);
+
+  function add(name, ac, hp, qty, quiet){
+    const same = S.list.filter(c => c.base === name).length;
+    for (let i = 1; i <= qty; i++){
+      const n = same + i;
+      S.list.push({id:uid(), base:name, name: (qty + same > 1) ? name + " " + n : name, ac, max:hp, hp, temp:0, cond:[]});
+    }
+    if (!quiet) log("Entrou: " + qty + "× " + name + ".");
+  }
+  const amount = id => { const v = parseInt($("amt-"+id).value,10); return isNaN(v)||v<0 ? 0 : v; };
+  function damage(c, n){
+    if (!n) return;
+    let rest = n;
+    if (c.temp){ const u = Math.min(c.temp, rest); c.temp -= u; rest -= u; }
+    const before = c.hp; c.hp = Math.max(0, c.hp - rest);
+    log(c.name + ": −" + n + " (" + before + " → " + c.hp + ")" + (c.hp === 0 && before > 0 ? ". Derrotado." : ""));
+    if (c.cond.includes("Concentrando") && c.hp > 0) toast(c.name + " está concentrando: salvaguarda de Constituição CD " + Math.min(30, Math.max(10, Math.floor(n/2))) + ".");
+    else if (c.hp === 0 && before > 0) toast(c.name + " foi derrotado.");
+  }
+  function heal(c, n){ if (!n) return; const b = c.hp; c.hp = Math.min(c.max, c.hp + n); log(c.name + ": +" + (c.hp-b) + " (" + b + " → " + c.hp + ")"); }
+  function temp(c, n){ if (!n) return; if (n > c.temp){ c.temp = n; log(c.name + ": " + n + " PV temporários."); } else toast("PV temporários não somam: " + c.name + " já tem " + c.temp + "."); }
+
+  function state(c){
+    if (c.hp === 0) return ["Derrotado","var(--dead)"];
+    const r = c.hp / c.max;
+    if (r === 1) return ["Intacto","var(--hp)"];
+    if (r > .5) return ["Ferido","var(--hp)"];
+    if (r > .25) return ["Sangrando","var(--hp-mid)"];
+    return ["Quase caindo","var(--hp-low)"];
+  }
+
+  function render(){
+    const edit = $("editmode").checked, hide = $("hidedown").checked;
+    const alive = S.list.filter(c => c.hp > 0);
+    const totalMax = S.list.reduce((a,c) => a + c.max, 0), totalHp = S.list.reduce((a,c) => a + c.hp, 0);
+    $("summary").innerHTML = S.list.length
+      ? "<span>De pé: <b>" + alive.length + "/" + S.list.length + "</b></span><span>PV somados: <b>" + totalHp + "/" + totalMax + "</b></span>"
+      : "";
+    const o = order();
+    $("round").textContent = "Rodada " + S.round;
+    const cur = anyById(S.cur);
+    $("now").innerHTML = cur ? "Vez de <b>" + esc(cur.name) + "</b>" : "Preencha as iniciativas e clique em Ordenar.";
+    $("order").innerHTML = o.map(x =>
+      '<div class="o' + (x.id === S.cur ? " cur" : "") + (skip(x) ? " down" : "") + '">' +
+        '<input type="number" data-init="' + x.id + '" value="' + esc(x.init) + '" placeholder="Ini" aria-label="Iniciativa de ' + esc(x.name) + '">' +
+        '<span class="nm">' + esc(x.name) + '</span>' +
+        (x.pc ? '<span class="tag pc">PJ</span>' : '<span class="hpmini">' + x.hp + '/' + x.max + ' PV</span>') +
+        (x.pc ? '<button class="sm" type="button" data-delpc="' + x.id + '" aria-label="Remover ' + esc(x.name) + '">×</button>' : '<span class="tag">inimigo</span>') +
+      '</div>').join("") || '<p class="hint">Ninguém na iniciativa.</p>';
+    const shown = (hide ? alive : S.list).slice().sort((a,b) => o.indexOf(a) - o.indexOf(b));
+    $("list").innerHTML = shown.map(c => {
+      const [st, col] = state(c);
+      const hpPct = Math.max(0, c.hp / c.max * 100), tPct = Math.min(100 - hpPct, c.temp / c.max * 100);
+      const opts = CONDS.filter(x => !c.cond.includes(x)).map(x => "<option>" + x + "</option>").join("");
+      return '<div class="c' + (c.hp === 0 ? " down" : "") + (c.id === S.cur ? " cur" : "") + '">' +
+        '<div class="top"><div class="name"><strong>' + esc(c.name) + '</strong><small>CA ' + c.ac + '</small></div>' +
+          '<span class="state" style="color:' + col + '">' + st + '</span></div>' +
+        '<div class="big">' + c.hp + '<small> / ' + c.max + '</small>' + (c.temp ? ' <span class="t">+' + c.temp + ' temp.</span>' : "") + '</div>' +
+        '<div class="meter" aria-hidden="true"><i style="width:' + hpPct + '%;background:' + col + '"></i><i style="width:' + tPct + '%;background:var(--temp)"></i></div>' +
+        '<div class="act"><input type="number" min="0" id="amt-' + c.id + '" placeholder="valor" aria-label="Valor para ' + esc(c.name) + '">' +
+          '<button class="sm dmg" type="button" data-dmg="' + c.id + '">Dano</button>' +
+          '<button class="sm heal" type="button" data-heal="' + c.id + '">Cura</button></div>' +
+        '<div class="more"><button class="sm" type="button" data-temp="' + c.id + '">PV temp.</button>' +
+          '<button class="sm" type="button" data-dup="' + c.id + '">Duplicar</button>' +
+          '<button class="sm" type="button" data-del="' + c.id + '">Remover</button></div>' +
+        '<div class="chips">' + c.cond.map(x => '<span class="chip">' + esc(x) + '<button type="button" aria-label="Tirar ' + esc(x) + '" data-uncond="' + c.id + '|' + esc(x) + '">×</button></span>').join("") +
+          '<select data-cond="' + c.id + '" aria-label="Adicionar condição"><option value="">+ condição</option>' + opts + '</select></div>' +
+        (edit ? '<div class="edit"><input type="text" data-ename="' + c.id + '" value="' + esc(c.name) + '" aria-label="Nome"> PV máx. <input type="number" data-emax="' + c.id + '" value="' + c.max + '"> CA <input type="number" data-eac="' + c.id + '" value="' + c.ac + '"></div>' : "") +
+      '</div>';
+    }).join("") || '<div class="empty">Nenhum inimigo na mesa. Escolha um encontro ao lado ou adicione um monstro.</div>';
+    const encBtn = (e, key, del) => '<div class="encitem"><button type="button" data-enc="' + key + '">' + esc(e.label) +
+      '<small>' + e.m.map(m => m[3] + "× " + esc(m[0]) + " (CA " + m[1] + ", " + m[2] + " PV)").join(" · ") + '</small></button>' +
+      (del ? (pendingDel === key
+        ? '<button class="sm dmg" type="button" data-delenc="' + key + '">Excluir?</button>'
+        : '<button class="sm" type="button" data-askdel="' + key + '" aria-label="Excluir encontro">×</button>') : "") + '</div>';
+    $("enc").innerHTML = '<div class="sec">Esta sessão</div>' + ENCOUNTERS.map((e,i) => encBtn(e, "s" + i, false)).join("") +
+      (S.custom.length ? '<div class="sec">Seus encontros</div>' + S.custom.map((e,i) => encBtn(e, "c" + i, true)).join("") : "");
+    $("log").innerHTML = S.log.map(l => '<div>' + esc(l.m) + '</div>').join("") || '<p class="hint">Os danos aparecem aqui.</p>';
+    save();
+  }
+
+  document.addEventListener("click", e => {
+    const t = e.target.closest("button"); if (!t) return;
+    const d = t.dataset;
+    if (d.dmg) damage(byId(d.dmg), amount(d.dmg));
+    else if (d.heal) heal(byId(d.heal), amount(d.heal));
+    else if (d.temp) temp(byId(d.temp), amount(d.temp));
+    else if (d.dup){ const c = byId(d.dup); add(c.base || c.name, c.ac, c.max, 1); }
+    else if (d.del){ const c = byId(d.del); S.list = S.list.filter(x => x !== c); log(c.name + " saiu da luta."); }
+    else if (d.uncond){ const [id,x] = d.uncond.split("|"); const c = byId(id); c.cond = c.cond.filter(y => y !== x); }
+    else if (d.delpc){ const x = anyById(d.delpc); S.pcs = S.pcs.filter(p => p !== x); if (S.cur === x.id) S.cur = null; }
+    else if (d.enc){ const e = d.enc[0] === "s" ? ENCOUNTERS[+d.enc.slice(1)] : S.custom[+d.enc.slice(1)]; e.m.forEach(m => add(m[0], m[1], m[2], m[3])); toast("Encontro adicionado: " + e.label + "."); pendingDel = null; }
+    else if (d.askdel){ pendingDel = d.askdel; }
+    else if (d.delenc){ const e = S.custom.splice(+d.delenc.slice(1), 1)[0]; pendingDel = null; toast("Encontro excluído: " + e.label + "."); }
+    else if (d.delrow){ const r = t.closest(".rowx"); if (document.querySelectorAll("#rows .rowx").length > 1) r.remove(); else r.querySelectorAll("input").forEach(i => i.value = i.dataset.f === "qty" ? 1 : ""); return; }
+    else return;
+    render();
+  });
+  document.addEventListener("change", e => {
+    const t = e.target, d = t.dataset;
+    if (d.init){ anyById(d.init).init = t.value; save(); return; }
+    if (d.cond){ if (t.value) byId(d.cond).cond.push(t.value); }
+    else if (d.ename){ byId(d.ename).name = t.value.trim() || byId(d.ename).name; }
+    else if (d.emax){ const c = byId(d.emax); const v = Math.max(1, parseInt(t.value,10)||1); c.max = v; c.hp = Math.min(c.hp, v); }
+    else if (d.eac){ byId(d.eac).ac = parseInt(t.value,10)||0; }
+    else return;
+    render();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.id && e.target.id.startsWith("amt-")){
+      const id = e.target.id.slice(4); damage(byId(id), amount(id)); render();
+      const el = $("amt-"+id); if (el) el.focus();
+    }
+  });
+  $("btn-sort").onclick = () => { sortInit(); render(); };
+  $("btn-next").onclick = () => { step(1); render(); };
+  $("btn-prev").onclick = () => { step(-1); render(); };
+  $("btn-pc").onclick = () => { const n = $("pc-name").value.trim(); if (!n) return; S.pcs.push({id:uid(), name:n, init:"", pc:true}); $("pc-name").value = ""; render(); };
+  $("editmode").onchange = render;
+  $("hidedown").onchange = render;
+  let rowN = 0;
+  function newRow(){
+    const n = ++rowN, div = document.createElement("div");
+    div.className = "rowx";
+    div.innerHTML = '<input type="text" id="r' + n + '-name" data-f="name" placeholder="Nome" aria-label="Nome do monstro">' +
+      '<input type="number" id="r' + n + '-ac" data-f="ac" placeholder="CA" aria-label="CA">' +
+      '<input type="number" id="r' + n + '-hp" data-f="hp" placeholder="PV" aria-label="PV">' +
+      '<input type="number" id="r' + n + '-qty" data-f="qty" value="1" min="1" aria-label="Quantidade">' +
+      '<button class="sm" type="button" data-delrow="1" aria-label="Tirar linha">×</button>';
+    $("rows").appendChild(div);
+    return div;
+  }
+  function readRows(){
+    const m = [];
+    for (const r of document.querySelectorAll("#rows .rowx")){
+      const v = f => r.querySelector('[data-f="' + f + '"]').value.trim();
+      const name = v("name"), hp = parseInt(v("hp"),10);
+      if (!name && !v("hp")) continue;
+      if (!name || !(hp > 0)){ toast("Cada monstro precisa de nome e PV."); return null; }
+      m.push([name, parseInt(v("ac"),10) || 10, hp, Math.max(1, parseInt(v("qty"),10) || 1)]);
+    }
+    if (!m.length){ toast("Coloque pelo menos um monstro com nome e PV."); return null; }
+    return m;
+  }
+  function resetBuilder(){ $("rows").innerHTML = ""; $("e-name").value = ""; newRow(); }
+  $("btn-row").onclick = () => newRow().querySelector("input").focus();
+  $("btn-save").onclick = () => {
+    const m = readRows(); if (!m) return;
+    const label = $("e-name").value.trim() || ("Encontro " + (S.custom.length + 1));
+    S.custom.push({label, m}); resetBuilder(); toast("Encontro salvo: " + label + "."); render();
+  };
+  $("btn-now").onclick = () => {
+    const m = readRows(); if (!m) return;
+    m.forEach(x => add(x[0], x[1], x[2], x[3])); resetBuilder(); render();
+  };
+  resetBuilder();
+
+  const gnum = (id, lo, hi, def) => { const v = parseInt($(id).value,10); return isNaN(v) ? def : Math.min(hi, Math.max(lo, v)); };
+  function genParams(){
+    const pcs = gnum("g-pcs",1,10,4), lvl = gnum("g-lvl",1,20,4), diff = +$("g-diff").value;
+    return {pcs, lvl, diff, max: gnum("g-max",1,20,6), type: $("g-type").value, theme: $("g-theme").checked,
+      budget: BUDGET[lvl][diff] * pcs, all: BUDGET[lvl].map(x => x * pcs)};
+  }
+  function showBudget(){
+    const g = genParams();
+    $("g-budget").textContent = "Orçamento para " + g.pcs + " PJs de nível " + g.lvl + ": baixa " + g.all[0].toLocaleString("pt-BR") + " · moderada " + g.all[1].toLocaleString("pt-BR") + " · alta " + g.all[2].toLocaleString("pt-BR") + " XP.";
+  }
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  function generate(){
+    const g = genParams();
+    let pool = MONSTERS.filter(m => m.xp <= g.budget && (!g.type || m.type === g.type));
+    if (!pool.length){ toast("Nenhum monstro cabe nesse orçamento com esse tipo. Mude o tipo ou aumente o nível."); return null; }
+    let best = null, bestScore = Infinity;
+    for (let tries = 0; tries < 300; tries++){
+      const lead = pick(pool.filter(m => m.xp >= g.budget * .25) .length ? pool.filter(m => m.xp >= g.budget * .25) : pool);
+      const sub = g.theme ? pool.filter(m => m.type === lead.type) : pool;
+      const picked = new Map([[lead.name, {m:lead, q:1}]]);
+      let total = lead.xp, count = 1;
+      // às vezes repete o mesmo monstro (bando), às vezes mistura
+      const horde = Math.random() < .4;
+      while (count < g.max){
+        const room = g.budget - total;
+        let cand = sub.filter(m => m.xp <= room && m.xp <= lead.xp);
+        if (horde && lead.xp <= room) cand = [lead];
+        if (!cand.length) break;
+        const m = pick(cand);
+        const e = picked.get(m.name); if (e) e.q++; else picked.set(m.name, {m, q:1});
+        total += m.xp; count++;
+        if (total >= g.budget * .9 && Math.random() < .5) break;
+      }
+      const score = Math.abs(g.budget * .95 - total) + (total > g.budget ? 1e6 : 0);
+      if (score < bestScore){ bestScore = score; best = {items:[...picked.values()], total}; }
+      if (total >= g.budget * .85 && total <= g.budget) break;
+    }
+    best.items.sort((a,b) => b.m.xp - a.m.xp);
+    best.g = g;
+    return best;
+  }
+  let lastGen = null;
+  function showGen(){
+    if (!lastGen) return;
+    const {items, total, g} = lastGen;
+    $("g-list").innerHTML = items.map(({m,q}) =>
+      '<div><span><b>' + q + '× ' + esc(m.name) + '</b><br><small>ND ' + m.cr + ' · ' + TYPES[m.type] + ' · CA ' + m.ac + ' · ' + m.hp + ' PV</small></span>' +
+      '<span class="xp">' + (m.xp * q).toLocaleString("pt-BR") + ' XP</span></div>').join("");
+    let real = "abaixo de Baixa";
+    g.all.forEach((v,i) => { if (total >= v) real = DIFF[i]; });
+    $("g-xp").textContent = "Total " + total.toLocaleString("pt-BR") + " de " + g.budget.toLocaleString("pt-BR") + " XP · dificuldade " + real;
+    $("g-out").hidden = false;
+  }
+  $("g-type").innerHTML += Object.entries(TYPES).sort((a,b) => a[1].localeCompare(b[1])).map(([k,v]) => '<option value="' + k + '">' + v + '</option>').join("");
+  ["g-pcs","g-lvl","g-diff","g-max","g-type"].forEach(id => $(id).addEventListener("change", showBudget));
+  showBudget();
+  $("btn-gen").onclick = $("g-again").onclick = () => { const r = generate(); if (r){ lastGen = r; showGen(); } };
+  const genRows = () => lastGen.items.map(({m,q}) => [m.name, m.ac, m.hp, q]);
+  $("g-fight").onclick = () => { if (!lastGen) return; genRows().forEach(x => add(x[0], x[1], x[2], x[3])); toast("Encontro aleatório na luta."); render(); };
+  $("g-save").onclick = () => {
+    if (!lastGen) return;
+    const label = "Aleatório " + DIFF[lastGen.g.diff].toLowerCase() + " · " + lastGen.items.map(({m,q}) => q + "× " + m.name).join(", ");
+    S.custom.push({label: label.length > 70 ? label.slice(0,67) + "..." : label, m: genRows()}); toast("Encontro salvo em Seus encontros."); render();
+  };
+  $("btn-clear").onclick = () => $("clear-confirm").hidden = false;
+  $("clear-no").onclick = () => $("clear-confirm").hidden = true;
+  $("clear-yes").onclick = () => { S.list = []; S.pcs.forEach(p => p.init = ""); S.seq = []; S.cur = null; S.round = 1; log("Luta encerrada."); $("clear-confirm").hidden = true; render(); };
+
+  render();
+})();
+</script>

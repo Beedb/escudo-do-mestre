@@ -1,0 +1,170 @@
+0|§ têm o costume de vagar sob o céu noturno.
+1|Você enxerga na penumbra a até 18 metros como se fosse luz plena, e na escuridão como se fosse penumbra.
+2|Você não distingue cores no escuro, apenas tons de cinza.
+3|§ têm forte sintonia com os céus e costumam recorrer a eles para fazer magia.
+4|Você conhece o truque taumaturgia.
+5|Ao alcançar o 3º nível, você pode conjurar detectar magia uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+6|Ao alcançar o 5º nível, você pode conjurar augúrio uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+7|Você também pode conjurar essas magias usando quaisquer espaços de magia que tiver.
+8|Inteligência é o seu atributo de conjuração para essas magias.
+9|§ são uma espécie antiga e mantêm registros minuciosos do próprio passado.
+10|Você tem proficiência na perícia História.
+11|Você fala, lê e escreve §, o idioma do país em que vive e mais um idioma.
+12|§ têm uma ligação íntima com os corpos celestes.
+13|Você tem resistência a dano radiante.
+14|§ costumam acompanhar as estrelas com uma precisão incrível.
+15|Você tem proficiência na perícia Sobrevivência.
+16|Além disso, você tem vantagem em testes de Sabedoria (Sobrevivência) para se orientar pelas estrelas.
+17|§ têm uma ligação íntima com o vazio entre os mundos.
+18|Você tem resistência a dano necrótico.
+19|§ não hesitam em ameaçar as pessoas até que se submetam.
+20|Você tem proficiência na perícia Intimidação.
+21|Além disso, você tem vantagem em testes de Carisma (Intimidação) para impedir que as pessoas compartilhem informações.
+22|§ vivem no deserto e costumam agir à noite.
+23|Você conhece o truque prestidigitação.
+24|Ao alcançar o 3º nível, você pode conjurar encontrar familiar uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+25|Ao alcançar o 5º nível, você pode conjurar silêncio uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+26|O atributo que você escolheu aumentar com os outros traços (Inteligência, Sabedoria ou Carisma) é o seu atributo de conjuração para essas magias.
+27|§ têm um talento natural para a magia.
+28|Você tem proficiência na perícia Arcanismo.
+29|§ estudam magia sem parar, e as próprias linhagens estão em contato com o fluxo da magia.
+30|Você tem vantagem em todas as salvaguardas de Inteligência, Sabedoria e Carisma contra magia.
+31|Você fala, lê e escreve § e mais dois idiomas à sua escolha.
+32|O seu valor de Inteligência, Sabedoria ou Carisma (à sua escolha) aumenta em 2.
+33|O seu valor de Constituição aumenta em 1.
+34|O seu tamanho é determinado pela espécie que você era em vida.
+35|§ costumam rondar os lugares onde se transformaram, muitas vezes em recantos escuros do mundo.
+36|§ compartilham muitas qualidades com os parentes totalmente mortos-vivos, mas são relativamente diferentes.
+37|Você não precisa comer, beber nem respirar.
+38|Você não precisa dormir e pode preencher um descanso longo com atividade leve em vez de sono.
+39|§ têm uma proximidade enorme com a morte.
+40|§ são capazes de usar várias magias para enganar os outros.
+41|Você conhece o truque luzes dançantes.
+42|Ao alcançar o 3º nível, você pode conjurar névoa obscurecente uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+43|Ao alcançar o 5º nível, você pode conjurar invisibilidade uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+44|Carisma é o seu atributo de conjuração para essas magias.
+45|Você fala, lê e escreve o idioma da sua espécie e mais um idioma à sua escolha.
+46|O seu valor de Carisma aumenta em 2.
+47|O seu valor de Destreza ou Constituição (à sua escolha) aumenta em 1.
+48|Múmias Despertas costumam se encontrar em tumbas escuras.
+49|Múmias Despertas compartilham muitas qualidades com os parentes totalmente mortos-vivos, mas são relativamente diferentes.
+50|Múmias Despertas começaram a apodrecer, e essa podridão é especialmente repugnante para quem ainda vive.
+51|Isso funciona como uma arma natural, que você pode usar para fazer ataques desarmados.
+52|Se acertar com ela, você causa dano necrótico igual a 1d4 + seu modificador de Força, em vez do dano contundente normal de um ataque desarmado.
+53|Múmias Despertas muitas vezes desenvolvem uma ligação única com a magia por causa das circunstâncias que as originaram.
+54|Você conhece o truque chama sagrada.
+55|Ao alcançar o 3º nível, você pode conjurar comando uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+56|Sabedoria é o seu atributo de conjuração para essas magias.
+57|O seu valor de Constituição ou Sabedoria (à sua escolha) aumenta em 2.
+58|O seu valor de Força ou Carisma (à sua escolha) aumenta em 1.
+59|§ costumam se esconder de olhares curiosos, às vezes em criptas profundas.
+60|Pela natureza do corpo de §, é possível escapar de coisas que atormentavam em vida.
+61|Você tem resistência a dano de veneno e vantagem em salvaguardas para evitar ser envenenado.
+62|§ são extremamente variados e costumam ter bastante tempo de sobra.
+63|Você tem proficiência em uma perícia à sua escolha.
+64|O seu valor de Destreza ou Inteligência (à sua escolha) aumenta em 2.
+65|O seu valor de Constituição ou Sabedoria (à sua escolha) aumenta em 1.
+66|§ costumam resultar de um experimento deturpado que combina uma infinidade de cadáveres.
+67|Você pode tentar trocar uma parte do seu corpo pela do corpo de outro, possivelmente obtendo uma habilidade ligada àquela espécie.
+68|§ compartilham a natureza persistente dos Zumbis.
+69|Quando um ataque reduziria seus PV a 0, sem matar você de imediato, você pode escolher ficar com 1 PV.
+70|Depois de usar esta habilidade, você só pode usá-la de novo após terminar um descanso longo.
+71|Como § podem surgir em quase qualquer espécie, costumam ser extremamente variados.
+72|Você pode escolher um traço da sua espécie para herdar como §.
+73|Esse traço precisa ser aprovado pelo Mestre.
+74|O seu valor de Constituição aumenta em 2.
+75|O seu valor de Força ou Destreza (à sua escolha) aumenta em 1.
+76|§ possuem a visão aguçada das serpentes.
+77|§ estão acostumados ao veneno das cobras.
+78|Você tem vantagem em salvaguardas contra veneno e resistência a dano de veneno.
+79|Você fala, lê e escreve § e mais um idioma à sua escolha.
+80|§ têm sangue venenoso para muitas criaturas.
+81|Você pode aplicar esse veneno à sua arma com uma ação bônus, desde que esteja abaixo do seu máximo de pontos de vida.
+82|Você pode causar 1 de dano a si mesmo como parte da mesma ação bônus.
+83|Esse veneno é gasto quando um ataque acerta.
+84|A criatura atingida pelo veneno faz uma salvaguarda de Constituição (CD 8 + modificador de Constituição + bônus de proficiência), sofrendo 2d6 de dano de veneno se falhar, ou metade se tiver sucesso.
+85|Você pode aplicar esse veneno um número de vezes igual ao seu bônus de proficiência, recuperando todos os usos ao terminar um descanso longo.
+86|O seu valor de Destreza ou Carisma (à sua escolha) aumenta em 2.
+87|Você tem deslocamento de escalada de 9 m.
+88|Além disso, você tem proficiência na perícia Atletismo.
+89|§ treinam com uma grande variedade de armas para proteger o lar.
+90|Você tem proficiência com cimitarra, espada curta, machado de batalha e arco longo.
+91|§ possuem os músculos fortes das serpentes constritoras.
+92|Você conta como um tamanho maior para determinar quanto carrega, empurra, puxa e arrasta.
+93|§ vivem em tribos nômades, por isso precisam saber viver do que a terra oferece.
+94|Você tem proficiência em Sobrevivência ou Adestrar Animais, à sua escolha.
+95|Além disso, você tem proficiência com ferramentas de coureiro e de entalhador.
+96|Você tem proficiência na perícia Percepção.
+97|Além disso, você tem vantagem em testes de Sabedoria (Percepção) que dependam do olfato.
+98|§ costumam preferir capturar os inimigos a matá-los de imediato, e se espera que todo membro da tribo saiba usar armas para isso.
+99|Você tem proficiência com mangual, martelo de guerra, arco longo e rede.
+100|§ precisam manter a agilidade mesmo usando armadura, por isso todos treinam com armadura desde cedo.
+101|Você tem proficiência com armaduras leves e médias.
+102|Você fala, lê e escreve § e mais um idioma à sua escolha.
+103|O seu valor de Força aumenta em 2.
+104|O seu valor de Destreza ou Sabedoria (à sua escolha) aumenta em 1.
+105|§ têm a visão aprimorada graças à ancestralidade variada.
+106|Quando realiza a ação de Atacar no seu turno, você pode substituir um dos ataques por uma exalação de energia mágica em uma linha de 9 m de comprimento e 1,5 m de largura ou em um cone de 4,5 m (à sua escolha).
+107|Cada criatura na área da exalação faz uma salvaguarda, cujo tipo é determinado pela sua sub-raça (CD 8 + modificador de Constituição + bônus de proficiência).
+108|Se falhar, a criatura sofre 1d10 de dano do tipo associado à sua sub-raça.
+109|Se tiver sucesso, sofre metade do dano.
+110|O dano aumenta em 1d10 quando você alcança o 5º nível (2d10), o 11º (3d10) e o 17º (4d10).
+111|Você pode usar a arma de sopro um número de vezes igual ao seu bônus de proficiência, e recupera todos os usos ao terminar um descanso longo.
+112|§ têm garras afiadas nas mãos.
+113|Elas funcionam como armas naturais, que você pode usar para fazer ataques desarmados.
+114|Se acertar com elas, você causa dano cortante igual a 1d4 + seu modificador de Força, em vez do dano contundente normal de um ataque desarmado.
+115|Você fala, lê e escreve o idioma da sua nação natal e mais um idioma.
+116|Você tem resistência a dano elétrico.
+117|Grande parte do seu corpo é coberta por escamas resistentes.
+118|Quando não está usando armadura, sua CA é 13 + seu modificador de Destreza.
+119|Você pode usar a armadura natural para determinar sua CA se a armadura vestida resultasse em uma CA menor.
+120|Os benefícios de um escudo se aplicam normalmente enquanto você usa a armadura natural.
+121|O seu Sopro de § causa dano elétrico e exige uma salvaguarda de Destreza.
+122|O seu deslocamento de caminhada aumenta para 10,5 m.
+123|Você tem resistência a dano ígneo.
+124|O seu Sopro de § causa dano ígneo e exige uma salvaguarda de Destreza.
+125|Você tem resistência a dano gélido.
+126|Além disso, você ignora os efeitos de altitude extrema.
+127|Você tem deslocamento de escalada de 9 m.
+128|O seu Sopro de § causa dano gélido e exige uma salvaguarda de Constituição.
+129|Você tem vantagem em salvaguardas contra veneno e resistência a dano de veneno.
+130|Você tem proficiência com um instrumento à sua escolha.
+131|O seu Sopro de § causa dano de veneno e exige uma salvaguarda de Constituição.
+132|§ costumam viver no fundo do oceano.
+133|§ têm uma grande pinça.
+134|Se acertar com ela, você causa dano cortante igual a 1d6 + seu modificador de Força, em vez do dano contundente normal de um ataque desarmado.
+135|§ são cobertos por um exoesqueleto rígido.
+136|O exoesqueleto de § costuma ter cor e textura que ajudam a se camuflar no ambiente.
+137|Você tem proficiência na perícia Furtividade.
+138|Além disso, você tem vantagem em testes de Destreza (Furtividade) para se esconder debaixo d'água.
+139|§ costumam viver em águas profundas.
+140|Você tem deslocamento de natação de 9 m e respira tanto no ar quanto na água.
+141|Além disso, você tem resistência a dano gélido e ignora os efeitos de profundidades extremas.
+142|O seu valor de Força ou Destreza (à sua escolha) aumenta em 2.
+143|§ têm forte sintonia com a fúria das tempestades e dominam o terceiro olho.
+144|Você conhece o truque toque chocante.
+145|Ao alcançar o 3º nível, você pode conjurar onda trovejante uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+146|Ao alcançar o 5º nível, você pode conjurar ver o invisível uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+147|§ estão acostumados à natureza turbulenta das tempestades.
+148|Você tem resistência a dano elétrico e trovejante.
+149|§ possuem um terceiro olho, que lhes dá uma visão mais aguçada que a de muitas raças.
+150|Além disso, seu bônus de proficiência é dobrado em qualquer teste de atributo que use essa perícia.
+151|O seu valor de Força ou Carisma (à sua escolha) aumenta em 2.
+152|Pela própria natureza, § muitas vezes recorrem a se esconder em lugares difíceis de achar.
+153|§ conseguem alterar naturalmente a aparência para imitar coisas que já viram.
+154|Com uma ação, você pode alterar a aparência ou voltar à forma verdadeira.
+155|Você não consegue imitar a aparência de uma criatura que nunca viu, e volta à forma verdadeira se morrer.
+156|As alterações podem incluir altura, peso, traços do rosto, sexo e quaisquer outras características marcantes.
+157|Você pode se transformar em outro humanoide Pequeno ou Médio, mas nenhuma das suas estatísticas de jogo muda.
+158|Há poucas restrições quanto às raças em que você pode se transformar: a espécie não precisa ter o seu tamanho nem ser bípede como a sua forma verdadeira.
+159|A única exigência é que a espécie escolhida seja um humanoide Pequeno ou Médio.
+160|Além disso, suas roupas e seu equipamento não mudam junto com você.
+161|A transformação é impossível de distinguir do original.
+162|Se você assumir a aparência de uma pessoa específica, quem conhece a pessoa verdadeira pode perceber a farsa, mas quase todos os outros serão enganados.
+163|§ costumam se infiltrar nas cidades, onde ninguém desconfia da sua verdadeira identidade.
+164|Você tem proficiência em Enganação ou Persuasão, à sua escolha.
+165|Você fala, lê e escreve o idioma do país em que vive e mais dois idiomas à sua escolha.
+166|O seu valor de Destreza, Inteligência ou Carisma (à sua escolha) aumenta em 2.
+167|§ têm a visão aprimorada dos dragões verdadeiros.
+168|§ descendem de dragões verdadeiros, e você compartilha vários traços com eles.
+169|Escolha um ancestral na tabela abaixo.

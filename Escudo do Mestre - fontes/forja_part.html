@@ -1,0 +1,79 @@
+  <main id="view-itens" hidden>
+    <div class="icols">
+      <div class="ileft">
+        <section aria-labelledby="h-list">
+          <h2 id="h-list">Itens</h2>
+          <div class="bt">
+            <button id="btn-new" class="go" type="button">Novo item</button>
+            <button id="btn-dup" type="button">Duplicar</button>
+            <button id="btn-del" type="button">Excluir</button>
+            <span class="ask" id="del-confirm" hidden>Excluir este item de vez?
+              <button id="del-yes" type="button">Sim</button><button id="del-no" type="button">Não</button></span>
+          </div>
+          <div id="list" class="ilist" role="list"></div>
+        </section>
+
+        <form id="form" aria-labelledby="h-form" autocomplete="off">
+          <h2 id="h-form">Ficha do item</h2>
+          <div class="bt pick op-pick"><select id="op-model" aria-label="Modelo de Ordem Paranormal"><option value="">Modelo de Ordem Paranormal…</option></select><button id="op-make" type="button">Criar a partir do modelo</button></div>
+          <div class="iform">
+            <label class="w4">Nome<input id="f-name" type="text"></label>
+            <label class="w2">Categoria
+              <select id="f-type">
+                <option>Anel</option><option>Arma</option><option>Armadura</option><option>Bastão</option>
+                <option>Cajado</option><option>Item Maravilhoso</option><option>Poção</option>
+                <option>Pergaminho</option><option>Varinha</option>
+                <optgroup label="Ordem Paranormal"><option>Proteção</option><option>Munição</option><option>Acessório</option><option>Explosivo</option><option>Item operacional</option><option>Item paranormal</option><option>Item amaldiçoado</option></optgroup>
+              </select></label>
+            <label class="w2">Detalhe da categoria<input id="f-sub" type="text" placeholder="qualquer espada, escudo..."></label>
+            <label class="w2">Raridade ou categoria
+              <select id="f-rarity">
+                <option value="comum">Comum</option><option value="incomum">Incomum</option><option value="raro">Raro</option>
+                <option value="muito raro">Muito Raro</option><option value="lendário">Lendário</option><option value="artefato">Artefato</option>
+                <optgroup label="Ordem Paranormal"><option value="cat 0">Categoria 0</option><option value="cat I">Categoria I</option><option value="cat II">Categoria II</option><option value="cat III">Categoria III</option><option value="cat IV">Categoria IV</option></optgroup>
+              </select></label>
+            <label class="w2">Bônus<input id="f-bonus" type="text" placeholder="+1 na CA"></label>
+            <label class="inl w4"><input id="f-attune" type="checkbox"> Requer sintonização</label>
+            <label class="w4" id="att-wrap">Restrição de sintonização<input id="f-attreq" type="text" placeholder="por um paladino"></label>
+            <label class="w4">Descrição e efeitos
+              <textarea id="f-desc" rows="7"></textarea>
+              <span class="note">Linha em branco separa parágrafos. **negrito**, *itálico*, e linhas com "- " viram lista.</span></label>
+            <label>Cargas<input id="f-charges" type="number" min="0" max="20"></label>
+            <label>Recarga<input id="f-recharge" type="text" placeholder="1d4 ao amanhecer"></label>
+            <label>Valor<input id="f-value" type="text" placeholder="45 PO"></label>
+            <label>Peso<input id="f-weight" type="text" placeholder="0,05 kg"></label>
+            <label class="w4">Ambientação<input id="f-flavor" type="text" placeholder="Uma frase sobre a aparência ou a história"></label>
+            <label class="w4">Rodapé<input id="f-foot" type="text" placeholder="Campanha, dono, origem"></label>
+            <label class="w2">Imagem<input id="f-img" type="file" accept="image/*"></label>
+            <label>Moldura
+              <select id="f-imgfit">
+                <option value="cobrir">Preencher</option>
+                <option value="inteira">Imagem inteira</option>
+                <option value="sem">Sem moldura</option>
+              </select></label>
+            <label>&nbsp;<button id="btn-noimg" type="button">Tirar imagem</button></label>
+          </div>
+        </form>
+      </div>
+
+      <div class="iright">
+        <article class="card" id="card" aria-live="polite"></article>
+        <div class="bt" style="justify-content:center">
+          <button id="btn-md" type="button">Copiar Markdown</button>
+          <button id="btn-png" type="button">Gerar imagem</button>
+          __PRINT__
+          <button id="btn-json" type="button">Copiar backup</button>
+          <button id="btn-import" type="button">Importar backup</button>
+        </div>
+        <div class="msg" id="ftoast" role="status" style="text-align:center"></div>
+        <div id="import-box" hidden>
+          <label class="blk">Cole o backup copiado antes<textarea id="import-text" rows="5"></textarea></label>
+          <div class="bt"><button id="import-ok" class="go" type="button">Importar</button><button id="import-no" type="button">Cancelar</button></div>
+        </div>
+        <div class="snap" id="snap" hidden>
+          <img id="snap-img" alt="Imagem do card">
+          __SNAP__
+        </div>
+      </div>
+    </div>
+  </main>

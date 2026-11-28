@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forja de Itens Mágicos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: oficina em duas colunas — bancada (formulário + lista) à esquerda, card vivo à direita */
+:root{
+  --bg:#eef0f2; --panel:#ffffff; --line:#d5dade; --fg:#1d2328; --muted:#5d6770;
+  --accent:#3d5a80; --accent-fg:#ffffff; --danger:#a63a3a;
+  --card-bg:#f6f1e4; --card-ink:#2a2118; --card-muted:#6b5c48; --card-rule:#c9b896;
+  --f-display:"Alegreya SC", Georgia, serif;
+  --f-card:"Alegreya", Georgia, serif;
+  --f-ui:"IBM Plex Sans", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#161a1f; --panel:#1f252c; --line:#323a43; --fg:#e4e8ec; --muted:#9aa4ae;
+  --accent:#8fb0d8; --accent-fg:#10151b; --danger:#e07b7b;
+  --card-bg:#2a2620; --card-ink:#efe6d2; --card-muted:#b7a888; --card-rule:#5c5140; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#161a1f; --panel:#1f252c; --line:#323a43; --fg:#e4e8ec; --muted:#9aa4ae;
+  --accent:#8fb0d8; --accent-fg:#10151b; --danger:#e07b7b;
+  --card-bg:#2a2620; --card-ink:#efe6d2; --card-muted:#b7a888; --card-rule:#5c5140; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-ui);font-size:14px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:20px}
+header h1{font-family:var(--f-display);font-size:1.9rem;margin:0;letter-spacing:.02em;text-wrap:balance}
+header p{margin:2px 0 0;color:var(--muted);max-width:65ch}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:14px;min-width:0}
+.panel h2{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0;font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:480px){.grid2{grid-template-columns:minmax(0,1fr)}}
+label{display:grid;gap:4px;font-weight:500;font-size:.85rem;min-width:0}
+label small{font-weight:400;color:var(--muted)}
+input[type=text],input[type=number],select,textarea{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+textarea{resize:vertical;min-height:120px;font-family:var(--f-ui)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.check{display:flex;align-items:center;gap:8px;font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-weight:500;border-radius:6px;padding:7px 12px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+button.danger{color:var(--danger)}
+.list{display:grid;gap:6px;max-height:260px;overflow:auto}
+.item{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer;background:var(--bg);text-align:left;width:100%}
+.item[aria-current="true"]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.item span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item em{margin-left:auto;font-style:normal;color:var(--muted);font-size:.8rem;flex:none}
+.toast{color:var(--muted);font-size:.85rem;min-height:1.3em}
+.sticky{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);display:grid;gap:12px}
+.hint{color:var(--muted);font-size:.82rem;margin:0}
+code{font-size:.82rem;background:var(--bg);padding:1px 4px;border-radius:4px}
+
+/* ---------- O card ---------- */
+.card{--r:#7a7a7a;--r-soft:rgba(122,122,122,.22);background:var(--card-bg);color:var(--card-ink);font-family:var(--f-card);font-size:15px;line-height:1.45;
+  border:6px solid var(--r);border-radius:10px;padding:4px;max-width:420px;width:100%;margin:0 auto}
+.card-inner{border:1px solid var(--card-rule);border-radius:5px;padding:16px 18px 14px;display:grid;gap:10px}
+.card h3{font-family:var(--f-display);font-size:1.55rem;line-height:1.1;margin:0;text-wrap:balance}
+.card .meta{font-style:italic;color:var(--card-muted);margin:-4px 0 0;font-size:.95rem}
+.card .band{height:3px;background:linear-gradient(90deg,var(--r),transparent)}
+.card .art{position:relative;padding:5px;border:2px solid var(--r);border-radius:2px;max-width:100%;
+  background-color:var(--card-bg);background-image:linear-gradient(135deg,var(--r-soft),transparent 45%,transparent 55%,var(--r-soft))}
+.card .art-in{border:1px solid var(--card-rule);overflow:hidden;max-width:100%;
+  background-color:var(--card-bg);background-image:radial-gradient(ellipse at center,var(--r-soft) 0%,transparent 75%)}
+.card .art-in.fill{aspect-ratio:16/10;background-size:cover;background-position:center;background-repeat:no-repeat}
+.card .art-in img{width:100%;height:auto;display:block}
+.card .art .cn{position:absolute;width:9px;height:9px;background:var(--r);transform:rotate(45deg);border:1.5px solid var(--card-bg)}
+.card .art .cn.a{top:-6px;left:-6px}.card .art .cn.b{top:-6px;right:-6px}.card .art .cn.c{bottom:-6px;left:-6px}.card .art .cn.d{bottom:-6px;right:-6px}
+.card .art.plain{padding:0;border:0;background:none}
+.card .art.plain .art-in{border:0;border-radius:4px;background:none}
+.card .stats{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem;border-block:1px solid var(--card-rule);padding-block:6px}
+.card .stats b{font-family:var(--f-display);font-weight:700;color:var(--r);letter-spacing:.03em}
+.card .desc p{margin:0 0 .55em}
+.card .desc p:last-child{margin:0}
+.card .desc ul{margin:0 0 .55em;padding-left:1.1em}
+.card .flavor{font-style:italic;color:var(--card-muted);border-left:2px solid var(--card-rule);padding-left:10px;margin:0}
+.card .charges{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:.88rem}
+.card .pip{width:14px;height:14px;border:1.5px solid var(--r);border-radius:50%}
+.card .foot{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;color:var(--card-muted);border-top:1px solid var(--card-rule);padding-top:6px}
+.snap{display:grid;gap:6px;justify-items:center}
+.snap img{max-width:100%;border-radius:8px;border:1px solid var(--line)}
+@media (prefers-reduced-motion:no-preference){.card{transition:border-color .25s}}
+
+[hidden]{display:none!important}
+img{max-width:100%}
+@media print{body{background:#fff;padding:0}.wrap>header,.cols>div:first-child,.sticky>.row,.toast,#import-box,#snap{display:none!important}.cols{display:block}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>Forja de Itens Mágicos</h1>
+    <p>Preencha os campos e o card se monta ao lado. Os itens ficam salvos neste navegador. Copie em Markdown para colar no Obsidian, ou gere a imagem para imprimir.</p>
+  </header>
+
+  <div class="cols">
+    <div style="display:grid;gap:20px;min-width:0">
+      <section class="panel" aria-labelledby="h-list">
+        <div class="row" style="justify-content:space-between">
+          <h2 id="h-list">Seus itens</h2>
+          <div class="row">
+            <button id="btn-new" class="primary" type="button">Novo item</button>
+            <button id="btn-dup" type="button">Duplicar</button>
+            <button id="btn-del" class="danger" type="button">Excluir</button>
+          </div>
+        </div>
+        <div id="del-confirm" class="row" hidden>
+          <span>Excluir este item de vez?</span>
+          <button id="del-yes" class="danger" type="button">Sim, excluir</button>
+          <button id="del-no" type="button">Cancelar</button>
+        </div>
+        <div id="list" class="list" role="list"></div>
+      </section>
+
+      <form class="panel" id="form" aria-labelledby="h-form" autocomplete="off">
+        <h2 id="h-form">Ficha do item</h2>
+        <label>Nome<input id="f-name" type="text"></label>
+        <div class="grid2">
+          <label>Categoria
+            <select id="f-type">
+              <option>Anel</option><option>Arma</option><option>Armadura</option><option>Bastão</option>
+              <option>Cajado</option><option>Item Maravilhoso</option><option>Poção</option>
+              <option>Pergaminho</option><option>Varinha</option>
+            </select>
+          </label>
+          <label>Detalhe da categoria <small>ex.: qualquer espada, escudo</small><input id="f-sub" type="text"></label>
+          <label>Raridade
+            <select id="f-rarity">
+              <option value="comum">Comum</option><option value="incomum">Incomum</option><option value="raro">Raro</option>
+              <option value="muito raro">Muito Raro</option><option value="lendário">Lendário</option><option value="artefato">Artefato</option>
+            </select>
+          </label>
+          <label>Bônus <small>ex.: +1 na CA</small><input id="f-bonus" type="text"></label>
+        </div>
+        <label class="check"><input id="f-attune" type="checkbox"> Requer sintonização</label>
+        <label id="att-wrap">Restrição de sintonização <small>ex.: por um paladino</small><input id="f-attreq" type="text"></label>
+        <label>Descrição e efeitos
+          <small>Linha em branco separa parágrafos. <code>**negrito**</code>, <code>*itálico*</code> e linhas começando com <code>- </code> viram lista.</small>
+          <textarea id="f-desc" rows="8"></textarea>
+        </label>
+        <div class="grid2">
+          <label>Cargas <small>0 = sem cargas</small><input id="f-charges" type="number" min="0" max="20"></label>
+          <label>Recarga <small>ex.: 1d4 ao amanhecer</small><input id="f-recharge" type="text"></label>
+          <label>Valor <small>ex.: 500 PO</small><input id="f-value" type="text"></label>
+          <label>Peso <small>ex.: 0,5 kg</small><input id="f-weight" type="text"></label>
+        </div>
+        <label>Texto de ambientação <small>frase curta em itálico</small><input id="f-flavor" type="text"></label>
+        <label>Rodapé <small>campanha, dono, origem</small><input id="f-foot" type="text"></label>
+        <div class="grid2">
+          <label>Imagem <small>PNG ou JPG do seu computador</small><input id="f-img" type="file" accept="image/*"></label>
+          <label>Moldura da imagem
+            <select id="f-imgfit">
+              <option value="cobrir">Moldura, preencher (corta as bordas)</option>
+              <option value="inteira">Moldura, imagem inteira</option>
+              <option value="sem">Sem moldura</option>
+            </select>
+          </label>
+          <div style="display:flex;align-items:end"><button id="btn-noimg" type="button">Remover imagem</button></div>
+        </div>
+      </form>
+    </div>
+
+    <div class="sticky">
+      <article class="card" id="card" aria-live="polite"></article>
+      <div class="row" style="justify-content:center">
+        <button id="btn-md" type="button">Copiar Markdown</button>
+        <button id="btn-png" type="button">Gerar imagem</button>
+        <button id="btn-print" type="button" onclick="window.print()">Imprimir card</button>
+        <button id="btn-json" type="button">Copiar backup</button>
+        <button id="btn-import" type="button">Importar backup</button>
+      </div>
+      <div class="toast" id="toast" role="status" style="text-align:center"></div>
+      <div id="import-box" class="panel" hidden>
+        <label>Cole aqui o backup copiado antes<textarea id="import-text" rows="5"></textarea></label>
+        <div class="row"><button id="import-ok" class="primary" type="button">Importar</button><button id="import-no" type="button">Cancelar</button></div>
+      </div>
+      <div class="snap" id="snap" hidden>
+        <img id="snap-img" alt="Imagem do card gerada">
+        <a id="snap-dl" download="item.png"><button type="button">Baixar PNG</button></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+(function(){
+  const RARITY = {
+    "comum":{c:"#8a8a8a",label:"comum"},
+    "incomum":{c:"#2f8f4e",label:"incomum"},
+    "raro":{c:"#2f6fc4",label:"raro"},
+    "muito raro":{c:"#8146b8",label:"muito raro"},
+    "lendário":{c:"#d07a1c",label:"lendário"},
+    "artefato":{c:"#b3302f",label:"artefato"}
+  };
+  const KEY = "forja-itens-v1";
+  const $ = id => document.getElementById(id);
+  const fields = ["name","type","sub","rarity","bonus","attune","attreq","desc","charges","recharge","value","weight","flavor","foot","imgfit"];
+
+  const ring = (name, aprendiz, flavor, desc, charges, recharge) => ({
+    id: uid(), name, type: "Anel", sub: "", rarity: "incomum", bonus: "",
+    attune: false, attreq: "", desc, charges, recharge,
+    value: "45 PO", weight: "0,05 kg", flavor,
+    foot: "Masmorra de Ysolde - Anel de " + aprendiz, img: ""
+  });
+  const rings = () => [
+    ring("Anel Acalentador", "Mirela", "Um anel dourado com um diamante branco ao centro e dois diamantes amarelos menores.",
+      "**Efeito passivo.** Seus ataques corpo a corpo causam 2 pontos adicionais de dano radiante.", 0, ""),
+    ring("Anel Pavoroso", "Kaelra", "Um anel de prata adornado com uma granada vermelha.",
+      "**Efeito.** Você pode conjurar a magia *Medo* (3º círculo) uma vez por descanso longo. Escolha Carisma, Inteligência ou Sabedoria como atributo de conjuração.\n\n**Ativação:** Ação.", 1, "no descanso longo"),
+    ring("Anel Arcano", "Tobias", "Um anel de ouro adornado com uma pérola verde.",
+      "**Efeito.** Uma vez por descanso longo, você pode recuperar um espaço de magia gasto de até 3º círculo. Você escolhe qual espaço recuperar.\n\n**Ativação:** Ação Bônus.", 1, "no descanso longo"),
+    ring("Anel Abrasador", "Aldren", "Um anel de ouro adornado com um rubi vermelho.",
+      "**Efeito.** Como Ação Bônus, você pode incendiar o anel, sofrendo 1d4 de dano de fogo. Durante 2 turnos, seus ataques com armas causam 1d4 de dano de fogo adicional, e as armas usadas ganham a propriedade flamejante.", 1, "no descanso curto")
+  ];
+  const blank = () => ({id: uid(), name:"Item sem nome", type:"Item Maravilhoso", sub:"", rarity:"incomum", bonus:"", attune:false, attreq:"", desc:"", charges:0, recharge:"", value:"", weight:"", flavor:"", foot:"", img:""});
+  function uid(){ return Math.random().toString(36).slice(2,10); }
+
+  let items = [], cur = null;
+  try { items = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e) { items = []; }
+  if (!Array.isArray(items)) items = [];
+  items = items.filter(i => !i.example);
+  items.forEach(i => { if (typeof i.foot === "string") i.foot = i.foot.replace(/^Relicário dos Quatro Rostos · anel de /, "Masmorra de Ysolde - Anel de "); });
+  if (!items.length) { items = rings(); save(); }
+  cur = items[0].id;
+
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(items)); } catch(e) { toast("Não deu para salvar no navegador (pode ser a imagem grande demais)."); } }
+  const get = () => items.find(i => i.id === cur) || items[0];
+
+  function esc(s){ return String(s||"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+  function inline(s){ return esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>"); }
+  function richText(t){
+    return String(t||"").trim().split(/\n\s*\n/).filter(Boolean).map(block => {
+      const lines = block.split("\n");
+      if (lines.every(l => /^\s*-\s+/.test(l))) return "<ul>" + lines.map(l => "<li>" + inline(l.replace(/^\s*-\s+/,"")) + "</li>").join("") + "</ul>";
+      return "<p>" + lines.map(inline).join("<br>") + "</p>";
+    }).join("");
+  }
+  function metaLine(it){
+    const cat = it.type + (it.sub ? " (" + it.sub + ")" : "");
+    const r = RARITY[it.rarity] ? RARITY[it.rarity].label : it.rarity;
+    let att = "";
+    if (it.attune) att = ", requer sintonização" + (it.attreq ? " " + it.attreq : "");
+    return cat + ", " + r + att;
+  }
+
+  function artHtml(it){
+    if (!it.img) return "";
+    const mode = it.imgfit || "cobrir";
+    const corners = mode === "sem" ? "" : '<i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i>';
+    const inner = mode === "cobrir"
+      ? '<div class="art-in fill" role="img" aria-label="Imagem do item" style="background-image:url(' + it.img + ')"></div>'
+      : '<div class="art-in"><img src="' + it.img + '" alt="Imagem do item"></div>';
+    return '<div class="art' + (mode === "sem" ? " plain" : "") + '">' + corners + inner + "</div>";
+  }
+  function render(){
+    const it = get();
+    const card = $("card");
+    const rc = (RARITY[it.rarity]||RARITY.comum).c;
+    card.style.setProperty("--r", rc);
+    card.style.setProperty("--r-soft", "rgba(" + [1,3,5].map(i => parseInt(rc.slice(i,i+2),16)).join(",") + ",.22)");
+    const stats = [];
+    if (it.bonus) stats.push("<span><b>Bônus</b> " + esc(it.bonus) + "</span>");
+    if (it.value) stats.push("<span><b>Valor</b> " + esc(it.value) + "</span>");
+    if (it.weight) stats.push("<span><b>Peso</b> " + esc(it.weight) + "</span>");
+    const n = Math.max(0, Math.min(20, parseInt(it.charges)||0));
+    card.innerHTML =
+      '<div class="card-inner">' +
+        "<h3>" + esc(it.name || "Item sem nome") + "</h3>" +
+        '<p class="meta">' + esc(metaLine(it)) + "</p>" +
+        '<div class="band"></div>' +
+        artHtml(it) +
+        (stats.length ? '<div class="stats">' + stats.join("") + "</div>" : "") +
+        '<div class="desc">' + (richText(it.desc) || "<p><em>Sem descrição ainda.</em></p>") + "</div>" +
+        (n ? '<div class="charges"><b style="font-family:var(--f-display);color:var(--r)">Cargas</b>' + '<i class="pip"></i>'.repeat(n) + (it.recharge ? "<span>· recupera " + esc(it.recharge) + "</span>" : "") + "</div>" : "") +
+        (it.flavor ? '<p class="flavor">' + esc(it.flavor) + "</p>" : "") +
+        '<div class="foot"><span>' + esc(it.foot) + "</span><span>" + esc((RARITY[it.rarity]||{label:it.rarity}).label) + "</span></div>" +
+      "</div>";
+    renderList();
+  }
+
+  function renderList(){
+    $("list").innerHTML = items.map(it =>
+      '<button type="button" role="listitem" class="item" data-id="' + it.id + '" aria-current="' + (it.id===cur) + '">' +
+      '<i class="dot" style="background:' + (RARITY[it.rarity]||RARITY.comum).c + '"></i>' +
+      "<span>" + esc(it.name || "Item sem nome") + "</span><em>" + esc(it.type) + "</em></button>").join("");
+  }
+
+  function fillForm(){
+    const it = get();
+    fields.forEach(f => {
+      const el = $("f-" + f);
+      if (el.type === "checkbox") el.checked = !!it[f]; else el.value = it[f] ?? (f === "imgfit" ? "cobrir" : "");
+    });
+    $("att-wrap").hidden = !it.attune;
+    $("f-img").value = "";
+    $("snap").hidden = true;
+  }
+
+  $("form").addEventListener("input", e => {
+    const f = e.target.id.replace("f-","");
+    if (!fields.includes(f)) return;
+    const it = get();
+    it[f] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+    if (f === "attune") $("att-wrap").hidden = !it.attune;
+    delete it.example;
+    save(); render();
+  });
+  $("form").addEventListener("submit", e => e.preventDefault());
+
+  $("f-img").addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 700, s = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        get().img = c.toDataURL("image/jpeg", .85);
+        save(); render();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  $("btn-noimg").onclick = () => { get().img = ""; $("f-img").value=""; save(); render(); };
+
+  $("list").addEventListener("click", e => {
+    const b = e.target.closest(".item"); if (!b) return;
+    cur = b.dataset.id; fillForm(); render();
+  });
+  $("btn-new").onclick = () => { const it = blank(); items.unshift(it); cur = it.id; save(); fillForm(); render(); $("f-name").focus(); $("f-name").select(); };
+  $("btn-dup").onclick = () => { const src = get(); const it = Object.assign({}, src, {id: uid(), name: src.name + " (cópia)"}); delete it.example; items.unshift(it); cur = it.id; save(); fillForm(); render(); };
+  $("btn-del").onclick = () => { $("del-confirm").hidden = false; };
+  $("del-no").onclick = () => { $("del-confirm").hidden = true; };
+  $("del-yes").onclick = () => {
+    items = items.filter(i => i.id !== cur);
+    if (!items.length) items = [blank()];
+    cur = items[0].id; $("del-confirm").hidden = true; save(); fillForm(); render(); toast("Item excluído.");
+  };
+
+  let tt;
+  function toast(m){ $("toast").textContent = m; clearTimeout(tt); tt = setTimeout(() => $("toast").textContent = "", 4000); }
+  async function copy(text, ok){
+    try { await navigator.clipboard.writeText(text); toast(ok); }
+    catch(e){ $("import-box").hidden = false; $("import-text").value = text; $("import-text").select(); toast("Não deu para copiar sozinho. O texto está selecionado na caixa: use Ctrl+C."); }
+  }
+
+  function toMarkdown(it){
+    const lines = ["### " + (it.name||"Item sem nome"), "*" + metaLine(it) + "*", ""];
+    const st = [];
+    if (it.bonus) st.push("**Bônus:** " + it.bonus);
+    if (it.value) st.push("**Valor:** " + it.value);
+    if (it.weight) st.push("**Peso:** " + it.weight);
+    if (st.length) lines.push(st.join(" · "), "");
+    if (it.desc) lines.push(it.desc.trim(), "");
+    const n = parseInt(it.charges)||0;
+    if (n) lines.push("**Cargas:** " + n + (it.recharge ? " (recupera " + it.recharge + ")" : ""), "");
+    if (it.flavor) lines.push("> *" + it.flavor + "*", "");
+    if (it.foot) lines.push("<small>" + it.foot + "</small>");
+    return lines.join("\n").trim() + "\n";
+  }
+  $("btn-md").onclick = () => copy(toMarkdown(get()), "Markdown copiado. Cole na sua nota do Obsidian.");
+  $("btn-json").onclick = () => copy(JSON.stringify(items), "Backup de " + items.length + " item(ns) copiado.");
+  $("btn-import").onclick = () => { $("import-box").hidden = false; $("import-text").value = ""; $("import-text").focus(); };
+  $("import-no").onclick = () => { $("import-box").hidden = true; };
+  $("import-ok").onclick = () => {
+    try {
+      const data = JSON.parse($("import-text").value);
+      const arr = Array.isArray(data) ? data : [data];
+      const good = arr.filter(x => x && typeof x === "object" && "name" in x).map(x => Object.assign(blank(), x, {id: uid()}));
+      if (!good.length) throw new Error();
+      items = good.concat(items.filter(i => !i.example)); cur = items[0].id;
+      save(); fillForm(); render(); $("import-box").hidden = true; toast(good.length + " item(ns) importado(s).");
+    } catch(e){ toast("Esse texto não é um backup válido. Copie de novo pelo botão Copiar backup."); }
+  };
+
+  $("btn-png").onclick = async () => {
+    if (!window.html2canvas){ toast("A ferramenta de imagem não carregou. Recarregue a página."); return; }
+    toast("Gerando imagem...");
+    try {
+      const c = await html2canvas($("card"), {scale: 2, backgroundColor: null});
+      const url = c.toDataURL("image/png"); $("snap-img").src = url; $("snap-dl").href = url; $("snap-dl").download = (get().name || "item").replace(/[^\w\-À-ÿ ]+/g,"").trim() + ".png";
+      $("snap").hidden = false; toast("Imagem pronta logo abaixo.");
+    } catch(e){ toast("Não deu para gerar a imagem. Tente de novo."); }
+  };
+
+  fillForm(); render();
+})();
+</script>
+
+</body>
+</html>

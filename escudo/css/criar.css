@@ -1,0 +1,37 @@
+/* Assistente "Criar personagem" */
+body.cp-aberto{overflow:hidden}
+.cp{position:fixed;inset:0;z-index:300;background:rgba(10,8,6,.66);display:flex;align-items:center;justify-content:center;padding:12px}
+.cp[hidden]{display:none}
+.cp-caixa{background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:8px;width:min(900px,100%);height:min(860px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.45)}
+.cp header,.cp footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:var(--sheet);flex:none}
+.cp header{border-bottom:1px solid var(--rule)}.cp footer{border-top:1px solid var(--rule)}
+.cp header strong{font-family:var(--f-head);font-size:19px}
+.cp-passos{display:flex;gap:4px;list-style:none;margin:0;padding:8px 16px;overflow-x:auto;flex:none;border-bottom:1px solid var(--rule)}
+.cp-passos button{white-space:nowrap;font-size:13px}.cp-passos li.on button{background:var(--blood);color:#fff;border-color:var(--blood)}.cp-passos li.feito button{border-color:var(--moss)}
+.cp button:disabled{opacity:.45;cursor:default}
+.cp-corpo{flex:1;overflow-y:auto;padding:6px 16px 24px;outline:none}
+.cp h2{font-family:var(--f-head);font-size:22px;margin:10px 0 6px}.cp h3{font-size:16px;margin:18px 0 6px;color:var(--blood)}
+.cp p{margin:6px 0}.cp-dica{color:var(--pencil);font-size:13.5px}
+.cp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:8px 0}.cp-cards.tres{grid-template-columns:repeat(3,1fr)}
+.cp .cp-card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:9px 11px;background:var(--sheet);color:var(--ink)}
+.cp-card span{font-weight:400;font-size:13.5px}.cp-card small{font-weight:400;color:var(--pencil);font-size:12.5px}
+.cp .cp-card.on{border-color:var(--blood);box-shadow:inset 0 0 0 2px var(--blood);background:var(--mark)}
+.cp-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin:8px 0}
+.cp-row>label:not(.cp-chk),.cp-bloco{display:flex;flex-direction:column;gap:3px;font-weight:600;font-size:13.5px}.cp-row>label:not(.cp-chk){min-width:180px;flex:1;max-width:320px}
+.cp select,.cp input:not([type=checkbox]):not([type=radio]),.cp textarea{font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:3px;padding:6px 8px;width:100%}
+.cp-bloco{margin:10px 0}
+.cp-marcas{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0}.cp-rot{font-weight:600;min-width:128px}
+.cp-chk{display:inline-flex;gap:6px;align-items:baseline}.cp-chk input:disabled{opacity:.4}.cp-eq{display:flex;margin:5px 0}
+.cp-atr{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:8px 0}
+.cp-atr>div{display:flex;flex-direction:column;gap:5px;align-items:center;text-align:center;background:var(--sheet);border:1px solid var(--rule);border-radius:5px;padding:8px 5px}
+.cp-atr em{font-style:normal;font-family:var(--f-num);font-size:18px;font-weight:700}.cp-atr small{color:var(--moss);font-size:12px}
+.cp-res div{display:grid;grid-template-columns:130px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid var(--rule)}.cp-res dt{font-weight:700}.cp-res dd{margin:0}
+.cp-falta,.cp-aviso{color:var(--blood);font-weight:600}.cp-aviso{flex:1;text-align:center;font-size:13.5px}
+.cp details{margin:6px 0}.cp summary{cursor:pointer;font-weight:600}
+@media (max-width:640px){.cp{padding:0}.cp-caixa{height:100%;border-radius:0}.cp-atr{grid-template-columns:repeat(2,1fr)}.cp-cards,.cp-cards.tres{grid-template-columns:1fr 1fr}.cp-res div{grid-template-columns:1fr}.cp header strong{font-size:16px}}
+@media print{.cp{display:none!important}}
+.cp-pers{margin:10px 0}.cp-pers .cp-row select{flex:1;min-width:0;width:auto}.cp-pers .cp-row{flex-wrap:nowrap;align-items:center}
+.cp-mc{margin:10px 0;padding:2px 10px;border:1px solid var(--rule);border-radius:4px}.cp-mc .cp-row>b{align-self:center}
+.cp-atr.cinco{grid-template-columns:repeat(5,1fr)}
+.cp-marcas.colunas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+@media (max-width:640px){.cp-atr.cinco{grid-template-columns:repeat(2,1fr)}}

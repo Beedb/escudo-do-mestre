@@ -1,0 +1,270 @@
+430|Isso lhe dá várias vantagens em relação a quem é feito de carne.
+431|Você não precisa comer, beber nem respirar.
+432|Você é imune a doenças.
+433|Você não precisa dormir, e magia não consegue fazer você adormecer.
+434|Além disso, em um descanso longo, você precisa passar pelo menos seis horas inativo e imóvel, em vez de dormir.
+435|Nesse estado você parece inerte, mas não fica inconsciente e enxerga e ouve normalmente.
+436|Você fala, lê e escreve o idioma do país em que nasceu e mais um idioma à sua escolha.
+437|§ são feitos de materiais altamente condutores.
+438|Você pode gastar essa carga para descarregá-la nos inimigos.
+439|Cada criatura na área da exalação faz uma salvaguarda de Destreza (CD 8 + modificador de Inteligência + bônus de proficiência).
+440|Se falhar, a criatura sofre 1d10 de dano elétrico.
+441|Você pode usar a descarga um número de vezes igual ao seu bônus de proficiência, e recupera todos os usos ao terminar um descanso longo.
+442|O metal do seu corpo ajuda a redirecionar a eletricidade através de você.
+443|§ se viram em praticamente qualquer ambiente e saem numa boa.
+444|Além disso, você aprende um truque à sua escolha.
+445|Carisma é o seu atributo de conjuração para essa magia.
+446|§ podem ser formados por vários cristais; conforme o seu cristal, você ganha resistência a um tipo de dano.
+447|Você pode escolher um cristal ou rolar na tabela abaixo.
+448|1.
+449|Rubi: ígneo; 2.
+450|Ametista: veneno; 3.
+451|Safira: gélido; 4.
+452|Água-marinha: elétrico; 5.
+453|Ônix: necrótico; 6.
+454|Esmeralda: ácido; 7.
+455|Diamante: radiante; 8.
+456|Quartzo: energético; 9.
+457|Topázio: psíquico; 10.
+458|Citrino: trovejante.
+459|§ se sentem mais em casa no escuro.
+460|Suas garras afiadas bastam para dilacerar a carne de muitas criaturas.
+461|Além disso, § possuem presas afiadas que funcionam como armas naturais, que você pode usar para fazer ataques desarmados.
+462|Se acertar com elas, você causa dano perfurante igual a 1d4 + seu modificador de Força.
+463|Você tem vantagem em testes para resistir a doenças.
+464|Você fala, lê e escreve Havěť e mais um idioma à sua escolha.
+465|Homúnculos têm a visão aprimorada pela magia que os criou.
+466|Homúnculos são criados com várias magias e têm uma ligação inata com o arcano.
+467|Homúnculos são profundamente entrelaçados com a magia por causa da sua criação.
+468|Você conhece o truque mensagem.
+469|Ao alcançar o 3º nível, você pode conjurar detectar magia uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+470|Ao alcançar o 5º nível, você pode conjurar detectar pensamentos uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+471|Homúnculos são criados com os mais variados propósitos.
+472|Você fala, lê e escreve o idioma do seu criador e mais um idioma à sua escolha.
+473|Você tem proficiência em duas perícias à sua escolha.
+474|Você também tem proficiência com duas ferramentas à sua escolha.
+475|Você fala, lê e escreve o idioma da sua cultura e mais dois idiomas à sua escolha.
+476|Dois valores de atributo à sua escolha aumentam em 1 cada.
+477|§ costumam ser recrutados à força para lutar em guerras.
+478|Você tem proficiência com espada longa, pique, picareta de guerra e besta pesada.
+479|§ passam boa parte do tempo trabalhando a terra.
+480|Além disso, você tem vantagem em testes de Inteligência (Natureza) para obter informações sobre plantações.
+481|§ costumam atravessar florestas densas atrás de presas.
+482|Você ignora terreno difícil causado por plantas não mágicas.
+483|§ costumam rastrear presas por longas distâncias.
+484|Além disso, você tem vantagem em testes de Sabedoria (Sobrevivência) para rastrear feras.
+485|§ passam incontáveis horas usando o próprio corpo.
+486|Você tem proficiência na perícia Atletismo.
+487|Além disso, você tem vantagem em testes de Força (Atletismo) para mover objetos.
+488|§ precisam ser capazes de transportar materiais pesados.
+489|§ fecham negócios por onde passam.
+490|Além disso, você tem vantagem em testes de Carisma (Persuasão) para convencer alguém a negociar com você.
+491|§ costumam viajar para longe em busca de comércio.
+492|Você aprende mais dois idiomas à sua escolha.
+493|§ costumam treinar com mestres espadachins.
+494|Você tem proficiência com espada grande, espada longa, rapieira e arco longo.
+495|§ costumam ter aulas em alguma mansão na infância para aprender sobre o próprio povo.
+496|Além disso, você tem vantagem em testes de Inteligência (História) para lembrar informações sobre a sua terra.
+497|§ dedicam a vida ao estudo de textos religiosos.
+498|Você tem proficiência na perícia Religião.
+499|Além disso, você tem vantagem em testes de Sabedoria (Religião) para determinar a origem e o tema de ritos religiosos.
+500|§ costumam fazer peregrinações a terras distantes.
+501|Os olhos de § são muito sensíveis.
+502|§ têm sentidos incrivelmente aguçados.
+503|Você tem proficiência nas perícias Percepção e Intuição.
+504|§ conseguem se adaptar à maioria das situações.
+505|Você ganha proficiência em uma perícia à sua escolha.
+506|§ são muito hábeis em perceber as emoções dos outros.
+507|Você sabe que emoções uma pessoa está sentindo só de olhar para ela.
+508|Você fala, lê e escreve § e mais três idiomas à sua escolha.
+509|O seu valor de Sabedoria ou Carisma (à sua escolha) aumenta em 2.
+510|O seu valor de Inteligência aumenta em 1.
+511|§ estão acostumados a dificuldades.
+512|Quando sofre dano, você pode usar a reação para rolar 1d12.
+513|Some seu modificador de Constituição ao resultado e reduza o dano nesse total.
+514|Depois de usar este traço, você só pode usá-lo de novo após terminar um descanso curto ou longo.
+515|§ costumam viver em regiões selvagens.
+516|Além disso, você tem proficiência com uma ferramenta à sua escolha.
+517|Quando obtém um acerto crítico em um ataque com arma corpo a corpo, você pode rolar um dos dados de dano da arma mais uma vez e somá-lo ao dano do crítico.
+518|Inartsua Iratxo treinam com uma variedade de armas.
+519|Você tem proficiência com malho, martelo de guerra, besta pesada e arco longo.
+520|§ são um povo forte.
+521|Você fala, lê e escreve Iratxo e mais um idioma à sua escolha.
+522|§ são curiosos por natureza e costumam buscar saciar essa curiosidade.
+523|Você tem proficiência na perícia Investigação.
+524|Você pode realizar a ação de Desengajar ou Esconder-se como ação bônus em cada um dos seus turnos.
+525|Você tem proficiência com ferramentas de funileiro.
+526|Usando essas ferramentas, você pode gastar 1 hora e 10 po em materiais para construir um mecanismo de relojoaria Miúdo (CA 5, 1 PV).
+527|O mecanismo para de funcionar após 24 horas (a menos que você gaste 1 hora consertando para mantê-lo funcionando) ou quando você usa a ação para desmontá-lo; nesse momento, pode recuperar os materiais usados.
+528|Você pode manter até três mecanismos ativos ao mesmo tempo.
+529|Ao criar um mecanismo, escolha uma das opções:
+530|Este brinquedo é um animal, monstro ou pessoa de corda, como um sapo, camundongo, pássaro, dragão ou soldado.
+531|Colocado no chão, o brinquedo anda 1,5 m em uma direção aleatória em cada um dos seus turnos.
+532|Ele faz os ruídos próprios da criatura que representa.
+533|O mecanismo produz uma pequena chama, que você pode usar para acender uma vela, tocha ou fogueira.
+534|Usar o mecanismo exige a sua ação.
+535|Quando aberta, esta caixa de música toca uma canção simples em volume moderado.
+536|A caixa para de tocar quando a canção termina ou quando é fechada.
+537|§ costumam treinar com várias ferramentas.
+538|Você tem proficiência com uma ferramenta à sua escolha.
+539|§ são hábeis em manipular objetos materiais por meio de magia.
+540|Você conhece o truque consertar.
+541|Ao alcançar o 3º nível, você pode conjurar armadilha uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+542|Ao alcançar o 5º nível, você pode conjurar chama contínua uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+543|O seu deslocamento de caminhada aumenta para 9 m.
+544|§ treinam com várias armaduras para sobreviver melhor nos ermos.
+545|Você tem proficiência com armaduras leves e médias.
+546|§ treinam para usar muitas armas.
+547|Você tem proficiência com machado de batalha, espada curta, picareta de guerra e rede.
+548|§ muitas vezes passam despercebidos nos ermos.
+549|§ estão acostumados a se orientar pelas planícies no escuro.
+550|§ são excelentes em criar remédios, principalmente com leite.
+551|Você tem proficiência na perícia Medicina.
+552|O seu salto em distância chega a 7,5 m e o salto em altura a 4,5 m, com ou sem corrida de impulso.
+553|§ têm na cabeça chifres que lembram galhadas.
+554|Se acertar com eles, você causa dano perfurante igual a 1d6 + seu modificador de Força, em vez do dano contundente normal de um ataque desarmado.
+555|O seu valor de Destreza aumenta em 2.
+556|Como os gatos, § enxergam no escuro sem muita dificuldade.
+557|Seus reflexos e agilidade permitem que você se mova em uma explosão de velocidade.
+558|Quando se move no seu turno em combate, você pode dobrar o deslocamento até o fim do turno.
+559|Depois de usar este traço, você só pode usá-lo de novo após se mover 0 metro em um dos seus turnos.
+560|Você pode atravessar o espaço de qualquer criatura um tamanho maior que o seu.
+561|Graças às garras, você tem deslocamento de escalada de 9 m.
+562|Além disso, as garras são armas naturais, que você pode usar para fazer ataques desarmados.
+563|Se acertar com elas, você causa dano cortante igual a 1d4 + seu modificador de Força, em vez do dano contundente normal de um ataque desarmado.
+564|Você tem proficiência nas perícias Furtividade e Investigação.
+565|Você fala, lê e escreve Kissa e mais um idioma.
+566|O seu valor de Destreza aumenta em 2.
+567|O seu valor de Força ou Inteligência (à sua escolha) aumenta em 1.
+568|§ compartilham a visão aprimorada dos gatos.
+569|§ passaram por muitas dificuldades na vida.
+570|§ têm uma aparência imponente.
+571|Você tem proficiência nas perícias Atletismo e Intimidação.
+572|§ costumam ser a mão de obra das suas cidades.
+573|Você fala, lê e escreve Kissa e mais um idioma à sua escolha.
+574|O seu valor de Força ou Destreza (à sua escolha) aumenta em 2.
+575|O seu valor de Carisma aumenta em 1.
+576|Você consegue se concentrar para, de vez em quando, resistir a um ferimento.
+577|Você conta como um tamanho maior para determinar sua capacidade de carga e o peso que consegue empurrar, arrastar ou erguer.
+578|Você fala, lê e escreve Medved’ e mais um idioma à sua escolha.
+579|§ costumam viver no litoral ártico.
+580|§ estão acostumados a viver no frio congelante.
+581|Além disso, você tem proficiência na perícia Intimidação.
+582|§ costumam subir em árvores para sobreviver.
+583|§ costumam preparar remédios de ervas.
+584|Você tem proficiência com o kit de herbalismo.
+585|§ têm boa sintonia com a natureza e costumam ser seres extremamente pacíficos.
+586|Ao alcançar o 3º nível, você pode conjurar bom fruto uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+587|Ao alcançar o 5º nível, você pode conjurar acalmar emoções uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+588|§ têm os olhos dos lobos.
+589|Seus dentes afiados bastam para rasgar a carne de muitas criaturas.
+590|§ têm o olfato incrivelmente sensível.
+591|Você fala, lê e escreve Kmeň e mais um idioma à sua escolha.
+592|§ vivem em ambientes gélidos.
+593|Além disso, você ignora terreno difícil não mágico causado por gelo e neve.
+594|O seu deslocamento de caminhada aumenta para 12 m.
+595|§ costumam viajar em matilhas de caça.
+596|O seu deslocamento base de caminhada é de 10,5 m.
+597|§, assim como seu progenitor Jian Bing, enxergam no escuro como um gato.
+598|§ conseguem manifestar garras espectrais para dilacerar a carne dos inimigos.
+599|§ possuem a força de Jian Bing.
+600|Você tem proficiência nas perícias Atletismo e Intimidação.
+601|Além disso, você tem proficiência com ferramentas de ferreiro.
+602|Você fala, lê e escreve Kōngxiăng e mais um idioma à sua escolha.
+603|§ passam um bom tempo em águas profundas.
+604|§ costumam nadar por grandes extensões de água.
+605|Não é raro § mergulharem nas profundezas do oceano.
+606|Você tem resistência a dano gélido e ignora os efeitos de profundidades extremas.
+607|§ são mais resistentes que a maioria, algo que atribuem ao parentesco com Zhi Ming.
+608|§ possuem uma parcela do poder de voo de Meng Zhang, ainda que em grau menor.
+609|Você tem deslocamento de voo de 12 m.
+610|Porém, precisa pousar no fim do turno ou começa a cair.
+611|§ têm grande domínio sobre o céu e, por isso, sabem evitar dano de queda.
+612|Você está sempre sob o efeito da magia queda suave.
+613|§ afirmam descender de Ling Guang.
+614|§ têm forte sintonia com Ling Guang e afinidade com as chamas.
+615|Com uma ação, você pode incendiar magicamente um objeto inflamável que toque com a mão, desde que ele não esteja sendo vestido ou carregado.
+616|§ não saem fácil de uma luta e conseguem voltar da beira da morte com vigor renovado.
+617|Você conhece o truque controlar chamas.
+618|Ao alcançar o 3º nível, você pode conjurar mãos flamejantes como magia de 1º círculo uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+619|Ao alcançar o 5º nível, você pode conjurar pirotecnia como magia de 2º círculo uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+620|Você enxerga na penumbra a até 36 metros como se fosse luz plena, e na escuridão como se fosse penumbra.
+621|§ muitas vezes vivem no subsolo, por isso muitos têm dificuldade sob a luz do sol.
+622|Sob luz solar direta, você tem desvantagem em jogadas de ataque e em testes de Sabedoria (Percepção) que dependam da visão.
+623|Você tem deslocamento de escavação de 4,5 m.
+624|Você tem proficiência na perícia Furtividade.
+625|Além disso, você tem vantagem em testes de Destreza (Furtividade) enquanto estiver no subsolo.
+626|§ têm forte sintonia com a terra.
+627|Você conhece o truque moldar terra.
+628|Ao alcançar o 3º nível, você pode conjurar tremor de terra uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+629|Ao alcançar o 5º nível, você pode conjurar prender à terra uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+630|§ são cobertos por uma pelagem grossa e dura como aço.
+631|O seu valor de Força ou Sabedoria (à sua escolha) aumenta em 2.
+632|§ são cobertos por escamas resistentes que funcionam como armadura natural.
+633|§ costumam morar em pântanos.
+634|Você tem deslocamento de natação de 9 m e consegue prender a respiração por até 15 minutos.
+635|Além disso, você tem resistência a dano ácido.
+636|§ são xamãs dedicados e precisam saber magia para beneficiar a tribo.
+637|Ao alcançar o 3º nível, você pode conjurar purificar alimentos uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+638|Ao alcançar o 5º nível, você pode conjurar restauração menor uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+639|Espera-se que § façam o trabalho braçal da tribo.
+640|§ são os guerreiros da tribo e, por isso, devem proteger os membros dela.
+641|Os Ku’nal muitas vezes vivem no subsolo ou em águas profundas, por isso muitos têm dificuldade sob a luz do sol.
+642|Você respira tanto no ar quanto na água.
+643|§ adoram semear o caos.
+644|Os Ku’nal são bem adaptados à vida nas profundezas do oceano.
+645|Você tem resistência a dano gélido e ignora os efeitos de ambientes submersos profundos.
+646|Os Ku’nal podem atribuir suas habilidades mágicas ao seu deus sombrio.
+647|Você conhece o truque toque arrepiante.
+648|Ao alcançar o 5º nível, você pode conjurar espinho mental uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+649|O atributo que você escolheu aumentar com os outros traços (Inteligência, Sabedoria ou Carisma) é o seu atributo de conjuração para essas magias.
+650|Você fala, lê e escreve Ku’nal e mais um idioma à sua escolha.
+651|§ têm olhos excelentes.
+652|§ têm uma carapaça em grande parte do corpo.
+653|§ têm pernas poderosas.
+654|§ conseguem fazer música com o próprio corpo.
+655|Você tem proficiência na perícia Atuação e com um instrumento à sua escolha.
+656|§ são hábeis em magia alegre.
+657|Ao alcançar o 3º nível, você pode conjurar servo invisível uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+658|Ao alcançar o 5º nível, você pode conjurar sugestão uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+659|Você fala, lê e escreve Kypséli e mais dois idiomas à sua escolha.
+660|Anos vivendo nos recantos escuros que § costumam chamar de lar os deixaram bem adaptados a agir no escuro.
+661|§ têm um exoesqueleto afiado cobrindo os braços.
+662|§ têm aptidão inata para venenos e para se manter escondidos.
+663|Você tem vantagem em salvaguardas para evitar ser envenenado e resistência a dano de veneno.
+664|Além disso, você tem proficiência na perícia Furtividade.
+665|§ costumam tecer as próprias teias.
+666|Eles produzem um fio de seda capaz de sustentá-los.
+667|Você ignora terreno difícil causado por teias.
+668|Além disso, você pode se mover por superfícies verticais e tetos sem fazer teste de atributo nem gastar deslocamento extra.
+669|§ têm uma fiandeira para tecer teias, produzindo um fio de seda capaz de sustentá-los.
+670|Você pode produzir 15 metros de corda de seda durante um descanso curto ou longo.
+671|Além disso, ao alcançar o 5º nível, você pode conjurar teia uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+672|Constituição é o seu atributo de conjuração para essa magia.
+673|Você ganha proficiência com ferramentas de tecelão.
+674|Você fala, lê e escreve Kypséli e mais um idioma à sua escolha.
+675|§ têm uma visão excelente.
+676|§ têm grandes braços em forma de lâmina presos aos braços normais.
+677|§ têm uma carapaça grossa em grande parte do corpo.
+678|§ são excelentes em passar despercebidos.
+679|§ conseguem escalar a maioria das superfícies.
+680|Você pode se mover por superfícies verticais e tetos sem fazer teste de atributo nem gastar deslocamento extra.
+681|O seu valor de Inteligência ou Sabedoria (à sua escolha) aumenta em 1.
+682|Éntomo têm a visão bastante aguçada pela natureza dos seus olhos.
+683|Éntomo costumam usar vários insetos tanto para aprimorar o corpo quanto para facilitar o convívio com outras pessoas.
+684|Você possui um inseto-casca que serve de rosto.
+685|Você também consegue usar um inseto-lábio.
+686|Para invocar outro inseto para servir você, é preciso fazer um ritual de 1 hora que consome 25 po em suprimentos (principalmente giz e incenso) e um item que você queira que o inseto replique, como uma espada ou um escudo.
+687|Além disso, você conhece o truque infestação.
+688|Carisma é o seu atributo de conjuração para essa magia.
+689|Você tem uma carapaça externa resistente cobrindo o corpo.
+690|Você fala, lê e escreve Kypséli e mais um idioma à sua escolha.
+691|Suas asas lhe dão deslocamento de voo de 9 m.
+692|Porém, elas ainda não têm força para levar você aonde quiser.
+693|Você pode voar por um número de rodadas igual ao dobro do seu modificador de Constituição (mínimo 1).
+694|Se não pousar até o fim do último turno de voo disponível, você cai no chão.
+695|Você recupera a capacidade de voar ao terminar um descanso curto ou longo.
+696|Ao alcançar o 5º nível, suas asas ficam fortes e conseguem levar você por grandes distâncias.
+697|Você ganha deslocamento de voo de 9 m.
+698|§ têm um par extra de braços, mais fracos, abaixo do par normal.
+699|Esses braços carregam itens normalmente e permitem interagir com um objeto extra de graça no seu turno.

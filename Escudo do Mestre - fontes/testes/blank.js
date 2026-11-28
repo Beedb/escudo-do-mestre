@@ -1,0 +1,12 @@
+const {JSDOM}=require("jsdom");const fs=require("fs");
+const html=fs.readFileSync(process.argv[2],"utf8");const errs=[];
+const dom=new JSDOM(html,{runScripts:"dangerously",url:"http://x/#fichas",beforeParse(w){w.addEventListener("error",e=>errs.push(e.message));w.console.error=m=>errs.push(String(m));}});
+const d=dom.window.document,q=s=>d.querySelector(s),o=id=>q('[data-out="'+id+'"]').textContent;
+const setv=(k,v)=>{const e=q('[data-k="'+k+'"]');e.value=v;e.dispatchEvent(new dom.window.Event("change",{bubbles:true}));};
+console.log("limpa: classe=["+q('[data-k="cls"]').value+"] espécie=["+q('[data-k="species"]').value+"] antec=["+q('[data-k="bg"]').value+"]");
+console.log("atributos",["for","des","con","int","sab","car"].map(a=>o("sc-"+a)).join(","),"PV",o("hpmax"),"CA",o("ac"),"DV",o("hd"));
+console.log("nota:",o("abnote"));
+setv("cls","Bárbaro");setv("lvl","4");setv("base.con","14");console.log("Bárbaro 4 CON14 PV",o("hpmax"));
+setv("species","Anão");console.log("+Anão PV",o("hpmax"));
+setv("bg","Fazendeiro");console.log("+Fazendeiro(Vigoroso) PV",o("hpmax"));
+console.log("erros:",errs.length?errs:"nenhum");

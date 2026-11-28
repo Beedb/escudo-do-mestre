@@ -1,0 +1,14 @@
+const {JSDOM}=require("jsdom");const fs=require("fs");const {webcrypto}=require("crypto");
+const html=fs.readFileSync(process.argv[2],"utf8");const errs=[];
+const dom=new JSDOM(html,{runScripts:"dangerously",url:"http://x/#fichas",beforeParse(w){Object.defineProperty(w,"crypto",{value:webcrypto});w.addEventListener("error",e=>errs.push(e.message));w.console.error=m=>errs.push(String(m));}});
+const d=dom.window.document,q=s=>d.querySelector(s);
+const setv=(k,v)=>{const e=q('[data-k="'+k+'"]');e.value=v;e.dispatchEvent(new dom.window.Event("change",{bubbles:true}));};
+setv("cls","Guerreiro");setv("base.for","16");q("#pick-wpn").value="Espada Longa";q('[data-act="addwpn"]').click();
+const ent=()=>q("#dz-log li").textContent;
+q('[data-out="sk-atl"]').click();console.log("Atletismo:",ent());
+q('[data-out="sv-for"]').click();console.log("Salv:",ent());
+q('input[name="dzm"][value="adv"]').checked=true;q('[data-out="atk-0"]').click();console.log("Ataque:",ent());
+q('[data-out="dmg-0"]').click();console.log("Dano:",ent());
+q("#dz-expr").value="4d6-1";q("#dz-free").dispatchEvent(new dom.window.Event("submit",{cancelable:true}));console.log("Livre:",ent());
+let c20=0;for(let i=0;i<400&&!c20;i++){q('[data-out="atk-0"]').click();if(q("#dz-log li").classList.contains("c20"))c20=1;}console.log("Crítico:",ent());
+console.log("painel aberto",!q("#dz").hidden,"itens no log",d.querySelectorAll("#dz-log li").length,"erros:",errs.length?errs:"nenhum");

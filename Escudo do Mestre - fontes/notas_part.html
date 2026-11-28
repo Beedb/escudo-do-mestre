@@ -1,0 +1,29 @@
+  <main id="view-notas" hidden>
+    <div class="nv">
+      <section class="nv-side" aria-labelledby="h-nv">
+        <h2 id="h-nv">Anotações</h2>
+        <input type="search" id="nv-q" placeholder="Buscar nas notas ou #tag" aria-label="Buscar nas notas">
+        <div class="bt">
+          <button type="button" id="nv-new" class="go">+ Nota</button>
+          <button type="button" id="nv-newf">+ Pasta</button>
+        </div>
+        <div class="nv-newf" id="nv-newf-box" hidden>
+          <input id="nv-newf-name" placeholder="Ex.: NPCs/Cidade de Vel" aria-label="Nome da pasta">
+          <button type="button" id="nv-newf-ok">Criar</button>
+        </div>
+        <nav class="nv-tree" id="nv-tree" aria-label="Pastas e notas"></nav>
+        <div class="nv-io">
+          <label class="nv-up">Importar pasta do Obsidian<input type="file" id="nv-dir" webkitdirectory directory multiple hidden></label>
+          <label class="nv-up">Importar arquivos .md<input type="file" id="nv-files" accept=".md,.markdown,.txt,text/markdown" multiple hidden></label>
+          <button type="button" id="nv-bk">Copiar backup</button>
+          <button type="button" id="nv-imp">Importar backup</button>
+        </div>
+        <div id="nv-imp-box" hidden>
+          <label class="blk">Cole o backup das anotações<textarea id="nv-imp-text" rows="4"></textarea></label>
+          <div class="bt"><button type="button" id="nv-imp-ok" class="go">Importar</button><button type="button" id="nv-imp-no">Cancelar</button></div>
+        </div>
+        <div class="msg" id="nv-toast" role="status"></div>
+      </section>
+      <section class="nv-main" aria-label="Nota aberta" id="nv-main"></section>
+    </div>
+  </main>

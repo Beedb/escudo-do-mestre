@@ -1,0 +1,70 @@
+/* Ficha impressa (só aparece no PDF) */
+#pf{display:none}
+@media print{
+body.print-ficha > *:not(#pf){display:none!important}
+body.print-ficha{padding:9mm 10mm!important;background:#fff!important}
+#pf{display:block;color:#1c1718;font:9pt/1.3 var(--f-body, "Barlow Semi Condensed"),sans-serif;--v:#380F17;--r:#8F0B13;--l:#c8bcb4}
+#pf *{box-sizing:border-box;margin:0;padding:0}
+#pf h1,#pf h3,#pf .pf-attr > b,#pf .pf-box > b{font-family:var(--f-display, "IM Fell English SC"),Georgia,serif}
+.pf-head{display:flex;gap:4mm;align-items:center;border-bottom:2.5pt solid var(--v);padding-bottom:2.5mm!important}
+.pf-head img{width:20mm;height:26mm;object-fit:contain;border:1pt solid var(--v)}
+.pf-name{flex:1;min-width:0}
+#pf h1{font-size:23pt;line-height:1.05;color:var(--v);font-weight:400;overflow-wrap:anywhere}
+.pf-name p{color:var(--r);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:8pt}
+.pf-head dl{display:grid;grid-template-columns:1fr 1fr;gap:1.5mm 4mm;width:86mm}
+.pf-head dd{border-bottom:.6pt solid var(--l);font-weight:600;min-height:4.4mm}
+#pf dt{font-size:6.5pt;text-transform:uppercase;letter-spacing:.08em;color:#6a5d5f}
+.pf-attrs{display:grid;grid-template-columns:repeat(5,1fr);gap:2.5mm;margin-top:3mm!important}
+.pf-attrs.six{grid-template-columns:repeat(6,1fr)}
+.pf-attr{border:1.2pt solid var(--v);border-radius:2.5mm;text-align:center;overflow:hidden}
+.pf-attr span{display:block;background:var(--v);color:#fff;font-size:7pt;text-transform:uppercase;letter-spacing:.07em;padding:.8mm 0!important}
+.pf-attr > b{display:block;font-size:21pt;line-height:1.2;font-weight:400}
+.pf-attr em{display:inline-block;font-style:normal;font-weight:700;border-top:.8pt solid var(--l);min-width:11mm;margin-bottom:1.2mm!important}
+.pf-stats,.pf-vida,.pf-pools{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2.5mm;margin-top:2.5mm!important}
+.pf-vida{grid-auto-flow:row;grid-template-columns:.8fr 1.4fr 1.1fr 1fr 1.3fr}
+.pf-box{border:.8pt solid var(--v);border-radius:1.8mm;text-align:center;padding:1mm!important;display:flex;flex-direction:column;justify-content:flex-end;min-height:12.5mm}
+.pf-box > b{font-size:14pt;line-height:1.15;font-weight:400;margin:auto 0!important}
+.pf-box span{font-size:6.5pt;text-transform:uppercase;letter-spacing:.06em;color:#6a5d5f}
+.pf-box small{font-size:7pt;color:#6a5d5f}
+.pf-pools .pf-box{min-height:19mm}
+.pf-pools .pf-box small{text-align:left;border-top:.8pt dashed var(--l);height:7mm;padding:.5mm 1mm!important;margin-top:.8mm!important}
+.pf-box.pf-death{font-size:7.5pt;justify-content:space-between}
+.pf-o{display:inline-block;width:2.4mm;height:2.4mm;border:.8pt solid var(--v);border-radius:50%;flex:none;vertical-align:-.2mm;margin-right:.7mm!important}
+.pf-o.on{background:var(--r);border-color:var(--r)}
+.pf-o.on.exp{box-shadow:0 0 0 .7pt #fff,0 0 0 1.5pt var(--r)}
+.pf-cols{display:grid;grid-template-columns:58mm minmax(0,1fr);gap:4mm;align-items:start}
+.pf-sec{margin-top:3mm!important}
+#pf h3{font-size:10.5pt;font-weight:400;color:var(--v);letter-spacing:.03em;border-bottom:1.2pt solid var(--r);margin-bottom:1.3mm!important;break-after:avoid}
+#pf ul.pf-list{list-style:none}
+.pf-list li{display:flex;align-items:center;gap:1mm;border-bottom:.5pt solid #e3dbd5;padding:.25mm 0!important;break-inside:avoid}
+.pf-list span{flex:1;min-width:0}
+.pf-list small{color:#8a7d7f;font-size:6.5pt}
+.pf-list b{white-space:nowrap}
+.pf-leg{font-size:6.5pt;color:#6a5d5f;margin-top:1mm!important}
+#pf table{width:100%;border-collapse:collapse}
+#pf th{font-size:6.5pt;text-transform:uppercase;letter-spacing:.07em;text-align:left;color:#6a5d5f;border-bottom:.8pt solid var(--v)}
+#pf td{border-bottom:.5pt solid var(--l);padding:.7mm 1mm .7mm 0!important;height:5.4mm}
+#pf tr{break-inside:avoid}
+.pf-inline{margin-bottom:1mm!important}
+.pf-slots{display:flex;flex-wrap:wrap;gap:1mm 4mm;margin-bottom:1.5mm!important}
+.pf-spells > div{display:grid;grid-template-columns:13mm 1fr;border-bottom:.5pt solid var(--l);padding:.7mm 0!important;break-inside:avoid}
+#pf .pf-spells dt{font-weight:700;color:var(--r);font-size:7.5pt}
+#pf .pf-feat > p{display:none}
+#pf .pf-feat ul{list-style:none;margin-bottom:1.5mm!important}
+#pf .pf-feat li{padding:.3mm 0!important}
+.pf-txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.pf-lines i{display:block;height:6mm;border-bottom:.5pt solid var(--l)}
+.pf-sec:not(.pf-flow){break-inside:avoid}
+.pf-two{columns:2;column-gap:5mm}
+.pf-two .pf-sec{break-inside:avoid-column}
+.pf-coins{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5mm;margin-top:1.5mm!important}
+.pf-coins .pf-box{min-height:10mm}
+.pf-coins .pf-box > b{font-size:11pt}
+#pf h1,#pf h3{font-variant-numeric:lining-nums}
+#pf .pf-attr > b,#pf .pf-box > b{font-family:var(--f-body, "Barlow Semi Condensed"),sans-serif;font-weight:700;font-variant-numeric:lining-nums tabular-nums}
+.pf-cols > div{min-width:0}
+#pf table{table-layout:fixed;min-width:0;margin:0}
+#pf th:first-child{width:40%}
+#pf td{overflow-wrap:anywhere}
+#pf .pf-sec{display:block;border:0;border-radius:0;background:none;box-shadow:none}
+}

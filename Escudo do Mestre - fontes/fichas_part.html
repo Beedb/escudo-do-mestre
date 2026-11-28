@@ -1,0 +1,24 @@
+  <main id="view-fichas" hidden>
+    <section aria-labelledby="h-chars">
+      <h2 id="h-chars">Personagens</h2>
+      <div class="bt">
+        <button id="ch-new" class="go" type="button">Nova ficha</button>
+        <button id="ch-dup" type="button">Duplicar</button>
+        <button id="ch-del" type="button">Excluir</button>
+        <span class="ask" id="ch-del-ask" hidden>Excluir esta ficha de vez?
+          <button id="ch-del-yes" type="button">Sim</button><button id="ch-del-no" type="button">Não</button></span>
+        <span style="flex:1"></span>
+        <button id="ch-md" type="button">Copiar para o Obsidian</button>
+        <button id="ch-json" type="button">Copiar backup</button>
+        <button id="ch-imp" type="button">Importar backup</button>
+        __CHPRINT__
+      </div>
+      <div class="msg" id="ch-toast" role="status"></div>
+      <div id="ch-imp-box" hidden>
+        <label class="blk">Cole o backup das fichas<textarea id="ch-imp-text" rows="4"></textarea></label>
+        <div class="bt"><button id="ch-imp-ok" class="go" type="button">Importar</button><button id="ch-imp-no" type="button">Cancelar</button></div>
+      </div>
+      <div id="ch-list" class="ilist chlist" role="list"></div>
+    </section>
+    <div id="sheet" class="cs"></div>
+  </main>

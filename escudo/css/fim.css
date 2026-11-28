@@ -1,0 +1,8 @@
+[hidden]{display:none!important}
+img{max-width:100%}
+/* celular: a coluna do cartão não cresce além dele */
+.csb{grid-template-columns:minmax(0,1fr)}
+.csb h2{flex-wrap:wrap}
+.csb .pick{flex-wrap:wrap}
+@media (max-width:520px){.ivr{grid-template-columns:minmax(0,1fr) 62px 52px 28px;gap:4px}.ivr.h{font-size:.65rem;letter-spacing:0;overflow-wrap:anywhere}}
+@media (max-width:400px){.ileft{grid-template-columns:minmax(0,1fr)}.ileft > *,.ileft .iform > *{min-width:0}.ileft h2{flex-wrap:wrap}.ileft select,.ileft input{max-width:100%}.ileft .iform{grid-template-columns:repeat(2,minmax(0,1fr))}.ileft .pick{flex-wrap:wrap}}

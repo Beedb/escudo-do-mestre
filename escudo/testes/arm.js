@@ -1,0 +1,10 @@
+const {JSDOM}=require("jsdom");const fs=require("fs");
+const html=require("./carregar")(process.argv[2]);const errs=[];
+const dom=new JSDOM(html,{runScripts:"dangerously",url:"http://x/#fichas",beforeParse(w){w.addEventListener("error",e=>errs.push(e.message));w.console.error=m=>errs.push(String(m));}});
+const d=dom.window.document,q=s=>d.querySelector(s),o=id=>q('[data-out="'+id+'"]').textContent;
+const setv=(k,v)=>{const e=q('[data-k="'+k+'"]');e.value=v;e.dispatchEvent(new dom.window.Event("change",{bubbles:true}));};
+setv("cls","Paladino");setv("base.des","14");
+const g=n=>{q("#pick-gear").value=n;q('[data-act="addgear"]').click();};
+console.log("CA inicial",o("ac"));g("Couraça Peitoral");console.log("Couraça",o("ac"),q('[data-k="armor"]').selectedOptions[0].textContent);
+g("Placas");console.log("Placas",o("ac"));g("Escudo");console.log("+Escudo",o("ac"));
+console.log(q('[data-k="equip"]').value);console.log("erros:",errs.length?errs:"nenhum");

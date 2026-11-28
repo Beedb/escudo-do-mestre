@@ -1,0 +1,260 @@
+170|A sua tendência ancestral, a arma de sopro e a resistência a dano são determinadas pelo tipo de dragão, como mostra a tabela de Ancestralidade Dracônica.
+171|A sua herança lhe concede dádivas vindas dos covis e hábitos comuns dos seus ancestrais dracônicos.
+172|Ametista: você fala, lê e escreve mais um idioma à sua escolha.
+173|Negro: você é imune a doenças.
+174|Azul: você ignora os efeitos de calor extremo.
+175|Latão: você não pode ser adormecido por magia.
+176|Bronze: você respira tanto no ar quanto na água.
+177|Cobre: você ganha proficiência com uma ferramenta ou instrumento à sua escolha.
+178|Cometa: seu deslocamento de caminhada aumenta para 10,5 m.
+179|Cristal: você ignora os efeitos de frio extremo.
+180|Esmeralda: você ignora os efeitos de grande altitude.
+181|Ouro: você consegue se comunicar com animais pequenos.
+182|Verde: você tem vantagem em salvaguardas contra veneno.
+183|Lua: você ignora os efeitos de grande altitude.
+184|Nebulosa: você conhece o truque ilusão menor.
+185|Planetário (Gasoso): você tem vantagem em salvaguardas contra veneno.
+186|Planetário (Gelo): você ignora terreno difícil não mágico causado por gelo.
+187|Planetário (Terrestre): você ignora os efeitos de grande altitude.
+188|Platina: você fala, lê e escreve mais um idioma à sua escolha.
+189|Vermelho: você ignora os efeitos de grande altitude.
+190|Safira: sua visão no escuro tem alcance de 36 metros.
+191|Sombra: sua visão no escuro tem alcance de 36 metros.
+192|Prata: você ignora os efeitos de grande altitude.
+193|Sol: você ignora os efeitos de calor extremo.
+194|Topázio: você respira tanto no ar quanto na água.
+195|Branco: você ignora terreno difícil não mágico causado por gelo.
+196|Cada criatura na área da exalação faz uma salvaguarda, cujo tipo é determinado pela sua ancestralidade dracônica (CD 8 + modificador de Constituição + bônus de proficiência).
+197|Se falhar, a criatura sofre 1d10 de dano do tipo associado à sua ancestralidade dracônica.
+198|Você tem resistência ao tipo de dano associado à sua ancestralidade dracônica.
+199|Ametista: energético, salv. de For.
+200|; Negro: ácido, salv. de Des.
+201|; Azul: elétrico, salv. de Des.
+202|; Latão: ígneo, salv. de Des.
+203|; Bronze: elétrico, salv. de Des.
+204|; Cometa: gélido, salv. de Des.
+205|; Cobre: ácido, salv. de Des.
+206|; Cristal: radiante, salv. de Con.
+207|; Esmeralda: psíquico, salv. de Int.
+208|; Ouro: ígneo, salv. de Des.
+209|; Verde: veneno, salv. de Con.
+210|; Lua: gélido, salv. de Con.
+211|; Nebulosa: psíquico, salv. de Sab.
+212|; Planetário (Gasoso): veneno, salv. de Des.
+213|; Planetário (Gelo): gélido, salv. de Des.
+214|; Planetário (Terrestre): ígneo, salv. de Des.
+215|; Platina: radiante, salv. de Des.
+216|; Vermelho: ígneo, salv. de Des.
+217|; Safira: trovejante, salv. de Con.
+218|; Sombra: necrótico, salv. de Con.
+219|; Prata: gélido, salv. de Con.
+220|; Sol: radiante, salv. de Con.
+221|; Topázio: necrótico, salv. de Con.
+222|; Branco: gélido, salv. de Con.
+223|
+224|§ compartilham a língua afiada dos dragões.
+225|Você tem proficiência na perícia Persuasão.
+226|§ têm caudas poderosas.
+227|Se acertar com ela, você causa dano contundente igual a 1d4 + seu modificador de Força.
+228|O seu valor de Força, Inteligência ou Carisma (à sua escolha) aumenta em 2.
+229|§ têm garras afiadas como navalhas.
+230|Se acertar com elas, você causa dano cortante igual a 1d6 + seu modificador de Força, em vez do dano contundente normal de um ataque desarmado.
+231|§ têm asas no lugar dos braços.
+232|Você tem deslocamento de voo de 9 m.
+233|Você não pode usar as mãos enquanto voa.
+234|O seu valor de Destreza aumenta em 1.
+235|O seu valor de Constituição ou Carisma (à sua escolha) aumenta em 1.
+236|§ têm mandíbulas poderosas.
+237|Elas funcionam como uma arma natural, que você pode usar para fazer ataques desarmados.
+238|Se acertar com elas, você causa dano perfurante igual a 1d6 + seu modificador de Força.
+239|§ são cobertos por escamas grossas.
+240|O seu valor de Força ou Inteligência (à sua escolha) aumenta em 2.
+241|O seu tamanho é determinado pela espécie em que você nasceu.
+242|O seu deslocamento de caminhada é determinado pela espécie em que você nasceu.
+243|§ têm a visão aprimorada pela ligação com o mundo feérico.
+244|§ nascem com uma variedade de conhecimentos e habilidades.
+245|Você tem proficiência com veículos terrestres.
+246|Além disso, você tem proficiência com espada longa, espada grande, alabarda e chicote.
+247|A característica marcante de § é ter a cabeça separada do corpo.
+248|Por isso, você não pode ser decapitado.
+249|Você também não precisa de comida, água nem de respirar.
+250|Por existir em duas partes separadas, há o risco inerente de a cabeça e o corpo se afastarem.
+251|A cabeça de § controla o corpo desde que esteja a até 1,6 km dele.
+252|Durante esse tempo, o corpo não consegue agir por conta própria.
+253|Se a cabeça e o corpo se afastarem mais de 1,6 km, a consciência de § se divide, e ambos guardam as mesmas memórias até o momento da divisão.
+254|Quem se divide passa a ser, na prática, duas pessoas separadas, que podem desenvolver memórias diferentes e se tornar pessoas distintas se ficarem afastadas por tempo suficiente.
+255|Para unir as duas metades de novo, o corpo precisa tocar a cabeça; nesse momento as consciências se fundem em um único ser, com as memórias de cada uma.
+256|O corpo de § ganha a capacidade de enxergar como se tivesse uma cabeça no lugar certo, e o mesmo vale para a audição.
+257|O corpo de § também consegue falar, mas a voz soa como um eco dentro da cabeça de todos que podem ouvi-la.
+258|§ têm, por natureza, aptidão para a magia mais sombria.
+259|Você conhece o truque dobre dos mortos.
+260|Ao alcançar o 3º nível, você pode conjurar causar medo uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+261|Ao alcançar o 5º nível, você pode conjurar lâmina sombria uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+262|O atributo que você escolheu aumentar com os outros traços (Sabedoria ou Carisma) é o seu atributo de conjuração para essas magias.
+263|Como § podem nascer em quase qualquer espécie, costumam ser extremamente variados.
+264|Você pode escolher um traço da sua espécie para herdar como §.
+265|Você fala, lê e escreve o idioma da sua espécie de nascimento e mais um idioma.
+266|O seu valor de Sabedoria ou Carisma (à sua escolha) aumenta em 2.
+267|§ conseguem avançar sobre os oponentes como um relâmpago.
+268|Com uma ação bônus, você pode se mover até o seu deslocamento em direção a um inimigo à sua escolha que consiga ver ou ouvir.
+269|Você precisa terminar esse movimento mais perto do inimigo do que começou.
+270|§ estão acostumados a viver em meio a tempestades violentas.
+271|§ têm afinidade natural com a magia das tempestades.
+272|Ao alcançar o 3º nível, você pode conjurar catapulta uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+273|Ao alcançar o 5º nível, você pode conjurar despedaçar uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+274|Você fala, lê e escreve Elemi e mais um idioma à sua escolha.
+275|O seu valor de Força ou Constituição (à sua escolha) aumenta em 1.
+276|§ estão acostumados ao frio cortante do Plano Elemental do Gelo.
+277|Além disso, você ignora terreno difícil não mágico causado por gelo ou neve.
+278|§ conseguem liberar de dentro de si uma rajada de gelo.
+279|Cada criatura na área da exalação faz uma salvaguarda de Constituição (CD 8 + modificador de Sabedoria + bônus de proficiência).
+280|Se falhar, a criatura sofre 1d10 de dano gélido.
+281|§ têm afinidade natural com a magia do gelo.
+282|Você conhece o truque raio de gelo.
+283|Ao alcançar o 3º nível, você pode conjurar faca de gelo uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+284|Ao alcançar o 5º nível, você pode conjurar enxame de bolas de neve de Snilloc uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+285|O seu valor de Força ou Constituição (à sua escolha) aumenta em 2.
+286|O seu valor de Sabedoria aumenta em 1.
+287|Os punhos de § são duros como a terra.
+288|Se acertar com eles, você causa dano contundente igual a 1d6 + seu modificador de Força, em vez do dano contundente normal de um ataque desarmado.
+289|§ têm afinidade natural com a magia da terra.
+290|Você conhece o truque pedra mágica.
+291|Ao alcançar o 3º nível, você pode conjurar constrição uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+292|Ao alcançar o 5º nível, você pode conjurar pele de árvore uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+293|§ são criaturas incrivelmente resistentes.
+294|§ sobrevivem até nas profundezas de um vulcão.
+295|Você ignora os efeitos de calor extremo e tem resistência a dano ígneo.
+296|§ conseguem liberar a energia ardente dentro de si como um redemoinho de chamas.
+297|Quando realiza a ação de Atacar no seu turno, você pode substituir um dos ataques por uma exalação de energia mágica em uma linha de 9 m de comprimento e 1,5 m de largura ou em um cone de 4,5 m (à sua escolha).
+298|Cada criatura na área da exalação faz uma salvaguarda de Destreza (CD 8 + modificador de Carisma + bônus de proficiência).
+299|Se falhar, a criatura sofre 1d10 de dano ígneo.
+300|Você pode usar as chamas um número de vezes igual ao seu bônus de proficiência, e recupera todos os usos ao terminar um descanso longo.
+301|§ têm afinidade natural com a magia do fogo.
+302|Você conhece o truque raio de fogo.
+303|Ao alcançar o 3º nível, você pode conjurar mãos flamejantes uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+304|Ao alcançar o 5º nível, você pode conjurar pirotecnia uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+305|§ são tecelões habilidosos.
+306|Você tem proficiência com ferramentas de tecelão.
+307|§ são incrivelmente ágeis e têm afinidade natural com a magia do ar.
+308|Você tem deslocamento de voo de 9 m, mas precisa pousar no fim do turno ou começa a cair.
+309|Além disso, você está sempre sob o efeito da magia queda suave.
+310|§ se viram com pouquíssimo ar.
+311|Você consegue respirar até no vácuo ou em meio a veneno enquanto não estiver incapacitado.
+312|§ geralmente vivem perto do mar.
+313|Você tem deslocamento de natação de 9 m.
+314|Além disso, você respira tanto no ar quanto na água.
+315|§ muitas vezes vivem sobre a água.
+316|Você tem proficiência com veículos aquáticos.
+317|Além disso, você tem proficiência na perícia Navegação.
+318|§ têm movimentos que lembram água corrente e passam com facilidade por onde outros teriam dificuldade.
+319|Você pode atravessar espaços ocupados sem gastar deslocamento extra.
+320|§ têm afinidade natural com a magia da água.
+321|Você conhece o truque moldar água.
+322|Ao alcançar o 3º nível, você pode conjurar criar ou destruir água uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+323|Ao alcançar o 5º nível, você pode conjurar reflexos uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+324|Abençoados pela magia feérica, § enxergam bem até nos lugares mais escuros.
+325|§ adoram enganar as pessoas.
+326|Você tem proficiência na perícia Enganação.
+327|Você consegue imitar sons que já ouviu, inclusive vozes.
+328|Uma criatura que ouve os sons pode perceber que são imitações se vencer, com um teste de Sabedoria (Intuição), o seu teste de Carisma (Enganação).
+329|Você fala, lê e escreve o idioma feérico e mais um idioma à sua escolha.
+330|§ § têm afinidade com as sombras.
+331|Você conhece o truque ilusão menor.
+332|Ao alcançar o 3º nível, você pode conjurar disfarçar-se uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+333|Ao alcançar o 5º nível, você pode conjurar escuridão uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+334|Ao alcançar o 3º nível, você pode conjurar imagem silenciosa uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+335|Ao alcançar o 5º nível, você pode conjurar repouso tranquilo uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+336|§ § têm afinidade com a luz.
+337|Ao alcançar o 3º nível, você pode conjurar fogo das fadas uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+338|Ao alcançar o 5º nível, você pode conjurar invisibilidade uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+339|Você conhece o truque orientação.
+340|Ao alcançar o 3º nível, você pode conjurar restauração menor uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+341|Ao alcançar o 5º nível, você pode conjurar raio lunar uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+342|Você tem resistência a dano psíquico.
+343|Ao alcançar o 3º nível, você pode conjurar bom fruto uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+344|Ao alcançar o 5º nível, você pode conjurar aprimorar habilidade uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+345|§ compartilham a visão aprimorada das serpentes.
+346|§ têm duas presas grandes, com as quais injetam veneno nas vítimas.
+347|Se acertar com ela, você causa dano de veneno igual a 1d6 + seu modificador de Força, em vez do dano contundente normal de um ataque desarmado.
+348|§ costumam emboscar as presas.
+349|Além disso, você tem vantagem em testes de Destreza (Furtividade) para se esconder na areia e ignora terreno difícil causado por areia.
+350|§ costumam deixar bem claro quando estão descontentes.
+351|§ produzem veneno naturalmente e estão habituados a lidar com venenos.
+352|Você tem vantagem em salvaguardas para não ser envenenado e resistência a dano de veneno.
+353|Você ignora os efeitos de calor extremo.
+354|Você fala, lê e escreve Fidi e mais um idioma à sua escolha.
+355|§ produzem e manipulam venenos com bastante frequência.
+356|Além disso, você tem proficiência na perícia Medicina e com suprimentos de alquimista.
+357|§ são muito instruídos e acessam a magia com facilidade.
+358|Ao alcançar o 3º nível, você pode conjurar sono uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+359|Ao alcançar o 5º nível, você pode conjurar imobilizar pessoa uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+360|O atributo que você escolheu aumentar com os outros traços (Inteligência ou Carisma) é o seu atributo de conjuração para essas magias.
+361|O seu valor de Inteligência ou Carisma (à sua escolha) aumenta em 2.
+362|O seu corpo de serpente é bem forte.
+363|Você pode tentar impedir (restringir) uma criatura de tamanho Médio ou menor que esteja agarrando.
+364|Restringir uma criatura dessa forma dá a ela três quartos de cobertura.
+365|§ são hábeis no uso de compostos alquímicos.
+366|Você tem proficiência com suprimentos de alquimista e kits de herbalismo.
+367|Você tem deslocamento de escalada de 10,5 m.
+368|Você tem proficiência na perícia Persuasão e com um instrumento à sua escolha.
+369|O seu valor de Sabedoria ou Carisma (à sua escolha) aumenta em 1.
+370|§ costumam viver no litoral.
+371|Você respira tanto no ar quanto na água.
+372|Além disso, você tem deslocamento de natação de 9 m.
+373|§ costumam usar magia para ajudar na vida isolada no litoral.
+374|Ao alcançar o 3º nível, você pode conjurar enfeitiçar pessoa uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+375|Ao alcançar o 5º nível, você pode conjurar vento protetor uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+376|§ valorizam muito a privacidade e costumam se enfurecer quando são invadidos.
+377|Você tem proficiência nas perícias Furtividade e Intimidação.
+378|Você tem vantagem para resistir a ser movido à força por meios físicos.
+379|Além disso, você tem vantagem em testes de Destreza (Furtividade) ao tentar se esconder em florestas ou perto de árvores e folhagens.
+380|§ são cobertos por uma casca grossa, difícil de penetrar.
+381|§ são parentes próximos das árvores.
+382|Se passar pelo menos 6 horas de um descanso longo com os pés em solo fértil, você não precisa de comida nem água no dia seguinte.
+383|Você fala, lê e escreve Fytá e mais um idioma à sua escolha.
+384|Quando faz um ataque corpo a corpo no seu turno, o seu alcance é 1,5 m maior que o normal.
+385|§ têm forte sintonia com a natureza.
+386|Você conhece o truque druidismo.
+387|Ao alcançar o 3º nível, você pode conjurar constrição uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+388|Ao alcançar o 5º nível, você pode conjurar passos sem pegadas uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+389|§ costumam viver no fundo da floresta, à sombra de árvores antigas.
+390|Muitos § mudam um pouco de aparência com a troca das estações.
+391|Com uma ação, você pode alterar as partes do seu corpo formadas por plantas.
+392|Essas mudanças podem afetar a cor das folhas ou quais partes do corpo são cobertas por casca e folhagem.
+393|Grande parte do corpo de § é coberta por casca.
+394|§ vivem nos recantos mais profundos de florestas antigas.
+395|Você tem proficiência na perícia Natureza.
+396|§ são uma fonte de vitalidade graças à sintonia com a natureza.
+397|Seu máximo de pontos de vida aumenta em 1, e aumenta em mais 1 a cada nível que você ganha.
+398|§ têm uma sintonia incrível com a natureza.
+399|Você também pode conjurar essa magia usando quaisquer espaços de magia que tiver.
+400|§ estão em harmonia com ambientes secos.
+401|Você conhece o truque chicote de espinhos.
+402|Ao alcançar o 3º nível, você pode conjurar armadilha uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+403|Ao alcançar o 5º nível, você pode conjurar crescimento de espinhos uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+404|§ são cobertos por espinhos afiados.
+405|Você tem vantagem em testes para evitar ou escapar de agarrões.
+406|§ têm a pele incrivelmente grossa.
+407|§ são parentes próximos dos cactos.
+408|Se passar pelo menos 6 horas de um descanso longo com os pés na terra, você não precisa de comida nem água no dia seguinte.
+409|O seu valor de Destreza ou Carisma (à sua escolha) aumenta em 1.
+410|§ costumam viver em lugares escuros e úmidos.
+411|§ produzem as próprias toxinas.
+412|§ são herbalistas brilhantes.
+413|Você tem proficiência na perícia Natureza, com kits de herbalismo e kits de envenenador.
+414|Você conhece o truque rajada de veneno.
+415|Ao alcançar o 3º nível, você pode conjurar névoa obscurecente uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+416|Você escolhe Sabedoria ou Carisma como atributo de conjuração para essas magias; depois de escolhido, ele não pode ser trocado e vale para todas elas.
+417|§ são cobertos por babados que parecem roupas.
+418|Com uma ação, você pode mudar o padrão dos babados do seu corpo.
+419|§ são parentes próximos dos cogumelos.
+420|O seu valor de Constituição ou Carisma (à sua escolha) aumenta em 2.
+421|§ têm olhos poderosos.
+422|§ têm muita lábia.
+423|Você tem proficiência nas perícias Enganação e Persuasão.
+424|§ têm olhos mágicos.
+425|Ao alcançar o 5º nível, você pode conjurar raio ardente uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+426|§ são mágicos por natureza e conseguem resistir à influência da magia.
+427|Você fala, lê e escreve o idioma do país de onde veio e mais um idioma à sua escolha.
+428|A energia interna ajuda § a enxergar em lugares escuros.
+429|§ são feitos principalmente de pedra e não têm componentes biológicos.

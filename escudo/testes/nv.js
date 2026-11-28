@@ -1,0 +1,15 @@
+const {JSDOM}=require("jsdom");const fs=require("fs");
+const html=require("./carregar")(process.argv[2]);const errs=[];
+const dom=new JSDOM(html,{runScripts:"dangerously",url:"http://x/#notas",beforeParse(w){w.addEventListener("error",e=>errs.push(e.message));w.console.error=m=>errs.push(String(m));}});
+const w=dom.window,d=w.document,q=s=>d.querySelector(s);
+console.log("aba notas visível:",!q("#view-notas").hidden,"| capa:",!!q("#cover").style.backgroundImage,"| campanha:",q("#camp-name").value);
+console.log("árvore:",[...d.querySelectorAll("#nv-tree summary")].map(x=>x.textContent).join(", "));
+const md=w.EscudoNotas.md;
+console.log(md("---\ntipo: NPC\n---\n# Título\nTexto **forte** e *it* com [[Comece aqui]] e [[Fulano|o Fulano]] #npc ==marca==\n\n> [!warning] Cuidado\n> Linha\n\n- [ ] tarefa\n- [x] feita\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n![[img.png]] `code` <script>x</script>"));
+q("#nv-new").click();const t=q("#nv-title");t.value="Bartolomeu";t.dispatchEvent(new w.Event("input",{bubbles:true}));t.dispatchEvent(new w.Event("change",{bubbles:true}));
+const ed=q("#nv-ed");ed.value="Taverneiro. Ver [[Comece aqui]]. #npc\n- [ ] pagar dívida";ed.dispatchEvent(new w.Event("input",{bubbles:true}));
+q('.nv-md input[type=checkbox]').checked=true;q('.nv-md input[type=checkbox]').dispatchEvent(new w.Event("change",{bubbles:true}));
+console.log("tarefa marcada:",JSON.parse(w.localStorage.getItem("escudo-notas-v1")).notes.find(n=>n.title==="Bartolomeu").body.includes("[x]"));
+q('.nv-md a.wl').click();console.log("seguiu link para:",q("#nv-title").value,"| menções:",q(".nv-back")?.textContent);
+q("#nv-q").value="#npc";q("#nv-q").dispatchEvent(new w.Event("input"));console.log("busca #npc:",q("#nv-tree").textContent);
+console.log("erros:",errs.length?errs:"nenhum");

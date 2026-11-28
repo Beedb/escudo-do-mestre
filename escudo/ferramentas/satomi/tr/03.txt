@@ -1,0 +1,270 @@
+700|Esses braços são fracos demais para empunhar uma arma sem a propriedade leve.
+701|É preciso usar os dois braços de um mesmo lado para firmar um escudo.
+702|§ têm uma probóscide afiada dentro da boca.
+703|Se acertar com ela, você causa dano perfurante igual a 1d4 + seu modificador de Destreza, em vez do dano contundente normal de um ataque desarmado.
+704|Se acertar com a mordida um humanoide que esteja voluntário, inconsciente, atordoado, agarrado, paralisado, impedido, incapacitado ou enfeitiçado, você pode beber o sangue dele, causando 1d6 de dano necrótico adicional, e recupera pontos de vida iguais ao dano necrótico causado.
+705|O dano aumenta para 2d6 no 5º nível, 3d6 no 11º e 4d6 no 17º.
+706|Depois de usar esta característica, você só pode usá-la de novo após terminar um descanso curto ou longo.
+707|Por viverem muitas vezes em estruturas escuras como colmeias, § são adaptados à escuridão.
+708|Para quem é de fora, § parecem tão sincronizados que dão a impressão de ter uma só mente.
+709|Você pode se comunicar telepaticamente com criaturas a até 9 m.
+710|A criatura precisa entender um idioma que você fale para entender você.
+711|§ muitas vezes representam a sua rainha.
+712|§ conseguem usar o ferrão, embora muitos considerem isso vergonhoso.
+713|§ constroem colmeias intrincadas.
+714|Além disso, você tem proficiência com uma ferramenta à sua escolha.
+715|§ conseguem agir em conjunto sem comunicação verbal.
+716|§ têm mandíbulas fortes.
+717|§ têm uma carapaça grossa cobrindo grande parte do corpo.
+718|§ têm uma força incrível apesar do porte bem pequeno.
+719|Skóros têm um par extra de braços, mais fracos, abaixo do par normal.
+720|§ têm um olfato excelente.
+721|O seu valor de Inteligência ou Carisma (à sua escolha) aumenta em 2.
+722|§ muitas vezes vivem em áreas escuras e úmidas.
+723|§ preferem viver em lugares escuros e raramente saem à luz do dia.
+724|§ têm uma multidão de pernas.
+725|Além disso, pernas perdidas crescem de novo após uma semana de repouso.
+726|§ dão à sobrevivência uma importância acima de tudo.
+727|§ têm uma mordida feroz.
+728|§ têm uma carapaça grossa em grande parte do corpo.
+729|Um escudo (a frase termina incompleta no livro).
+730|O seu valor de Destreza ou Carisma (à sua escolha) aumenta em 1.
+731|Mélissa têm um par extra de braços, mais fracos, abaixo do par normal.
+732|§ costumam se irritar com facilidade.
+733|§ têm talento inato para a construção.
+734|Você tem proficiência com ferramentas de carpinteiro ou de pedreiro, à sua escolha.
+735|§ têm um ferrão afiado.
+736|O seu valor de Constituição ou Carisma (à sua escolha) aumenta em 1.
+737|§ possuem quatro braços, com os quais podem empunhar uma infinidade de armas.
+738|Você pode usar os dois braços de um lado para empunhar uma arma de duas mãos, exceto arcos e armas pesadas, mas só pode empunhar uma arma dessa forma.
+739|Além disso, é preciso usar os dois braços de um mesmo lado para firmar um escudo.
+740|§ são guerreiros orgulhosos e temem cometer erros diante dos aliados.
+741|Se errar uma jogada de ataque ou falhar em um teste de atributo ou salvaguarda, você pode ganhar um bônus na rolagem igual ao número de aliados que consiga ver a até 9 m (bônus máximo de +5).
+742|Depois de usar este traço, você só pode usá-lo de novo após terminar um descanso curto ou longo.
+743|§ costumam ser vistos como os mais fortes entre os seus.
+744|§ têm caudas longas e cheias de espinhos.
+745|Ela funciona como uma arma natural, que você pode usar para fazer ataques desarmados, e tem a propriedade alcance.
+746|Se acertar com ela, você causa dano perfurante igual a 1d6 + seu modificador de Força, em vez do dano contundente normal de um ataque desarmado.
+747|O seu valor de Inteligência ou Sabedoria (à sua escolha) aumenta em 2.
+748|§ costumam praticar danças expressivas.
+749|Você tem proficiência na perícia Atuação.
+750|§ têm um aguilhão venenoso na ponta da cauda.
+751|§ conseguem injetar um veneno extremamente potente com a cauda.
+752|Quando atinge uma criatura com a cauda farpada, você pode obrigá-la a fazer uma salvaguarda de Constituição (CD 8 + modificador de Constituição + bônus de proficiência).
+753|Se falhar, a criatura fica paralisada até o início do seu próximo turno.
+754|Depois de usar o ferrão paralisante, você só pode usá-lo de novo após terminar um descanso longo.
+755|§ conseguem passar longos períodos sem comer.
+756|Você pode ficar 30 dias sem comida antes de sofrer efeitos negativos.
+757|§ foram criados com a visão aprimorada.
+758|§ são feitos de maquinário e metal.
+759|Máquinas Despertas costumam ser imbuídas de magia.
+760|Ao alcançar o 3º nível, você pode conjurar compreender idiomas uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+761|Ao alcançar o 5º nível, você pode conjurar reflexos uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+762|Máquinas Despertas muitas vezes são criadas para o conflito.
+763|Você tem proficiência com uma arma marcial à sua escolha.
+764|Máquinas Despertas são criadas para ser incrivelmente versáteis.
+765|O seu valor de Força ou Inteligência (à sua escolha) aumenta em 2.
+766|§ mantêm vigília eterna sobre a natureza e precisam saber protegê-la mesmo na calada da noite ou à sombra de árvores e montanhas.
+767|§ são treinados para proteger as áreas naturais que habitam.
+768|Você tem proficiência com glaive, espada longa, espada curta e arco longo.
+769|Pelo modo como vivem, § muitas vezes precisam conhecer os cantos mais remotos da natureza.
+770|Você ganha proficiência na perícia Natureza.
+771|§ raramente se revelam a estranhos e costumam se esconder na natureza enquanto tentam afastar quem invade a sua terra.
+772|Você pode tentar se esconder mesmo quando está só levemente obscurecido por folhagem, chuva forte, neve caindo, névoa e outros fenômenos naturais.
+773|§ costumam ser os § que mais interagem com outras raças.
+774|Isso os levou a assumir o compromisso de saber ao menos um pouco de magia para cumprir melhor o seu dever.
+775|Você conhece os truques druidismo e consertar.
+776|Sabedoria é o seu atributo de conjuração para essas magias.
+777|§ costumam viver em áreas tomadas pela neve.
+778|Além disso, você ignora os efeitos de altitudes acima de 6.000 m.
+779|§ costumam viver no meio do deserto.
+780|§ têm a visão dos monstros.
+781|§ têm caudas farpadas cobertas de veneno.
+782|Elas funcionam como arma; ao atacar com elas, o alcance normal é de 6 m e o longo, de 18 m.
+783|Se acertar com elas, você causa dano de veneno igual a 1d6 + seu modificador de Constituição.
+784|§ vivem em águas profundas, aonde a luz não chega.
+785|§ vivem debaixo d'água.
+786|Você tem deslocamento de natação de 12 m.
+787|§ costumam descer às profundezas do oceano.
+788|Você ignora os efeitos de profundidades extremas.
+789|Muitos § estão presos ao mar, pois a cauda torna extremamente difícil viajar em terra.
+790|Porém, alguns aprenderam uma magia que altera o corpo e troca a cauda por pernas.
+791|Você é um desses §.
+792|Com uma ação, você pode alternar entre ter a cauda ou as pernas.
+793|O seu deslocamento de caminhada é reduzido à metade enquanto você tem a cauda.
+794|O seu deslocamento de natação é reduzido à metade enquanto você tem pernas.
+795|§ costumam usar magia, geralmente para controlar o ambiente ou atrair pessoas para a perdição.
+796|§ têm um olfato incrivelmente sensível.
+797|§ têm o corpo musculoso.
+798|§ podem ter vários tamanhos, de apenas 60 cm até quase 2,10 m de altura.
+799|O seu tamanho é Pequeno ou Médio (à sua escolha).
+800|§ costumam caçar em ambientes escuros.
+801|§ conseguem criar bocas em qualquer parte do corpo.
+802|§ conseguem adaptar o corpo para parecer uma grande variedade de objetos comuns.
+803|Com uma ação, você pode mudar de forma para a de um objeto ou humanoide de tamanho parecido.
+804|Qualquer objeto que você esteja vestindo ou carregando cai ou se transforma junto com você (à sua escolha).
+805|Você só pode se transformar em humanoides que já viu.
+806|Se o objeto em que você se transformar não tiver deslocamento, o seu passa a ser 0.
+807|Fora isso, suas estatísticas não mudam enquanto transformado.
+808|A aparência não é perfeita, e qualquer um pode perceber a farsa com um teste de Sabedoria (Percepção).
+809|Quem conhece a pessoa que você imitou tem vantagem nessa rolagem.
+810|Você volta à forma verdadeira se morrer.
+811|§ são extremamente hábeis em esconder a si mesmos e as próprias intenções.
+812|Você tem proficiência nas perícias Furtividade e Enganação.
+813|Além disso, você tem vantagem em testes de Destreza (Furtividade) enquanto estiver transformado em objeto.
+814|Você fala, lê e escreve o idioma da sua nação natal e mais um idioma à sua escolha.
+815|Os olhos de § conseguem atravessar a escuridão.
+816|§ não herdaram a capacidade de voar da linhagem angelical, mas conseguiram imitá-la até certo ponto.
+817|§ estão acostumados a lidar com a luz dos céus.
+818|Você tem proficiência na perícia Religião.
+819|§ têm, por natureza, forte afinidade com a magia divina.
+820|Ao alcançar o 3º nível, você pode conjurar bênção uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+821|Ao alcançar o 5º nível, você pode conjurar oração curativa uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+822|Você fala, lê e escreve § e Celestial, além de mais um idioma à sua escolha.
+823|§ são capazes de comer quase qualquer coisa.
+824|Além disso, você tem vantagem em testes para resistir a doenças.
+825|§ se recuperam rapidamente de ferimentos.
+826|Com uma ação, você pode recuperar pontos de vida iguais ao seu nível.
+827|Depois de usar esta habilidade, você só pode usá-la de novo após terminar um descanso longo.
+828|§ são figuras enormes e imponentes.
+829|§ conseguem achar algo comestível na maioria das criaturas.
+830|Além disso, você tem vantagem em testes de Sabedoria (Sobrevivência) para destrinchar criaturas.
+831|§ têm o corpo incrivelmente forte.
+832|Você fala, lê e escreve §ish e mais um idioma à sua escolha.
+833|§ herdaram a língua sombria da linhagem demoníaca.
+834|Você tem proficiência em Enganação ou Persuasão, à sua escolha.
+835|§ estão acostumados aos poços ardentes do inferno por causa da linhagem demoníaca.
+836|Você fala, lê e escreve § e Infernal, além de mais um idioma à sua escolha.
+837|§ costumam ser mais hábeis em magia que os outros §.
+838|Você conhece o truque amizade.
+839|Ao alcançar o 5º nível, você pode conjurar sugestão uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+840|Você tem o vigor de um corruptor.
+841|§ podem ser bem vingativos, principalmente quando zombam do seu tamanho.
+842|Quando causa dano com um ataque ou magia a uma criatura de tamanho maior que o seu, você pode fazer o ataque ou a magia causar dano extra a ela.
+843|O dano extra é igual ao seu nível.
+844|Você tem proficiência nas perícias Enganação e Persuasão.
+845|Além disso, em uma dessas perícias à sua escolha, seu bônus de proficiência é dobrado em qualquer teste de atributo que a use.
+846|Por ser pequeno, você pode atravessar o espaço de criaturas ao menos um tamanho maiores sem gastar deslocamento extra.
+847|Você ganha proficiência com dois conjuntos de ferramentas de artesão à sua escolha.
+848|§ são anfíbios por natureza.
+849|Além disso, você tem deslocamento de natação igual ao seu deslocamento.
+850|§ são curiosos por natureza.
+851|§ têm profundo respeito pelas criaturas do mar e costumam protegê-las de quem queira lhes fazer mal.
+852|Com isso, desenvolveram a capacidade de comunicar ideias simples a pequenas criaturas marinhas.
+853|Por meio de sons e gestos, você consegue comunicar ideias simples a feras Pequenas ou menores.
+854|Além disso, você tem proficiência na perícia Adestrar Animais.
+855|§ têm forte sintonia com o mar.
+856|Ao alcançar o 3º nível, você pode conjurar criar ou destruir água uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+857|Ao alcançar o 5º nível, você pode conjurar vento protetor uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+858|§ estão acostumados a passar tempo nas profundezas escuras do mar.
+859|§ vivem no mar e passam boa parte dos dias na água.
+860|Além disso, você respira tanto no ar quanto na água e ignora os efeitos do oceano profundo.
+861|§ cultuam krakens e receberam uma dádiva pela devoção.
+862|Seus tentáculos podem golpear os inimigos.
+863|Se acertar com eles, você causa dano contundente igual a 1d6 + seu modificador de Força.
+864|Pela natureza bovina, § enxergam bem no escuro.
+865|§ têm chifres grandes.
+866|§ costumam estar em harmonia com os desejos dos seus deuses e com as lavouras.
+867|Você tem proficiência nas perícias Religião e Natureza.
+868|§ têm uma ligação estreita com o sol.
+869|Você conhece o truque luz.
+870|Ao alcançar o 3º nível, você pode conjurar palavra curativa uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+871|Ao alcançar o 5º nível, você pode conjurar esfera flamejante uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+872|Você escolhe Inteligência ou Sabedoria como atributo de conjuração para essas magias; depois de escolhido, ele não pode ser trocado e vale para todas elas.
+873|§ têm o corpo grande e musculoso.
+874|Você fala, lê e escreve Ramun e mais um idioma à sua escolha.
+875|§ têm olhos bem poderosos.
+876|§ muitas vezes atuam como buscadores da verdade e realizam vários rituais.
+877|Você tem proficiência nas perícias Religião e Intuição.
+878|§ têm uma forte ligação com a sua divindade.
+879|Você conhece o truque poupar os moribundos.
+880|Ao alcançar o 5º nível, você pode conjurar zona da verdade uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+881|O seu valor de Sabedoria aumenta em 2.
+882|§ têm a visão aprimorada dos gatos.
+883|Graças às garras, você tem deslocamento de escalada de 10,5 m.
+884|§ são conhecidos por enganar as pessoas quando bem entendem.
+885|§ treinam com várias armas para proteger melhor a si mesmos e aos outros.
+886|Você tem proficiência com cimitarra, chicote, arco longo e rede.
+887|§ têm uma ligação profunda com a lua prateada.
+888|Ao alcançar o 3º nível, você pode conjurar escudo arcano uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+889|Ao alcançar o 5º nível, você pode conjurar arma mágica uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+890|O seu valor de Inteligência ou Carisma (à sua escolha) aumenta em 1.
+891|§ têm garras afiadas nos pés.
+892|§ têm uma visão excelente.
+893|Suas escamas resistentes funcionam como armadura natural.
+894|§ se sentem em casa na água.
+895|Além disso, você consegue prender a respiração por até 15 minutos.
+896|§ sobrevivem no deserto brutal e aprenderam magia para ajudar nisso.
+897|Ao alcançar o 5º nível, você pode conjurar redemoinho de poeira uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+898|§ costumam ser mais ativos à noite.
+899|§ têm mandíbulas assustadoramente fortes.
+900|§ têm a pele incrivelmente grossa e resistente.
+901|Se você se mover pelo menos 6 m em linha reta até um alvo e, no mesmo turno, acertá-lo com um ataque de arma corpo a corpo, role duas vezes os dados de dano da arma e some-os.
+902|Depois de usar esta habilidade, você só pode usá-la de novo após terminar um descanso curto ou longo.
+903|§ conseguem abrir caminho pela água com bastante facilidade.
+904|Você consegue prender a respiração por até 30 minutos.
+905|Além disso, você ignora terreno difícil não mágico causado por água.
+906|§ têm o corpo roliço.
+907|O seu valor de Força ou Sabedoria (à sua escolha) aumenta em 1.
+908|§ passam por um treinamento rigoroso.
+909|Você tem proficiência nas perícias Atletismo e Sobrevivência.
+910|§ são um povo orgulhoso, treinado para usar várias armas.
+911|Você tem proficiência com alabarda, lança de montaria, espada longa e arco longo.
+912|Além disso, por causa dos cascos, toda escalada que exija mãos e pés é especialmente difícil para você.
+913|Nessas escaladas, cada 30 cm de movimento custa 1,2 m extra, em vez dos 30 cm extras normais.
+914|Por fim, uma criatura Média ou menor pode montar nas suas costas equinas, se você permitir.
+915|Nesse caso, você continua agindo de forma independente, não como montaria controlada.
+916|Você fala, lê e escreve Evecrosian e mais um idioma à sua escolha.
+917|Pela natureza das pupilas e a semelhança com bodes, § enxergam bem em lugares escuros.
+918|§ costumam viver em planícies ou florestas.
+919|Você tem proficiência nas perícias Natureza e Adestrar Animais.
+920|Além disso, você tem proficiência com ferramentas de tecelão.
+921|Você fala, lê e escreve Rebaño e mais um idioma à sua escolha.
+922|§ § costumam ser bem tímidos e não gostam muito de contato direto.
+923|O seu valor de Inteligência ou Sabedoria (à sua escolha) aumenta em 2.
+924|§ § costumam usar magia para brincar com os outros.
+925|§ § adoram dar espetáculos.
+926|Além disso, você tem proficiência com um instrumento à sua escolha.
+927|Quando se mover pelo menos 6 m em linha reta até uma criatura e acertá-la com um ataque corpo a corpo no mesmo turno, você pode obrigá-la a fazer uma salvaguarda de Força contra a CD da investida ou ser derrubada.
+928|Depois de usar esta habilidade, você só pode usá-la de novo após terminar um descanso curto ou longo.
+929|CD da investida = 8 + bônus de proficiência + modificador de Força.
+930|§ estão acostumados ao trabalho pesado.
+931|§ têm uma musculatura imponente.
+932|§ costumam se aventurar em águas profundas, onde a luz raramente chega.
+933|§ costumam viver em cidades litorâneas e, mais ainda, viajar pelos oceanos, muitas vezes vivendo debaixo d'água.
+934|§ têm grandes garras na ponta dos dedos.
+935|Sua carapaça e suas escamas grossas funcionam como armadura natural.
+936|§ têm enclaves de comerciantes em muitas cidades.
+937|Além disso, você tem proficiência com veículos aquáticos.
+938|Você fala, lê e escreve o idioma do país em que vive e mais dois idiomas à sua escolha.
+939|§ estão acostumados a florestas escuras.
+940|§ têm uma audição extremamente sensível.
+941|Você tem proficiência na perícia Percepção.
+942|Além disso, você tem vantagem em testes de Percepção que dependam da audição.
+943|§ têm garras na ponta dos dedos.
+944|Você tem deslocamento de escalada igual ao de caminhada.
+945|§ compartilham o amor pela paz do seu patrono, Ataikoujou, deus da paz e da hospitalidade.
+946|Além disso, você tem vantagem em testes de Carisma (Persuasão) para dissuadir alguém da violência.
+947|Você fala, lê e escreve Shinsei no Kokumin e mais um idioma à sua escolha.
+948|O seu valor de Destreza ou Inteligência (à sua escolha) aumenta em 1.
+949|§ costumam viver em tocas.
+950|Além disso, você tem proficiência na perícia Sobrevivência.
+951|§ têm um olfato sensível.
+952|Além disso, você tem vantagem em testes de Percepção que dependam do olfato.
+953|§ são mestres em truques.
+954|Ao alcançar o 3º nível, você pode conjurar disfarçar-se uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+955|§ costumam viver em lugares escuros e têm o hábito de frequentar o submundo.
+956|Além disso, você tem vantagem em testes de Sabedoria (Percepção) que dependam da audição.
+957|O patrono de § é Shikakuzoku, o deus dos assassinos e ladrões.
+958|Você tem proficiência com kits de disfarce.
+959|Além disso, você tem proficiência em Furtividade ou Prestidigitação, à sua escolha.
+960|§ são hábeis em escalar árvores e construções.
+961|§ praticam várias magias para ajudar nas travessuras.
+962|Você conhece o truque mãos mágicas.
+963|Ao alcançar o 5º nível, você pode conjurar localizar objeto uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+964|O atributo que você escolheu aumentar com os outros traços (Inteligência ou Sabedoria) é o seu atributo de conjuração para essas magias.
+965|§ se sentem em casa nas florestas.
+966|§ costumam espreitar nas sombras.
+967|Você pode tentar se esconder mesmo quando está só levemente obscurecido por folhagem, chuva forte, neve caindo, névoa e outros fenômenos naturais.
+968|§ adoram dar voltas na verdade, para ver quanto conseguem enganar sem mentir.
+969|§ têm forte ligação com Kawakyugi, a deusa dos rios e do engano.

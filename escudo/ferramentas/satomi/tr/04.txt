@@ -1,0 +1,296 @@
+970|Ao alcançar o 5º nível, você pode conjurar zona da verdade uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+971|Você fala, lê e escreve Shinsei no Kokumin e mais um idioma à sua escolha.
+972|O fogo interior ajuda a enxergar através da escuridão.
+973|§ se adaptaram para sobreviver até nas profundezas de um vulcão.
+974|Você ganha resistência a dano ígneo.
+975|§ são famosos pela voz ao cantar.
+976|Você fala, lê e escreve Shinsei no Kokumin e mais dois idiomas à sua escolha.
+977|A partir do 3º nível, você pode usar a ação para liberar a energia ardente dentro de si, envolvendo o corpo em chamas brilhantes.
+978|A transformação dura 1 minuto ou até você encerrá-la com uma ação bônus.
+979|Durante ela, você emite luz plena em um raio de 3 m e penumbra por mais 3 m, e, no fim de cada um dos seus turnos, você e cada criatura a até 3 m sofrem dano ígneo igual à metade do seu nível (arredondado para cima).
+980|Além disso, uma vez em cada um dos seus turnos, você pode causar dano ígneo extra a um alvo quando causar dano a ele com um ataque ou magia.
+981|O dano ígneo extra é igual ao seu nível.
+982|Depois de usar este traço, você só pode usá-lo de novo após terminar um descanso longo.
+983|O seu valor de Força ou Constituição (à sua escolha) aumenta em 1.
+984|A partir do 3º nível, você pode usar a ação para liberar a energia ardente dentro de si, fazendo os olhos brilharem com fogo e duas asas flamejantes brotarem das costas.
+985|Durante a transformação, você tem deslocamento de voo de 9 m e, uma vez em cada um dos seus turnos, pode causar dano ígneo extra a um alvo quando causar dano a ele com um ataque ou magia.
+986|O seu valor de Destreza ou Constituição (à sua escolha) aumenta em 1.
+987|§ foram abençoados pelos deuses com a visão aprimorada.
+988|§ nascem com uma bênção que lhes concede o poder de uma energia específica.
+989|Você tem resistência ao tipo de dano da sua bênção.
+990|Ela também determina o tipo de salvaguarda da sua arma de sopro.
+991|Escolha uma bênção da lista (salvaguarda: dano). Força: energético. Destreza: ácido, ígneo, elétrico. Constituição: gélido, necrótico, veneno, radiante, trovejante. Inteligência: psíquico.
+992|Cada criatura na área da exalação faz uma salvaguarda, cujo tipo é determinado pela sua bênção (CD 8 + modificador de Constituição + bônus de proficiência).
+993|Se falhar, a criatura sofre 1d10 de dano do tipo associado à sua bênção.
+994|§ afirmam ter uma relação próxima com os deuses e se esforçam para conhecer muitos ritos.
+995|Muitos § usam magia, por isso a maioria procura conhecê-la ao menos um pouco.
+996|Ao alcançar o 3º nível, você pode conjurar escrita ilusória uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+997|Ao alcançar o 5º nível, você pode conjurar augúrio uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+998|O seu valor de Força, Destreza ou Constituição (à sua escolha) aumenta em 1.
+999|§ são obrigados a fortalecer o corpo seja qual for a profissão, por isso costumam ser bem fortes.
+1000|§ estão acostumados a treinamento rigoroso e muitas vezes servem como protetores habilidosos.
+1001|O seu valor de Força, Destreza ou Constituição (à sua escolha) aumenta em 2.
+1002|O seu valor de Inteligência, Sabedoria ou Carisma (à sua escolha) aumenta em 1.
+1003|§ costumam ser muito adaptáveis e astutos.
+1004|§ estão quase sempre perto da água.
+1005|O seu valor de Força, Constituição ou Sabedoria (à sua escolha) aumenta em 1.
+1006|§ conseguem atravessar até as noites e cavernas mais escuras.
+1007|O deus patrono de § é Kouseikari, deus da regeneração e da caça, filho de Kasaigijutsu, a deusa do fogo e do ofício.
+1008|Além disso, com uma ação, você pode acender ou apagar as chamas dos seus chifres ou da sua cauda.
+1009|Acesas, elas emitem luz plena por 3 m e penumbra por mais 3 m.
+1010|§ têm uma ligação inata com o fogo e a cura.
+1011|Ao alcançar o 5º nível, você pode conjurar oração curativa uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+1012|A relação de § com o patrono lhes dá propriedades regenerativas incríveis.
+1013|Descansando por uma semana, você pode regenerar um membro perdido ou parte semelhante do corpo.
+1014|§ enxergam muito bem no escuro.
+1015|Devotos fiéis de Togokugyou, § são muito hábeis em encontrar o que procuram.
+1016|Você tem proficiência nas perícias Percepção e Sobrevivência.
+1017|A ligação de § com Togokukugyou permite que usem alguma magia com facilidade.
+1018|Ao alcançar o 5º nível, você pode conjurar imobilizar pessoa uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+1019|§ estão acostumados a montanhas escuras.
+1020|§ são parcialmente cobertos por uma pelagem grossa.
+1021|O seu valor de Destreza ou Constituição (à sua escolha) aumenta em 2.
+1022|O patrono de § é Ikusakousei, deus da batalha e da justiça, e eles têm orgulho de aprender a arte da espada.
+1023|Você tem proficiência com uma arma marcial à sua escolha.
+1024|§ compartilham o amor do patrono pelo combate individual e muitas vezes provocam pessoas para duelar.
+1025|§ vivem no interior das suas florestas sagradas.
+1026|§ costumam viver bem perto da água e passar boa parte do tempo nela.
+1027|§ se adaptaram naturalmente para evitar os venenos do ambiente e muitas vezes carregam traços desse veneno no muco.
+1028|Você tem vantagem em salvaguardas contra veneno e resistência a dano de veneno.
+1029|§ são cobertos por uma camada de muco.
+1030|Você tem vantagem em testes de atributo e salvaguardas para evitar ou escapar de ser agarrado.
+1031|Além disso, você tem proficiência na perícia Prestidigitação.
+1032|§ têm forte afinidade com a magia, principalmente a que envolve luzes.
+1033|Você conhece o truque luzes dançantes, mas ele sempre deve aparecer como esferas de luz.
+1034|§ costumam servir em vários santuários e manter boas relações com eles.
+1035|Akekumaneko estão acostumados a florestas escuras.
+1036|§ têm o olfato extremamente sensível.
+1037|§ têm mandíbulas fortes.
+1038|§ costumam viver em regiões gélidas.
+1039|Você não sofre os efeitos de frio extremo.
+1040|§ têm o corpo robusto.
+1041|O seu valor de Destreza ou Constituição (à sua escolha) aumenta em 1.
+1042|§ passam a maior parte da vida no fundo da terra.
+1043|§ raramente deixam as suas cidades subterrâneas.
+1044|§ encontram veneno com frequência nas regiões que chamam de lar.
+1045|§ têm forte sintonia com a sua divindade e muitas vezes ultrapassam o limite do aceitável.
+1046|§ costumam morar em tocas escuras.
+1047|§ tendem a viver em climas gélidos.
+1048|§ costumam se esconder em tocas subterrâneas.
+1049|Além disso, você pode tentar se esconder mesmo quando está só levemente obscurecido por folhagem, chuva forte, neve caindo, névoa e outros fenômenos naturais.
+1050|§ sobem em árvores e rochas para fugir do perigo.
+1051|A deusa patrona de § é Orikokika, deusa dos tecelões e da curiosidade.
+1052|Você tem proficiência com ferramentas de tecelão e na perícia Intuição.
+1053|§ costumam morar em lugares escuros.
+1054|§ tendem a ser extremamente tímidos e evitam hostilidades.
+1055|Você pode realizar a ação de Desengajar ou Esconder-se como ação bônus em cada um dos seus turnos.
+1056|O patrono de § é Inbuninbi, o deus da poesia e do mistério.
+1057|Você tem proficiência com ferramentas de calígrafo.
+1058|§ estão habituados a vagar por caminhos escuros.
+1059|§ têm garras afiadas nos dedos.
+1060|§ possuem sentidos aguçados e os meios para farejar mentiras.
+1061|Você tem proficiência nas perícias Intuição e Percepção.
+1062|§ têm forte sintonia com a sua divindade e costumam buscar a verdade.
+1063|Ao alcançar o 3º nível, você pode conjurar passos longos uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+1064|Você fala, lê e escreve Shinsei no Kokumin e mais dois idiomas à sua escolha.
+1065|§ muitas vezes são obrigados a viver em locais isolados.
+1066|§ usam magia para facilitar a sobrevivência.
+1067|Ao alcançar o 3º nível, você pode conjurar salto uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+1068|Ao alcançar o 5º nível, você pode conjurar arma mágica uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+1069|§ são um povo resistente.
+1070|§ costumam levar uma vida difícil.
+1071|O seu valor de Constituição ou Carisma (à sua escolha) aumenta em 1.
+1072|§ são quase noturnos.
+1073|§ tendem a cultuar Yamaiyoku, o deus da ganância e da doença.
+1074|Você tem proficiência na perícia Prestidigitação.
+1075|§ planam muito bem.
+1076|Quando cair e não estiver incapacitado, você pode subtrair até 30 m da queda ao calcular o dano e se mover 60 cm na horizontal para cada 30 cm de queda.
+1077|§ passam boa parte do tempo nas árvores.
+1078|§ são hábeis em se mover por ambientes hostis.
+1079|Além disso, você tem proficiência na perícia Sobrevivência.
+1080|§ são curiosos por natureza e costumam investigar tudo ao redor.
+1081|Você tem proficiência em uma perícia e com uma ferramenta à sua escolha.
+1082|§ saltam com facilidade entre árvores ou rochas.
+1083|§ costumam viver no coração das montanhas.
+1084|O seu valor de Constituição ou Inteligência (à sua escolha) aumenta em 1.
+1085|§ têm uma cauda mais longa e bem forte.
+1086|Você tem vantagem em testes e salvaguardas para não ser derrubado.
+1087|§ têm olhos bem reflexivos.
+1088|A deusa patrona de § é Kouyakyuudou, deusa dos ermos e da arquearia.
+1089|Você tem proficiência nas perícias Natureza e Sobrevivência.
+1090|§ são caçadores exímios.
+1091|Você tem proficiência com espada curta, pique, chicote e arco longo.
+1092|§ têm o corpo forte.
+1093|O seu valor de Destreza ou Sabedoria (à sua escolha) aumenta em 2.
+1094|O seu valor de Força ou Constituição (à sua escolha) aumenta em 1.
+1095|§ costumam viver em águas profundas.
+1096|§ têm uma visão incrivelmente aguçada.
+1097|§ conseguem mudar a cor e a textura da pele para se camuflar no ambiente.
+1098|Com uma ação, você pode mudar a cor e a textura da pele para combinar com o ambiente.
+1099|Enquanto a pele combinar com o ambiente, você tem vantagem em testes de Destreza (Furtividade) para se esconder.
+1100|§ são capazes de usar bastante magia.
+1101|O seu valor de Inteligência aumenta em 2.
+1102|§ enxergam excepcionalmente bem no escuro.
+1103|§ conseguem soltar a cauda se se sentirem ameaçados.
+1104|Com uma ação bônus, você pode soltar a cauda e se mover até o dobro do seu deslocamento.
+1105|Você também recebe os benefícios da ação Desengajar.
+1106|Você precisa terminar esse movimento mais longe do inimigo do que começou.
+1107|Depois de solta, a cauda leva 2d4 semanas para crescer de novo por completo.
+1108|Você só pode fazer isso com a cauda totalmente crescida.
+1109|§ têm sentidos extremamente aguçados.
+1110|§ puxaram à divindade patrona e são incrivelmente curiosos.
+1111|Você tem deslocamento de voo de 15 m.
+1112|§ são § mais adaptados à noite.
+1113|Costumam ter olhos grandes que, para muitos, parecem nunca piscar.
+1114|Suas cores costumam ser mais discretas, com preferência por tons de marrom e cinza.
+1115|Substitua o traço Fascínio Fatal de § pelo traço a seguir: visão no escuro.
+1116|§ enxergam incrivelmente bem à noite graças aos olhos grandes.
+1117|§ muitas vezes vivem debaixo d'água.
+1118|§ são bem adaptados à vida nas profundezas do oceano.
+1119|§ têm dentes afiados e conseguem se alimentar de sangue.
+1120|Se acertar com eles, você causa dano perfurante igual a 1d4 + seu modificador de Força, em vez do dano contundente normal de um ataque desarmado.
+1121|§ no Kokumin podem ser uma espécie bem feroz e são treinados para usar várias armas.
+1122|Você tem proficiência com machado grande, glaive, malho e martelo de guerra.
+1123|§ costumam viver em cavernas escuras.
+1124|Como § muitas vezes vivem no fundo da terra, muitos têm dificuldade sob a luz do sol.
+1125|A deusa patrona de § é Hikagekioku, deusa das sombras e das memórias.
+1126|§ têm uma audição incrivelmente sensível.
+1127|O seu valor de Destreza ou Carisma (à sua escolha) aumenta em 2.
+1128|§ costumam passar muito tempo em lugares que recebem pouca luz do sol.
+1129|O corpo de § é eternamente frio.
+1130|Além disso, você ignora terreno difícil não mágico causado por gelo ou neve.
+1131|§ conseguem usar a aura gélida para afetar a área ao redor.
+1132|Com uma ação, você pode escolher uma das opções a seguir.
+1133|Baixar visivelmente a temperatura da área ao seu redor.
+1134|Criar uma pequena rajada de neve na mão.
+1135|Alterar os padrões de gelo congelados no seu corpo.
+1136|Congelar um pequeno recipiente com água.
+1137|§ conseguem formar gelo nos dedos, parecendo garras.
+1138|Se acertar com elas, você causa dano gélido igual a 1d4 + seu modificador de Força, em vez do dano contundente normal de um ataque desarmado.
+1139|§ têm uma sintonia incrível com o gelo e por isso costumam usar magia de gelo.
+1140|Você conhece o truque queimadura de gelo.
+1141|Ao alcançar o 5º nível, você pode conjurar enxame de bolas de neve de Snilloc uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+1142|O seu valor de Destreza ou Sabedoria (à sua escolha) aumenta em 1.
+1143|§ são predadores naturais, bem adaptados a caçar a presa mesmo na escuridão.
+1144|O corpo de § não é totalmente sólido.
+1145|Por isso, qualquer parte decepada pode ser simplesmente recolocada com uma ação.
+1146|Se a parte decepada for destruída, ela se regenera após 1 semana de repouso.
+1147|Além disso, você não precisa respirar.
+1148|Você fala, lê e escreve o idioma da sua cultura natal e mais um idioma à sua escolha.
+1149|§ são ácidos por natureza.
+1150|Você tem resistência a dano ácido.
+1151|Pela natureza ácida de §, muitos conseguem naturalmente usar alguma magia ácida.
+1152|Você conhece o truque respingo ácido.
+1153|Ao alcançar o 3º nível, você pode conjurar caldo cáustico de Tasha uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+1154|Ao alcançar o 5º nível, você pode conjurar flecha ácida de Melf com este traço, e recupera esse uso ao terminar um descanso longo.
+1155|§ são feitos principalmente de água.
+1156|Pela natureza aquosa de §, muitos conseguem naturalmente usar alguma magia da água.
+1157|Ao alcançar o 5º nível, você pode conjurar restauração menor com este traço, e recupera esse uso ao terminar um descanso longo.
+1158|§ são venenosos por natureza.
+1159|Você tem resistência a dano de veneno.
+1160|Pela natureza venenosa de §, muitos conseguem naturalmente usar alguma magia de veneno.
+1161|Ao alcançar o 3º nível, você pode conjurar detectar veneno e doença uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+1162|Ao alcançar o 5º nível, você pode conjurar raio do enfraquecimento com este traço, e recupera esse uso ao terminar um descanso longo.
+1163|§ gostam de brincar com as pessoas.
+1164|Além disso, você tem vantagem em testes de Carisma (Persuasão) para seduzir alguém.
+1165|Pela natureza encantadora de §, muitos conseguem naturalmente usar alguma magia.
+1166|Ao alcançar o 3º nível, você pode conjurar enfeitiçar pessoa uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+1167|Ao alcançar o 5º nível, você pode conjurar sugestão com este traço, e recupera esse uso ao terminar um descanso longo.
+1168|§ podem ser construídos para se parecer com a maioria das raças.
+1169|O seu tamanho se baseia nessa espécie.
+1170|§ são feitos de vários materiais.
+1171|§ sabem muito bem como puxar os pauzinhos.
+1172|Quando tirar 1 no d20 em uma jogada de ataque, teste de atributo ou salvaguarda, você pode rolar o dado de novo e deve usar o novo resultado.
+1173|Bonecos Despertos muitas vezes são criados para entretenimento.
+1174|§ são cobertos por escamas ásperas, que funcionam como armadura natural.
+1175|§ conseguem esguichar sangue pelos olhos quando ameaçados.
+1176|Com uma ação, você pode esguichar sangue no rosto de uma criatura a até 3 m.
+1177|A criatura faz uma salvaguarda de Constituição ou fica cega até o início do seu próximo turno.
+1178|Uma criatura que não precisa de olhos para ver é imune.
+1179|Depois de usar esta característica, você só pode usá-la de novo após terminar um descanso curto ou longo.
+1180|CD do esguicho de sangue = 8 + modificador de Constituição + bônus de proficiência.
+1181|§ costumam se esconder diante de uma ameaça.
+1182|Além disso, você tem vantagem em testes de Destreza (Furtividade) para se esconder na areia.
+1183|§ sabem quando fugir do perigo.
+1184|Quando um inimigo entrar em um espaço a até 1,5 m, você pode usar a reação para se mover até metade do deslocamento sem provocar ataques de oportunidade.
+1185|§ têm corpos grandes, muitas vezes bem musculosos.
+1186|Você fala, lê e escreve § e mais um idioma.
+1187|O seu valor de Força ou Destreza (à sua escolha) aumenta em 2.
+1188|O grande olho de § permite enxergar melhor no escuro.
+1189|§ têm visão superior graças ao olho grande.
+1190|§ conseguem percorrer distâncias rapidamente.
+1191|§ não têm uma terra própria e por isso precisam se adaptar a muitas situações.
+1192|Você fala, lê e escreve o idioma da nação em que nasceu e mais dois idiomas à sua escolha.
+1193|§ mantêm a familiaridade da sua linhagem com as montanhas.
+1194|Além disso, você ignora os efeitos de altitudes acima de 6.000 m.
+1195|§ sabem por instinto empunhar várias armas.
+1196|Você tem proficiência com machado grande, espada grande, alabarda e malho.
+1197|§ sabem colocar o peso do corpo nos golpes.
+1198|§ têm um entendimento inato da forja.
+1199|Você tem proficiência com ferramentas de ferreiro.
+1200|§ nascem em muitos lugares e precisam se adaptar ao ambiente.
+1201|§ costumam tirar proveito do corpo enorme.
+1202|Você fala, lê e escreve o idioma da nação em que nasceu e mais um idioma à sua escolha.
+1203|§ têm pelo menos quatro braços, com os quais usam a sua força.
+1204|Você pode usar todos os braços de um lado para empunhar uma arma de duas mãos, exceto arcos e armas pesadas, mas só pode empunhar uma arma dessa forma.
+1205|Além disso, é preciso usar todos os braços de um mesmo lado para firmar um escudo.
+1206|§ estão acostumados a ambientes castigantes.
+1207|§ acabam nos mais variados lugares e precisam se adaptar ao ambiente.
+1208|§ costumam tirar proveito dos vários braços fortes.
+1209|§ costumam viver em florestas profundas ou cavernas.
+1210|§ se recuperam rapidamente.
+1211|§ têm uma ligação profunda com florestas e cavernas.
+1212|Ao alcançar o 3º nível, você pode conjurar passos longos uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+1213|Ao alcançar o 5º nível, você pode conjurar crescimento de espinhos uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+1214|Tetra costumam tirar proveito dos vários braços fortes.
+1215|Você tem resistência a dano gélido.
+1216|§ costumam mergulhar para caçar.
+1217|Além disso, você consegue prender a respiração por até 15 minutos.
+1218|A pele de § é incrivelmente grossa e tem por baixo uma camada de gordura, que funciona como armadura natural.
+1219|§ têm presas grandes.
+1220|Você fala, lê e escreve § e mais um idioma à sua escolha.
+1221|§ costumam viver no subsolo e agir só sob a proteção da noite, por isso muitos têm dificuldade sob a luz do sol.
+1222|§ são habitantes do mar por natureza.
+1223|Além disso, § se adaptaram para ser predadores supremos em alto-mar: você não precisa respirar.
+1224|§ possuem presas afiadas que funcionam como armas naturais.
+1225|O dano aumenta para 2d6 no 6º nível, 3d6 no 11º e 4d6 no 16º.
+1226|§ costumam viajar por muitas partes do mundo e conhecer povos variados.
+1227|Você ganha proficiência em uma perícia à sua escolha.
+1228|O seu valor de Força, Destreza ou Carisma (à sua escolha) aumenta em 2.
+1229|§ enxergam através até das sombras mais densas.
+1230|§ têm forte afinidade com a magia.
+1231|Ao alcançar o 3º nível, você pode conjurar escrita ilusória uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+1232|Ao alcançar o 5º nível, você pode conjurar tranca arcana uma vez com este traço, e recupera esse uso ao terminar um descanso longo.
+1233|Você escolhe Inteligência ou Carisma como atributo de conjuração para essas magias; depois de escolhido, ele não pode ser trocado e vale para todas elas.
+1234|§ costumam encher o mundo de canções.
+1235|Você tem proficiência na perícia Atuação e com um instrumento à sua escolha.
+1236|§ também praticam a arte escrita.
+1237|§ são um povo bem variado.
+1238|Você fala, lê e escreve Vilkeraang e mais dois idiomas à sua escolha.
+1239|O seu valor de Inteligência ou Carisma (à sua escolha) aumenta em 2.
+1240|§ costumam se esgueirar por lugares escuros em busca de conhecimento perdido e descer a minas profundas atrás de minérios raros para os seus ofícios.
+1241|§ passam muito tempo mantendo registros detalhados do passado.
+1242|Você tem proficiência em duas destas perícias à sua escolha: Arcanismo, História, Natureza ou Religião.
+1243|§ são hábeis não só em criar armas, mas também em usá-las.
+1244|Você tem proficiência com mangual, malho, espada curta e martelo de guerra.
+1245|§ são mestres artesãos, principalmente em construções e armas.
+1246|Você tem proficiência com ferramentas de pedreiro e de ferreiro.
+1247|Você fala, lê e escreve Vilkeraang e mais um idioma à sua escolha.
+1248|§ são um povo muito religioso.
+1249|§ têm um grande chifre no nariz.
+1250|§ são hábeis em martelar os inimigos no meio da batalha.
+1251|Se reduzir um inimigo a 0 pontos de vida no seu turno, você pode atacar com o chifre usando uma ação bônus.
+1252|Você fala, lê e escreve Wazi e mais um idioma à sua escolha.
+1253|As mandíbulas de § são muito fortes.
+1254|Mlizni sobem com facilidade em árvores e rochas.
+1255|§ aprendem e se adaptam rápido.
+1256|§ são muito fortes.
+1257|§ costumam viver em climas áridos.
+1258|Você não sofre os efeitos de calor extremo.
+1259|§ têm uma memória incrivelmente boa.
+1260|§ têm trombas versáteis.
+1261|Você pode usar a tromba para interagir com objetos e para executar os componentes somáticos de magias.
+1262|Porém, a tromba não consegue empunhar armas.
+1263|Mzuruaji têm presas grandes.
+1264|Askari têm a pele incrivelmente grossa.
+1265|Você fala, lê e escreve Wazi e mais dois idiomas à sua escolha.
