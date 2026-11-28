@@ -171,3 +171,4 @@ Publicado com os assistentes, o retrato e a multiclasse. O nome "Masmorra de Yso
 - Modificações de armas agora alteram o ataque (dado, propriedades, maestria) e podem ser desfeitas (botão Limpar modificações); guardadas em attacks[i].mods/mbase.
 - Custo de pontos aceita valores 3 a 7 (reembolso de 1 a 5 pontos) nos assistentes de criação.
 - Recursos de classe (contador de usos, zera nos descansos), materiais ligados a ataque (bônus ataque/dano) e CA de armadura/escudo, Espiral Carmesim nas características iniciais; conjuradores Xamã/Invocador/Runomante/Mártir verificados.
+- Geminar (parceiro: PV combinados e CA menor), Omnimorfo (material absorvido + arma natural), material em munição só no ataque, armadura inutilizada por penalidade maior que a CA, escudo limitado a -2.
