@@ -106,8 +106,31 @@
   const XSIS = () => ((ESCUDO.data.xyleff || {}).sist || {});
   const xroPick = () => { const S = XSIS().regras || []; if (!S.length) return "";
     return '<div class="bt pick"><select id="pick-xro"><option value="">Regra opcional do Guia…</option>' + S.map(s => '<option>' + esc(s.n) + '</option>').join("") + '</select><button type="button" data-act="addxro">Adicionar</button></div>'; };
-  const xmPick = c => { const S = XSIS().mods || []; if (!S.length || !c.attacks.length) return "";
-    return '<div class="bt pick"><select id="pick-xma">' + c.attacks.map((a, i) => '<option value="' + i + '">' + esc(a.n || "Ataque " + (i + 1)) + '</option>').join("") + '</select><select id="pick-xmm"><option value="">Modificação de arma do Guia…</option>' + S.map(s => '<option>' + esc(s.n) + ' (' + esc(s.custo) + ')</option>').join("") + '</select><button type="button" data-act="addxmd">Aplicar</button></div>'; };
+  /* modificações de armas: ligadas ao ataque (dado, propriedades, maestria) */
+  const XPASSO = ["1", "1d4", "1d6", "1d8", "1d10", "1d12"];
+  const xmOpcoes = () => { const S = XSIS(), out = [];
+    (S.mods || []).forEach(m => {
+      if (m.n === "Dano Extra") ["cortante", "perfurante", "concussão"].forEach(t => out.push([m.n + "|" + t, m.n + ": " + t + " (" + m.custo + ")"]));
+      else if (/^Maestria (Adicional|Reconfigurada)$/.test(m.n)) (S.maestrias || []).forEach(x => out.push([m.n + "|" + x.n, m.n + ": " + x.n + " (" + m.custo + ")"]));
+      else out.push([m.n + "|", m.n + " (" + m.custo + ")"]);
+    }); return out; };
+  const xmPick = c => { if (!(XSIS().mods || []).length || !c.attacks.length) return "";
+    return '<div class="bt pick"><select id="pick-xma">' + c.attacks.map((a, i) => '<option value="' + i + '">' + esc(a.n || "Ataque " + (i + 1)) + (a.mods && a.mods.length ? " [" + a.mods.length + " mod.]" : "") + '</option>').join("") + '</select><select id="pick-xmm"><option value="">Modificação de arma do Guia…</option>' + xmOpcoes().map(o => '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>').join("") + '</select><button type="button" data-act="addxmd">Aplicar</button><button type="button" data-act="clrxmd">Limpar modificações</button></div>'; };
+  const xmPasso = d => { const m = String(d).match(/^([^ ]+)( .*)?$/); if (!m) return d; const k = m[1] === "1" ? 0 : XPASSO.indexOf(m[1]); if (k < 0 || k >= XPASSO.length - 1) return d; return XPASSO[k + 1] + (m[2] || ""); };
+  const xmRecalc = a => { const b = a.mbase; if (!b) return; let dice = b.dice, props = b.props ? b.props.split(", ").filter(Boolean) : [], mast = b.mast ? [b.mast] : [];
+    const add = p => { if (!props.includes(p)) props.push(p); };
+    (a.mods || []).forEach(k => { const [n, arg] = k.split("|");
+      if (n === "Dano Extra") add("Dano extra: " + arg + " (à escolha)");
+      else if (n === "Câmara Expandida") { dice = dice.replace(/^([^ ]+)/, "$1+1d10"); add("Câmara Expandida (+1d10; Emperrado +3; empurra 1,5 m)"); }
+      else if (n === "Remoção de Maestria") { mast = []; dice = xmPasso(dice); add("Maestria removida (dado +1 passo)"); }
+      else if (n === "Maestria Adicional") { if (mast.length < 2) mast.push(arg); }
+      else if (n === "Maestria Reconfigurada") { mast = mast.length ? [arg].concat(mast.slice(1)) : [arg]; }
+      else if (n === "Espaço") { add("Espaço"); dice = xmPasso(dice); }
+      else if (n === "Arremesso") add("Arremesso (6/18)");
+      else if (n === "Rajada") { add("Rajada"); add("Emperrado (10)"); }
+      else if (["Tensão", "Retorno", "Alcance", "Flexível", "Montaria"].includes(n)) add(n);
+      else add("Mod: " + n); });
+    a.dice = dice; a.props = props.join(", "); a.mast = mast.join(" / "); };
   function blank(ed){
     if (ed === "op") return opDefaults(Object.assign(blank("2024"), {ed:"op"}));
     if (ed === "t20") return T20.defaults(Object.assign(blank("2024"), {ed:"t20"}));
@@ -656,10 +679,17 @@
       renderSheet(); toast(s.n + " adicionada.");
     }
     else if (act === "addxmd"){
-      const nome = $("pick-xmm").value.replace(/ [(][^)]*[)]$/, ""), m = (XSIS().mods || []).find(x => x.n === nome), a = c.attacks[+$("pick-xma").value];
-      if (!m || !a) { toast("Escolha a arma e a modificação."); return; }
-      a.props = (a.props ? a.props + ", " : "") + "Mod: " + m.n; a.modtxt = ((a.modtxt || "") + " " + m.n + ": " + m.efeito).trim();
-      renderSheet(); toast(m.n + " aplicada em " + (a.n || "arma") + " (custo " + m.custo + ").");
+      const k = $("pick-xmm").value, a = c.attacks[+$("pick-xma").value];
+      if (!k || !a) { toast("Escolha a arma e a modificação."); return; }
+      const n = k.split("|")[0], m = (XSIS().mods || []).find(x => x.n === n);
+      if (a.mods && a.mods.some(x => x.split("|")[0] === n) && !/^Maestria/.test(n)) { toast(n + " já está nesta arma."); return; }
+      if (!a.mbase) a.mbase = {dice: a.dice || "", props: a.props || "", mast: a.mast || ""};
+      a.mods = (a.mods || []).concat(k); xmRecalc(a);
+      renderSheet(); toast(n + " aplicada em " + (a.n || "arma") + (m ? " (custo " + m.custo + ")" : "") + ".");
+    }
+    else if (act === "clrxmd"){
+      const a = c.attacks[+$("pick-xma").value]; if (!a || !a.mbase) { toast("Esta arma não tem modificações."); return; }
+      a.dice = a.mbase.dice; a.props = a.mbase.props; a.mast = a.mbase.mast; delete a.mbase; delete a.mods; renderSheet(); toast("Modificações removidas.");
     }
     else if (act === "addxrc"){
       const r = (((ESCUDO.data.xyleff || {}).sist || {}).receitas || []).find(x => x.n === $("pick-xrc").value); if (!r) { toast("Escolha uma receita na lista."); return; }
