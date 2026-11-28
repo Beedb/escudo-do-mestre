@@ -934,13 +934,13 @@
         const lt = li.querySelector("details.lt");
         if (lt){
           const nome = lt.querySelector("summary").textContent.replace(/\s+/g, " ").trim(), txt = [...lt.querySelectorAll(".ltx p")].map(p => p.textContent.trim()).filter(Boolean);
-          out.push(txt.length ? "> [!note]- " + nome + "\n" + txt.map(x => "> " + x).join("\n>\n") : "- " + nome);
+          if (txt.length) out.push("> [!note]- " + nome + "\n" + txt.map(x => "> " + x).join("\n>\n"), ""); else out.push("- " + nome);
         } else out.push("- " + li.textContent.replace(/\s+/g, " ").trim().replace(/^([^:]{2,40}):/, "**$1:**"));
       });
       d.querySelectorAll(":scope > p.note").forEach(p => out.push("", "*" + p.textContent.trim() + "*"));
       out.push("");
     });
-    return out.join("\n").trim();
+    return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
   }
   function markdown(c){
     if (c.ed === "op") return opMarkdown(c);
