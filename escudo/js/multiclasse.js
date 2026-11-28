@@ -8,7 +8,12 @@ ESCUDO.multi = (function(){
   const soma = c => extras(c).reduce((s, x) => s + x.lvl, 0);
   const tem = c => extras(c).length > 0;
   const total = c => Math.max(1, Math.min(20, +c.lvl || 1));
-  const lista = c => c.cls ? [{cls:c.cls, lvl:Math.max(1, total(c) - soma(c)), sub:c.sub || "", caminho:c.caminho || ""}].concat(extras(c)) : [];
+  /* nível em que a classe escolhe a subclasse: 3 na 5.5; na 5.0 varia; Invocador (Guia de Xyleff) no 1º */
+  const N14 = {"Bruxo":1,"Clérigo":1,"Feiticeiro":1,"Druida":2,"Mago":2};
+  const subMin = (ed, cls) => ed === "t20" || cls === "Invocador" ? 1 : ed === "2014" ? N14[cls] || 3 : 3;
+  // a subclasse só conta depois do nível em que a classe a escolhe (o que estiver guardado volta quando subir)
+  const comSub = (c, x) => x.lvl >= subMin(c.ed, x.cls) ? x : Object.assign({}, x, {sub:""});
+  const lista = c => c.cls ? [{cls:c.cls, lvl:Math.max(1, total(c) - soma(c)), sub:c.sub || "", caminho:c.caminho || ""}].concat(extras(c)).map(x => comSub(c, x)) : [];
   const nivel = (c, cls) => (lista(c).find(x => x.cls === cls) || {lvl:0}).lvl;
   // a ficha como se só tivesse aquela classe, no nível dela
   const vista = (c, x) => Object.assign({}, c, {cls:x.cls, lvl:x.lvl, sub:x.sub || "", caminho:x.caminho || "", multi:[]});
@@ -46,7 +51,7 @@ ESCUDO.multi = (function(){
     extras(c).forEach((x, i) => {
       const sb = o.subs ? o.subs(x.cls) : [], cm = o.caminhos ? o.caminhos(x.cls) : [];
       h += '<div class="mc-l"><b>' + esc(x.cls) + '</b>' +
-        (sb.length ? '<label>Subclasse<select data-mc="sub" data-i="' + i + '">' + opc(sb, x.sub, "—") + '</select></label>' : "") +
+        (sb.length ? (x.lvl >= subMin(c.ed, x.cls) ? '<label>Subclasse<select data-mc="sub" data-i="' + i + '">' + opc(sb, x.sub, "—") + '</select></label>' : '<span class="note">Subclasse no ' + subMin(c.ed, x.cls) + 'º nível de ' + esc(x.cls) + '</span>') : "") +
         (cm.length ? '<label>Caminho<select data-mc="caminho" data-i="' + i + '">' + opc(cm, x.caminho, "Escolha o caminho") + '</select></label>' : "") +
         '<label>Nível<input type="number" min="1" max="20" data-mc="lvl" data-i="' + i + '" value="' + x.lvl + '"></label>' +
         '<button type="button" class="x" data-act="mcdel" data-i="' + i + '" aria-label="Tirar a classe ' + esc(x.cls) + '">×</button></div>';
@@ -137,5 +142,5 @@ ESCUDO.multi = (function(){
     pedidos: S => wiz.todas(S).map(x => x.cls + ": " + (PRE[x.cls] || []).map(g => g.split(" ").map(a => ABN_[a]).join(" ou ") + " 13").join(" e ")).join("; ")
   };
 
-  return {PRE, GANHA, wiz, espacos, topo, doTexto, extras, soma, tem, total, lista, nivel, vista, rotulo, nomes, subs, classeSub, adiciona, remove, nivelExtra, nivelPrimeira, limpa, html, notasDnd, periciasExtras};
+  return {PRE, GANHA, subMin, wiz, espacos, topo, doTexto, extras, soma, tem, total, lista, nivel, vista, rotulo, nomes, subs, classeSub, adiciona, remove, nivelExtra, nivelPrimeira, limpa, html, notasDnd, periciasExtras};
 })();

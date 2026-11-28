@@ -9,6 +9,7 @@ ESCUDO.criarPersonagem14 = function(F){
   const CLS = {"Bárbaro":"Força","Bardo":"Carisma","Bruxo":"Carisma","Clérigo":"Sabedoria","Druida":"Sabedoria","Feiticeiro":"Carisma","Guerreiro":"Força","Ladino":"Destreza","Mago":"Inteligência","Monge":"Destreza","Paladino":"Força","Patrulheiro":"Destreza"};
   Object.entries((ESCUDO.data.xyleff || {}).visao || {}).forEach(([n, v]) => { CLS[n] = v[1]; });
   const NIVEL_SUB = {"Invocador":1,"Bruxo":1,"Clérigo":1,"Feiticeiro":1,"Druida":2,"Mago":2};   // as demais, no 3º
+  const ouroDe = cls => OURO[cls] || ((((ESCUDO.data.xyleff || {}).equip || {}).ouro || {})[cls]);
   const OURO = {"Bárbaro":[2,10],"Bardo":[5,10],"Bruxo":[4,10],"Clérigo":[5,10],"Druida":[2,10],"Feiticeiro":[3,10],"Guerreiro":[5,10],"Ladino":[4,10],"Mago":[4,10],"Monge":[5,1],"Paladino":[5,10],"Patrulheiro":[5,10]};
   // idiomas fixos e quantos à escolha; perícias da raça (fixas e à escolha)
   const RACA = {"Anão":{id:["Anão"]},"Draconato":{id:["Dracônico"]},"Elfo":{id:["Élfico"],sk:["per"]},"Gnomo":{id:["Gnômico"]},"Halfling":{id:["Halfling"]},"Humano":{id:[],mais:1},
@@ -259,7 +260,7 @@ ESCUDO.criarPersonagem14 = function(F){
     return h;
   }
   function tEquip(){
-    const o = OURO[S.cls] || [0,1];
+    const o = ouroDe(S.cls) || [0,1];
     let h = '<div class="cp-row"><label class="cp-chk"><input type="radio" name="cp14-eq" data-modoeq="pacote"' + (S.modoEq === "pacote" ? " checked" : "") + '> Equipamento da classe e do antecedente</label><label class="cp-chk"><input type="radio" name="cp14-eq" data-modoeq="ouro"' + (S.modoEq === "ouro" ? " checked" : "") + '> Comprar com ouro (' + o[0] + 'd4' + (o[1] > 1 ? " × " + o[1] : "") + ' po)</label></div>';
     if (S.modoEq === "ouro") h += linha('<button type="button" data-a="ouro">Rolar o ouro</button>' + (S.ouro ? '<span><b>' + S.ouro + ' po</b>: compre os itens na ficha.</span>' : ""));
     else {
@@ -322,7 +323,7 @@ ESCUDO.criarPersonagem14 = function(F){
     else if (a === "mcdel"){ S.multi.splice(+i, 1); S.esp = []; pinta(true); }
     else if (a === "maistalento"){ S.maisFeats.push(""); pinta(true); }
     else if (a === "tiratalento"){ S.maisFeats.splice(+i, 1); pinta(true); }
-    else if (a === "ouro"){ const o = OURO[S.cls]; S.ouro = Array.from({length:o[0]}, () => d(4)).reduce((t,x) => t + x, 0) * o[1]; pinta(true); }
+    else if (a === "ouro"){ const o = ouroDe(S.cls) || [0,1]; S.ouro = Array.from({length:o[0]}, () => d(4)).reduce((t,x) => t + x, 0) * o[1]; pinta(true); }
     else if (a === "rolapers"){ const [k,n] = i.split("."), l = PERS[S.bg][k]; let x, g = 0; do { x = l[d(l.length)-1]; } while (S.pers[k].includes(x) && g++ < 50); S.pers[k][+n] = x; pinta(true); }
     else if (a === "rolar"){ S.rol = Array.from({length:6}, () => [d(6),d(6),d(6),d(6)].sort((x,y) => y - x).slice(0,3).reduce((t,x) => t + x, 0)); S.val = {}; pinta(true); }
     else if (a === "sugestao"){

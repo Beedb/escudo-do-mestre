@@ -24,6 +24,8 @@ ESCUDO.data.xyleff = {"fonte":"Guia de Xyleff Sualky para Coisas Impensáveis","
   /* equipamento inicial (mesmo formato do Livro do Jogador) */
   const EQ = ESCUDO.data.equip;
   if (EQ){ Object.assign(EQ.c14, X.equip.c14); Object.assign(EQ.c24, X.equip.c24); }
+  /* riqueza inicial do guia: [quantos d4, multiplicador]; o Aventureiro começa sem dinheiro */
+  X.equip.ouro = {"Lutador":[4,10],"Cozinheiro":[10,10],"Curandeiro":[5,10],"Shinobi":[4,10],"Xamã":[2,10],"Infiltrador":[5,10],"Invocador":[5,10],"Runomante":[4,10],"Forjador":[9,10],"Aventureiro":[3,10],"Mártir":[5,10]};
   /* armaduras, escudos e focos do guia (CA nova só para as armaduras que não existem no livro) */
   Object.assign(D.ARMOR, X.armorNovos);
   Object.assign(D.GEAR, X.gear);

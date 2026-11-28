@@ -85,7 +85,8 @@ ESCUDO.fichaMD = function(F){
     if (r.fields.truques) c.spells[0] = lines(r.fields.truques);
     for (let i = 1; i <= 9; i++){ const v = r.fields[i + "º circulo"] || r.fields[i + "o circulo"] || r.fields[norm(i + "º círculo")]; if (v) c.spells[i] = lines(v); }
     c.feats = r.sec("caracteristicas e talentos");
-    c.langs = r.sec("idiomas e proficiencias");
+    // as linhas de proficiência que a ficha calcula sozinha (Armaduras/Armas/Ferramentas/Multiclasse) não voltam para o campo
+    c.langs = r.sec("idiomas e proficiencias").split("\n").filter(l => !/^\*\*(Armaduras|Armas|Ferramentas|Multiclasse):\*\*/.test(l.trim())).join("\n").trim();
     c.equip = r.sec("equipamento").split("\n").map(l => l.replace(/^\s*[-*]\s+/, "").trim()).filter(Boolean).join("\n");
     String(r.fields.moedas || "").split("·").forEach(x => { const m = x.trim().match(/^(\d+)\s*(pc|pp|pe|po|pl)$/i); if (m) c.coins[m[2].toLowerCase()] = +m[1]; });
     return {c, pv: int(r.fm.pv, 0) || int(column(head, "pv"), 0)};

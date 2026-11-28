@@ -37,7 +37,7 @@ ESCUDO.criarPersonagem = function(F){
 
   let S, el;
   const novo = () => ({passo:0, cls:"", lvl:1, multi:[], sub:"", bg:"", species:"", subrace:"", idiomas:["",""], extraLang:"", metodo:"padrao", rol:null, val:{}, modo:"21", mais2:"", mais1:"",
-    skills:[], primSk:"", hvUsa:false, hv1:"", hv2:"", humSk:"", humFeat:"", maisFeats:[], elfSk:"", esp:[], eqCls:0, eqBg:0, magias:{}, align:"", jeito:[], name:"", player:"", aparencia:"", historia:""});
+    skills:[], primSk:"", hvUsa:false, hv1:"", hv2:"", humSk:"", humFeat:"", maisFeats:[], elfSk:"", esp:[], eqCls:0, eqBg:0, xeq:[], magias:{}, align:"", jeito:[], name:"", player:"", aparencia:"", historia:""});
   const mod = v => Math.floor((v - 10) / 2);
   const bgAbs = () => BG24[S.bg] ? BG24[S.bg][0].split(" ") : [];
   const bgSk = () => BG24[S.bg] ? BG24[S.bg][1].split(" ") : [];
@@ -233,7 +233,7 @@ ESCUDO.criarPersonagem = function(F){
     if (nEsp()) h += '<h3>Especialização: escolha ' + nEsp() + ' (' + S.esp.length + '/' + nEsp() + ')</h3><div class="cp-marcas">' +
       [...jaTem()].map(k => marca("esp", k, SKN[k], S.esp.includes(k), !S.esp.includes(k) && S.esp.length >= nEsp())).join("") + '</div>';
     const eq = (k, lista) => lista.map((t,i) => '<label class="cp-chk cp-eq"><input type="radio" name="' + k + '" data-eq="' + k + '" value="' + i + '"' + (S[k] === i ? " checked" : "") + '> <b>' + "ABC"[i] + '</b> ' + esc(t) + '</label>').join("");
-    h += '<h3>Equipamento inicial da classe</h3>' + eq("eqCls", EQ.c24[S.cls] || []) + '<h3>Equipamento do antecedente</h3>' + eq("eqBg", EQ.b24[S.bg] || []);
+    h += '<h3>Equipamento inicial da classe</h3>' + (xyEq(S.cls) ? xyEqHTML() : eq("eqCls", EQ.c24[S.cls] || [])) + '<h3>Equipamento do antecedente</h3>' + eq("eqBg", EQ.b24[S.bg] || []);
     h += [-1].concat(W.outras(S).map((x,i) => i)).map(blocoMagias).join("");
     const palavras = [];
     const ordem = AB.slice().sort((a,b) => final(b) - final(a));
@@ -281,7 +281,7 @@ ESCUDO.criarPersonagem = function(F){
     if (m === "skill"){ S.skills = S.skills.filter(x => x !== v); return; }
     if (m){ if (/\.(lvl|sub)$/.test(k)) S.multi[+k.split(".")[1]].magias = {}; if (k === "lvl") S.magias = {}; S.esp = []; return; }
     if (k.includes(".")){ const [a,b] = k.split("."); S[a][b] = v; } else S[k] = v;
-    if (k === "cls") Object.assign(S, {sub:"", skills:[], primSk:"", esp:[], eqCls:0, magias:{}, extraLang:"", multi:S.multi.filter(x => x.cls !== v)});
+    if (k === "cls") Object.assign(S, {sub:"", skills:[], primSk:"", esp:[], eqCls:0, xeq:[], magias:{}, extraLang:"", multi:S.multi.filter(x => x.cls !== v)});
     if (k === "lvl" || k === "sub"){ S.magias = {}; S.esp = []; }
     if (k === "bg"){ Object.assign(S, {mais2:"", mais1:"", eqBg:0, esp:[]}); S.skills = S.skills.filter(x => !bgSk().includes(x)); if (bgSk().includes(S.humSk)) S.humSk = ""; if (bgSk().includes(S.elfSk)) S.elfSk = ""; if (bgSk().includes(S.primSk)) S.primSk = ""; const doBg = x => nomeF(x) === BG24[v][2] && !REPETE.includes(nomeF(x)); if (doBg(S.humFeat)) S.humFeat = ""; S.maisFeats = S.maisFeats.filter(x => !doBg(x)); }
     if (k === "species") Object.assign(S, {subrace:"", hvUsa:false, hv1:"", hv2:"", humSk:"", humFeat:"", maisFeats:[], elfSk:"", esp:[]});
@@ -307,8 +307,24 @@ ESCUDO.criarPersonagem = function(F){
       pinta(true);
     }
   }
+  /* classes do Guia de Xyleff: cada linha do equipamento com as opções (a)/(b) do guia, ou a riqueza inicial no lugar */
+  const XEQ = () => (ESCUDO.data.xyleff || {}).equip || null;
+  const xyEq = cls => { const X = XEQ(); return X && X.c14 && X.c14[cls] ? X.c14[cls] : null; };
+  const xyOuro = cls => ((XEQ() || {}).ouro || {})[cls];
+  const xyTexto = () => (xyEq(S.cls) || []).map((alts, i) => alts[Math.min((S.xeq || [])[i] || 0, alts.length - 1)]).join(", ");
+  function xyEqHTML(){
+    const L = xyEq(S.cls), o = xyOuro(S.cls), xeq = S.xeq || (S.xeq = []);
+    return '<label class="cp-chk cp-eq"><input type="radio" name="eqCls" data-eq="eqCls" value="0"' + (S.eqCls === 0 ? " checked" : "") + '> <b>A</b> Equipamento do guia:</label>' +
+      '<div class="cp-pers cp-xeq">' + L.map((alts, i) => alts.length > 1
+        ? '<label>' + alts.map((_, j) => "(" + "abc"[j] + ")").join(" ou ") + ' <select data-xeq="' + i + '"' + (S.eqCls === 0 ? "" : " disabled") + '>' + alts.map((t, j) => '<option value="' + j + '"' + ((xeq[i] || 0) === j ? " selected" : "") + '>' + esc(t) + '</option>').join("") + '</select></label>'
+        : '<p>+ ' + esc(alts[0]) + '</p>').join("") + '</div>' +
+      '<label class="cp-chk cp-eq"><input type="radio" name="eqCls" data-eq="eqCls" value="1"' + (S.eqCls === 1 ? " checked" : "") + '> <b>B</b> ' +
+        (o ? 'Riqueza inicial no lugar do equipamento: ' + o[0] + 'd4 × ' + o[1] + ' PO (rolada ao criar o personagem)' : 'Sem equipamento da classe') + '</label>';
+  }
   function criar(){
-    const c = ficha(), cls = EQ.c24[S.cls], bg = EQ.b24[S.bg], textos = [cls && cls[S.eqCls], bg && bg[S.eqBg]].filter(Boolean);
+    const c = ficha(), bg = EQ.b24[S.bg], xo = xyOuro(S.cls), d4 = () => 1 + Math.floor(Math.random() * 4);
+    const cls = xyEq(S.cls) ? [xyTexto(), xo ? Array.from({length:xo[0]}, d4).reduce((a, b) => a + b, 0) * xo[1] + " PO" : ""] : EQ.c24[S.cls];
+    const textos = [cls && cls[S.eqCls], bg && bg[S.eqBg]].filter(Boolean);
     adicionar(c); textos.forEach(t => pegar(c, t));
     c.hp = null; adicionar(c, true);
     S = null; fechar();
@@ -334,7 +350,8 @@ ESCUDO.criarPersonagem = function(F){
       if (t.dataset.met){ S.metodo = t.dataset.met; S.val = {}; pinta(true); }
       else if (t.dataset.modo){ S.modo = t.dataset.modo; pinta(true); }
       else if (t.dataset.hv){ S.hvUsa = t.checked; pinta(true); }
-      else if (t.dataset.eq){ S[t.dataset.eq] = +t.value; pe(); }
+      else if (t.dataset.eq){ S[t.dataset.eq] = +t.value; if (t.dataset.eq === "eqCls" && xyEq(S.cls)) pinta(true); else pe(); }
+      else if (t.dataset.xeq !== undefined){ (S.xeq = S.xeq || [])[+t.dataset.xeq] = +t.value; pe(); }
       else if (t.dataset.m){
         const [k,n,n2] = t.dataset.m.split("."), lista = k === "magia" ? (S.magias[n] = S.magias[n] || []) : k === "mmagia" ? (S.multi[+n].magias[n2] = S.multi[+n].magias[n2] || []) : S[k];
         const i = lista.indexOf(t.value); if (t.checked && i < 0) lista.push(t.value); else if (!t.checked && i >= 0) lista.splice(i,1);

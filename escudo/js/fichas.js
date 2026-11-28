@@ -518,7 +518,8 @@
       '<button type="button" data-act="addgear">Adicionar</button></div>' + xbPick() + xmPick(c) + xmatPick(c) +
       '<label class="blk">Equipamento em texto' + (c.equip && c.equip.trim() ? ' <button type="button" data-act="bagtxt" title="Passa cada linha para o inventário acima">Passar para o inventário</button>' : "") + '<textarea data-k="equip" rows="5" placeholder="Um item por linha">' + esc(c.equip) + '</textarea></label></section>';
     P.ft = '<section class="csb cs-ft"><h2>Características e talentos</h2>' + featHTML(c) + xftPick() + xciPick() + xroPick() + recHTML(c) + racaXHTML(c) + '<textarea data-k="feats" rows="8" placeholder="Traços da espécie, da classe e talentos">' + esc(c.feats) + '</textarea>' +
-      '<h2>Idiomas e proficiências</h2><textarea data-k="langs" rows="3" placeholder="Idiomas, armas, armaduras, ferramentas">' + esc(c.langs) + '</textarea></section>';
+      '<h2>Idiomas e proficiências</h2><textarea data-k="langs" rows="3" placeholder="Idiomas, armas, armaduras, ferramentas">' + esc(c.langs) + '</textarea>' +
+      (pf => pf ? '<p class="note prof-auto"><b>Pela classe e pelo antecedente:</b> ' + esc(pf.texto) + '</p>' : "")(ESCUDO.proficiencias && ESCUDO.proficiencias(c)) + '</section>';
     P.nt = '<section class="csb cs-nt"><h2>Personalidade e anotações</h2><textarea data-k="traits" rows="4" placeholder="Personalidade, ideais, vínculos, defeitos">' + esc(c.traits) + '</textarea>' +
       '<textarea data-k="notes" rows="5" placeholder="Anotações livres">' + esc(c.notes) + '</textarea></section>';
 
@@ -921,12 +922,32 @@
     try { await navigator.clipboard.writeText(text); toast(ok); }
     catch(e){ $("ch-imp-box").hidden = false; $("ch-imp-text").value = text; $("ch-imp-text").select(); toast("Copie com Ctrl+C: o texto está selecionado na caixa."); }
   }
+  const subDe = c => MC.tem(c) ? MC.lista(c)[0].sub : c.sub;
+  /* as listas de características que a ficha mostra (espécie, cada classe, talentos), em Markdown:
+     os traços da espécie com o texto; as da classe com o texto num bloco que abre no Obsidian */
+  function caracteristicasMd(c){
+    const box = document.createElement("div"); box.innerHTML = featHTML(c);
+    const out = [];
+    box.querySelectorAll(":scope > details.howto").forEach(d => {
+      out.push("#### " + d.querySelector(":scope > summary").textContent.trim());
+      d.querySelectorAll(":scope > ul > li").forEach(li => {
+        const lt = li.querySelector("details.lt");
+        if (lt){
+          const nome = lt.querySelector("summary").textContent.replace(/\s+/g, " ").trim(), txt = [...lt.querySelectorAll(".ltx p")].map(p => p.textContent.trim()).filter(Boolean);
+          out.push(txt.length ? "> [!note]- " + nome + "\n" + txt.map(x => "> " + x).join("\n>\n") : "- " + nome);
+        } else out.push("- " + li.textContent.replace(/\s+/g, " ").trim().replace(/^([^:]{2,40}):/, "**$1:**"));
+      });
+      d.querySelectorAll(":scope > p.note").forEach(p => out.push("", "*" + p.textContent.trim() + "*"));
+      out.push("");
+    });
+    return out.join("\n").trim();
+  }
   function markdown(c){
     if (c.ed === "op") return opMarkdown(c);
     if (c.ed === "t20") return T20.markdown(c);
     const d = cd(c), p = prof(c), sl = slotsOf(c);
     const L = [];
-    L.push("---","tipo: Personagem","sistema: D&D " + (c.ed === "2024" ? "5.5 (2024)" : "5.0 (2014)"),"jogador: " + (c.player || ""),"classe: " + c.cls + (c.sub ? " (" + c.sub + ")" : ""),"nivel: " + c.lvl, ...(c.invCar === "car" && MC.lista(c).some(x => x.cls === "Invocador") ? ["conjuracao: Carisma"] : []), ...(MC.tem(c) ? ["multiclasse: " + MC.extras(c).map(x => x.cls + " " + x.lvl + (x.sub ? " (" + x.sub + ")" : "")).join("; ")] : []), "pv: " + hpMax(c),"status: Ativo","tags:","  - rpg","base: \"[[RPG/RPG.base]]\"","---","");
+    L.push("---","tipo: Personagem","sistema: D&D " + (c.ed === "2024" ? "5.5 (2024)" : "5.0 (2014)"),"jogador: " + (c.player || ""),"classe: " + c.cls + (subDe(c) ? " (" + subDe(c) + ")" : ""),"nivel: " + c.lvl, ...(c.invCar === "car" && MC.lista(c).some(x => x.cls === "Invocador") ? ["conjuracao: Carisma"] : []), ...(MC.tem(c) ? ["multiclasse: " + MC.lista(c).slice(1).map(x => x.cls + " " + x.lvl + (x.sub ? " (" + x.sub + ")" : "")).join("; ")] : []), "pv: " + hpMax(c),"status: Ativo","tags:","  - rpg","base: \"[[RPG/RPG.base]]\"","---","");
     L.push("# " + c.name, "");
     L.push("**" + (c.ed === "2024" ? "Espécie" : "Raça") + ":** " + c.species + (c.subrace ? " (" + c.subrace + ")" : "") + "  ", "**Antecedente:** " + c.bg + (c.ed === "2024" ? " (talento: " + (c.feat || featOf(c)) + ")" : "") + "  ", "**Alinhamento:** " + (c.align || "—"), "");
     L.push("| CA | Iniciativa | Deslocamento | PV | Proficiência | Percepção passiva |","|---:|---:|---:|---:|---:|---:|",
@@ -943,9 +964,12 @@
       L.push("### Magia", "**CD:** " + (8 + p + mod(c,d.cast)) + " · **Ataque:** " + sg(p + mod(c,d.cast)) + " · **Espaços:** " + (sl.pact ? sl.n + " de " + sl.lv + "º círculo (pacto)" : sl.row.map((n,i) => (i+1) + "º " + n).join(", ") + (sl.pacto ? " + pacto: " + sl.pacto.n + " de " + sl.pacto.lv + "º" : "")), "");
       Object.keys(c.spells).sort().forEach(i => { if ((c.spells[i]||"").trim()) L.push("**" + (+i === 0 ? "Truques" : i + "º círculo") + ":** " + c.spells[i].trim().replace(/\n+/g, ", "), ""); });
     }
+    const auto = caracteristicasMd(c);
+    if (auto) L.push("### Características da espécie e das classes", auto, "");
     if (c.feats.trim()) L.push("### Características e talentos", c.feats.trim(), "");
     if (c.equip.trim()) L.push("### Equipamento", c.equip.trim().split("\n").map(l => "- " + l.replace(/^-\s*/, "")).join("\n"), "", "**Moedas:** " + ["pc","pp","pe","po","pl"].map(k => c.coins[k] + " " + k.toUpperCase()).join(" · "), "");
-    if (c.langs.trim()) L.push("### Idiomas e proficiências", c.langs.trim(), "");
+    const pf = ESCUDO.proficiencias && ESCUDO.proficiencias(c);
+    if (c.langs.trim() || pf) L.push("### Idiomas e proficiências", [c.langs.trim(), pf ? "**Armaduras:** " + pf.armaduras + "  \n**Armas:** " + pf.armas + "  \n**Ferramentas:** " + pf.ferramentas + (pf.multi.length ? "  \n**Multiclasse:** " + pf.multi.join("; ") : "") : ""].filter(Boolean).join("\n\n"), "");
     if ((c.lore || "").trim()) L.push("### História", c.lore.trim(), "");
     if (c.traits.trim()) L.push("### Personalidade", c.traits.trim(), "");
     if (c.notes.trim()) L.push("### Anotações", c.notes.trim(), "");

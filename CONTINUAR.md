@@ -196,3 +196,11 @@ Publicado com os assistentes, o retrato e a multiclasse. O nome "Masmorra de Yso
 - Ficha: inventário (`c.bag`, peso x Força×7,5, equipar muda CA/ataques, mandar ao baú) e Grimório (filtros, preparadas `c.prep`, Conjurar gasta espaço e marca concentração `c.conc`, registro `c.spLog`). `ESCUDO.equipTexto(c)` alimenta impressão e PDF.
 - `js/versoes.js`: IndexedDB `escudo-versoes`, foto das chaves que mudaram a cada 60 s, até 25 por chave por 60 dias; restaurar em Configurações.
 - Teste novo `testes/painel.js` (54 verificações).
+
+## Biblioteca por sistema, proficiências e Obsidian (28/11/2026)
+- Biblioteca: filtro de sistema (D&D 5.5/5.0, Guia de Xyleff, Guia do Satomi, Ordem Paranormal, Tormenta20). O Guia de Xyleff saiu da barra lateral; as ferramentas ficam em `#guia` com link na biblioteca. Teste `testes/bib-sis.js`.
+- `js/proficiencias.js`: armas, armaduras e ferramentas pela 1ª classe, multiclasse (`ESCUDO.multi.GANHA`) e antecedente (5.5 e 5.0, classes do Xyleff pelo guia). Aparece embaixo de "Idiomas e proficiências" e vai no Markdown; o importador ignora essas linhas.
+- "Copiar para o Obsidian" leva as características da espécie, de cada classe e talentos (callouts `> [!note]-` que abrem).
+- Multiclasse: a subclasse só vale a partir do nível em que a classe a escolhe (`ESCUDO.multi.subMin`: 3 na 5.5; 1/2/3 na 5.0; Invocador 1).
+- Classes do Xyleff no assistente: 5.5 mostra cada linha (a)/(b) do equipamento do guia ou a riqueza inicial (`xyleff.equip.ouro`, conferida no PDF); 5.0 usa essa riqueza no "comprar com ouro". Teste `testes/xyleff-eq.js`.
+- Encontros salvos: × em todos (os da sessão também), "Apagar todos" e "Trazer de volta os da sessão". Teste `testes/enc.js`.
