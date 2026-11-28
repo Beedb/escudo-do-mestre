@@ -172,3 +172,8 @@ Publicado com os assistentes, o retrato e a multiclasse. O nome "Masmorra de Yso
 - Custo de pontos aceita valores 3 a 7 (reembolso de 1 a 5 pontos) nos assistentes de criação.
 - Recursos de classe (contador de usos, zera nos descansos), materiais ligados a ataque (bônus ataque/dano) e CA de armadura/escudo, Espiral Carmesim nas características iniciais; conjuradores Xamã/Invocador/Runomante/Mártir verificados.
 - Geminar (parceiro: PV combinados e CA menor), Omnimorfo (material absorvido + arma natural), material em munição só no ataque, armadura inutilizada por penalidade maior que a CA, escudo limitado a -2.
+
+## Revisão do Guia de Xyleff contra o PDF (28/11/2026)
+- PDF: pendrive `AS_0-05/Eu/RPG/Sistemas/DnD/Livros/`. Corrigidos: truques do Invocador nv 1 (3), Pontos Rúnicos nv 20 (20), Ataque Extra e Evolução Arcana (são da Invocação Principal; texto movido para ela), escolha INT/Mago ou CAR/Feiticeiro do Invocador (`c.invCar`, ficha e assistentes 5.5/5.0), Ginga Fluida, Ilusões Reais, Protocolo Mestre, texto de Recusa do Chamado, Mutações Médias/Fortes. 16 testes ok.
+- O item "recursos de classe sempre vazios" era alarme falso: `xyleff.texto` é montado no fim de `xyleff.js`.
+- Pendente: a lista de recursos não filtra por subclasse; `invCar` não vai para o `.md`. Não conferidos a fundo: itens ausentes, propriedades de armas, valores de armaduras e materiais, traços de raças, aba Guia.

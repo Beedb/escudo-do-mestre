@@ -100,7 +100,7 @@ ESCUDO.criarPersonagem14 = function(F){
   /* ficha montada com as escolhas até agora */
   function ficha(){
     const c = blank("2014"), notas = [];
-    Object.assign(c, {cls:S.cls, lvl:S.lvl, sub: S.lvl >= nivelSub() ? S.sub : "", species:S.race, subrace:S.subrace, bg:S.bg, align:S.align, name:S.name.trim() || "Novo personagem", player:S.player.trim()});
+    Object.assign(c, {invCar:S.invCar || "int", cls:S.cls, lvl:S.lvl, sub: S.lvl >= nivelSub() ? S.sub : "", species:S.race, subrace:S.subrace, bg:S.bg, align:S.align, name:S.name.trim() || "Novo personagem", player:S.player.trim()});
     AB.forEach(a => c.base[a] = +S.val[a] || 8); c.bonus = bonus();
     todas().forEach(k => c.skills[k] = 1); S.esp.forEach(k => { if (c.skills[k]) c.skills[k] = 2; });
     c.langs = idiomasFixos().concat(S.idiomas.slice(0, nIdiomas()).filter(Boolean)).join(", ");
@@ -205,6 +205,7 @@ ESCUDO.criarPersonagem14 = function(F){
       Object.entries(CLS).map(([n,a]) => cartao("cls", n, n, esc(a), "d" + CLASSES[n].hd + " · salvaguardas " + CLASSES[n].saves.map(x => ABN[x].slice(0,3)).join(" e "))).join("") + '</div>';
     h += linha(campo("Nível", '<input type="number" min="1" max="20" data-s="lvl" value="' + S.lvl + '">') + (S.cls && S.lvl >= nivelSub() ? campo("Subclasse", selecao("sub", SUB14[S.cls] || [], S.sub)) : ""));
     h += '<p class="cp-dica">O normal é começar no nível 1.' + (S.cls ? " " + esc(S.cls) + " escolhe a subclasse no " + nivelSub() + "º nível." : "") + '</p>';
+    if (W.todas(S).some(x => x.cls === "Invocador")) h += '<div class="cp-row"><label>Conjuração do Invocador<select data-s="invCar">' + [["int","Inteligência (lista de Mago)"],["car","Carisma (lista de Feiticeiro)"]].map(([v,t]) => '<option value="' + v + '"' + ((S.invCar || "int") === v ? " selected" : "") + '>' + t + '</option>').join("") + '</select></label></div>';
     h += W.html(S, {classes: Object.keys(CLS), subs: n => SUB14[n] || [], subMin: n => NIVEL_SUB[n] || 3});
     if (W.outras(S).length) h += '<p class="cp-dica">Multiclasse é opcional na 5.0 (fale com o Mestre) e pede atributo mínimo em todas as classes (' + esc(W.pedidos(S)) + '). Você escolhe os atributos no passo 4.</p>';
     return h;
@@ -298,6 +299,7 @@ ESCUDO.criarPersonagem14 = function(F){
   const poe = (k, v) => { const p = k.split("."), ult = p.pop(); p.reduce((o,x) => o[x], S)[ult] = v; };
   /* mudar uma escolha apaga o que dependia dela */
   function muda(k, v){
+    if (k === "invCar"){ S.invCar = v; S.magias = {}; (S.multi || []).forEach(x => x.magias = {}); return; }
     const m = W.muda(S, k, v);
     if (m === "skill"){ S.skills = S.skills.filter(x => x !== v); S.esp = S.esp.filter(x => todas().has(x)); return; }
     if (m){ if (/\.(lvl|sub)$/.test(k)) S.multi[+k.split(".")[1]].magias = {}; if (k === "lvl") S.magias = {}; S.esp = []; return; }

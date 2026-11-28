@@ -86,7 +86,7 @@ ESCUDO.fichaExtras = function(F){
     }
     const l = (ESCUDO.data.limites[c.ed] || {})[c.cls]; if (!l) return null;
     const n = Math.max(1, Math.min(20, c.lvl));
-    let m = l.magias ? l.magias[n-1] : Math.max(1, mod(c, l.formula[0]) + (l.formula[1] === "nivel" ? n : Math.floor(n/2)));
+    let m = l.magias ? l.magias[n-1] : Math.max(1, mod(c, c.cls === "Invocador" ? cd1(c).cast : l.formula[0]) + (l.formula[1] === "nivel" ? n : Math.floor(n/2)));
     if (l.desde && n < l.desde) m = 0;
     return {truques: l.truques[n-1], magias: m, nome: l.nome || "preparadas", grimorio: !!l.grimorio};
   }

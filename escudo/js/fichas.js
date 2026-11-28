@@ -179,7 +179,9 @@
   // Cavaleiro Arcano/Místico e Trapaceiro Arcano: conjuradores de um terço, com a lista de Mago, a partir do nível 3
   const THIRD = {"Guerreiro":["Cavaleiro Místico","Cavaleiro Arcano"], "Ladino":["Trapaceiro Arcano"]};
   const MC = ESCUDO.multi;
-  const cd1 = c => { const d = CLASSES[c.cls] || {hd:8,saves:[],n:0,sk:[]};
+  const cd1 = c => { let d = CLASSES[c.cls] || {hd:8,saves:[],n:0,sk:[]};
+    // Invocador (Guia de Xyleff): conjura com Inteligência (lista de Mago) ou Carisma (lista de Feiticeiro)
+    if (c.cls === "Invocador" && c.invCar === "car") d = Object.assign({}, d, {cast:"car", list:"Feiticeiro"});
     return c.lvl >= 3 && (THIRD[c.cls] || []).includes(c.sub) ? Object.assign({}, d, {cast:"int", kind:"third", list:"Mago"}) : d; };
   const conjuradores = c => MC.lista(c).map(x => ({x, d:cd1(MC.vista(c, x))})).filter(y => y.d.cast);
   // dados da 1ª classe (salvaguardas etc.); se ela não conjura mas outra sim, empresta o atributo de conjuração
@@ -331,6 +333,7 @@
       '<label class="w2">Classe' + sel("cls", withEmpty(classList(ed), "Escolha a classe"), c.cls) + '</label>' +
       '<label class="w2">Subclasse' + listSel(c, "sub", subList(c), "Escolha a classe primeiro") + '</label>' +
       '<label>' + (MC.tem(c) ? "Nível de " + esc(c.cls) : "Nível") + (MC.tem(c) ? num("lvl1", MC.lista(c)[0].lvl, 'min="1" max="20"') : num("lvl", c.lvl, 'min="1" max="20"')) + '</label>' +
+      (MC.lista(c).some(x => x.cls === "Invocador") ? '<label class="w2">Conjuração do Invocador' + sel("invCar", [["int","Inteligência (lista de Mago)"],["car","Carisma (lista de Feiticeiro)"]], c.invCar || "int") + '</label>' : "") +
       MC.html(c, {classes: classList(ed), subs: n => subList({ed, cls:n}), notas: MC.notasDnd(c, a => score(c, a))}) +
       '<label class="w2">' + (ed === "2024" ? "Espécie" : "Raça") + listSel(c, "species", sp, "") + '</label>' +
       '<label class="w2">' + (ed === "2024" ? "Linhagem" : "Sub-raça") + listSel(c, "subrace", subrList(c).map(x => x[0]), c.species ? "Sem sub-raça" : "Escolha a " + (ed === "2024" ? "espécie" : "raça")) + '</label>' +
@@ -574,7 +577,7 @@
     o[ks[ks.length-1]] = v;
   }
   const NUMK = /^(tibares|lvl|acMisc|hpMax|temp|hdUsed|hp|nex|defMisc|pvMisc|peMisc|sanMisc|pp)$|^(base|bonus|coins|at|tat|tskMisc|hpRolls|hdBy)\.|^rec\.\d+\.(max|used)$|^gem\.(hp|ac)$|^attacks\.\d+\.mag$|^inv\.\d+\.esp$/;
-  const STRUCT = ["ed","cls","lvl","hpMode","bg","species","subrace","sub","nex","patente","prot","trilha","poderes","rituais","at.int","at.agi","at.for","race","caminho","origem","tarmor","tshield","magias","tat.int"];
+  const STRUCT = ["ed","cls","lvl","hpMode","bg","species","subrace","sub","nex","patente","prot","trilha","poderes","rituais","at.int","at.agi","at.for","race","caminho","invCar","origem","tarmor","tshield","magias","tat.int"];
   function addWeapon(c, name){
     const {w, ranged} = WPN[name];
     const ab = /Acuidade/.test(w[3]) ? (mod(c,"des") > mod(c,"for") ? "des" : "for") : ranged ? "des" : "for";

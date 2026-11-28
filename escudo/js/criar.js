@@ -60,7 +60,7 @@ ESCUDO.criarPersonagem = function(F){
   /* ficha montada com as escolhas até agora (serve para cálculos e para a criação) */
   function ficha(){
     const c = blank("2024"), b = bonus();
-    Object.assign(c, {cls:S.cls, lvl:S.lvl, sub:S.lvl >= 3 ? S.sub : "", bg:S.bg, species:S.species, subrace:S.subrace, align:S.align, name:S.name.trim() || "Novo personagem", player:S.player.trim()});
+    Object.assign(c, {invCar:S.invCar || "int", cls:S.cls, lvl:S.lvl, sub:S.lvl >= 3 ? S.sub : "", bg:S.bg, species:S.species, subrace:S.subrace, align:S.align, name:S.name.trim() || "Novo personagem", player:S.player.trim()});
     AB.forEach(a => c.base[a] = +S.val[a] || 8); c.bgasi = Object.assign({}, b);
     jaTem().forEach(k => c.skills[k] = 1); S.esp.forEach(k => { if (c.skills[k]) c.skills[k] = 2; });
     const base = BG24[S.bg] ? BG24[S.bg][2] : "", escolhidos = humano() ? feats() : [];
@@ -145,6 +145,7 @@ ESCUDO.criarPersonagem = function(F){
       Object.entries(VISAO).map(([n,v]) => cartao("cls", n, n, esc(v[0]) + " · " + esc(v[1]), "Complexidade " + v[3].toLowerCase() + " · d" + CLASSES[n].hd)).join("") + '</div>';
     h += '<div class="cp-row">' + campo("Nível", '<input type="number" min="1" max="20" data-s="lvl" value="' + S.lvl + '">') +
       (S.lvl >= 3 && S.cls ? campo("Subclasse", selecao("sub", SUB24[S.cls] || [], S.sub)) : "") + '</div><p class="cp-dica">O normal é começar no nível 1. Fale com o seu Mestre antes de começar mais alto.</p>';
+    if (W.todas(S).some(x => x.cls === "Invocador")) h += '<div class="cp-row"><label>Conjuração do Invocador<select data-s="invCar">' + [["int","Inteligência (lista de Mago)"],["car","Carisma (lista de Feiticeiro)"]].map(([v,t]) => '<option value="' + v + '"' + ((S.invCar || "int") === v ? " selected" : "") + '>' + t + '</option>').join("") + '</select></label></div>';
     h += W.html(S, {classes: Object.keys(VISAO), subs: n => SUB24[n] || [], subMin: () => 3});
     if (W.outras(S).length) h += '<p class="cp-dica">Multiclasse pede 13 no atributo principal de todas as classes (' + esc(W.pedidos(S)) + '). Você escolhe os atributos no passo 4.</p>';
     return h;
@@ -271,6 +272,7 @@ ESCUDO.criarPersonagem = function(F){
 
   /* mudar uma escolha apaga o que dependia dela */
   function muda(k, v){
+    if (k === "invCar"){ S.invCar = v; S.magias = {}; (S.multi || []).forEach(x => x.magias = {}); return; }
     const m = W.muda(S, k, v);
     if (m === "skill"){ S.skills = S.skills.filter(x => x !== v); return; }
     if (m){ if (/\.(lvl|sub)$/.test(k)) S.multi[+k.split(".")[1]].magias = {}; if (k === "lvl") S.magias = {}; S.esp = []; return; }
