@@ -121,8 +121,10 @@
   const xmatPick = c => { const M = XSIS().mats || []; if (!M.length) return "";
     const sg = b => (b > 0 ? "+" : "") + b;
     return '<div class="bt pick"><select id="pick-xmt">' + c.attacks.map((a, i) => '<option value="a' + i + '">' + esc(a.n || "Ataque " + (i + 1)) + '</option>').join("") + '<option value="arm">Armadura</option><option value="esc">Escudo</option></select><select id="pick-xmv"><option value="">Material do Guia…</option><option value="-">Nenhum (remover)</option>' + M.map((m, i) => '<option value="' + i + '">' + esc(m.n) + ' (' + esc(m.g) + ', ' + sg(matBonus(m)) + ')</option>').join("") + '</select><button type="button" data-act="addxmt">Aplicar material</button></div>'; };
-  const recHTML = c => { const R = c.rec || [], X = (ESCUDO.data.xyleff || {}).texto || {}, lista = [];
-    (ESCUDO.multi.lista ? ESCUDO.multi.lista(c) : [{cls: c.cls, lvl: c.lvl}]).forEach(x => Object.keys(X).forEach(k => { const p = k.split("|"); if (p[0] === x.cls && +p[1] <= x.lvl && /descanso (curto|longo)/i.test(X[k])) lista.push(k); }));
+  const recHTML = c => { const R = c.rec || [], X = (ESCUDO.data.xyleff || {}).texto || {}, C = (ESCUDO.data.xyleff || {}).car || {base:{}, sub:{}}, lista = [];
+    // só as características da classe e da subclasse escolhida, até o nível de cada classe
+    ESCUDO.multi.lista(c).forEach(x => (C.base[x.cls] || []).concat(((C.sub[x.cls] || {})[x.sub]) || []).forEach(([n, nome]) => {
+      const k = x.cls + "|" + n + "|" + nome; if (n <= x.lvl && /descanso (curto|longo)/i.test(X[k] || "")) lista.push(k); }));
     return '<div class="bt"><b>Recursos de classe</b> ' + R.map((r, i) => '<div class="atr">' + inp("rec." + i + ".n", r.n) + num("rec." + i + ".used", r.used || 0, 'min="0" aria-label="Usados"') + ' / ' + num("rec." + i + ".max", r.max || 1, 'min="0" aria-label="Máximo"') + '<small>' + (r.rec === "curto" ? "desc. curto" : "desc. longo") + '</small><button type="button" class="x" data-act="delrec" data-i="' + i + '" aria-label="Tirar recurso">×</button></div>').join("") +
       '</div><div class="bt pick"><select id="pick-xrec"><option value="">Habilidade de classe com descanso…</option>' + lista.map(k => '<option value="' + esc(k) + '">' + esc(k.split("|")[2] + " (" + k.split("|")[0] + " " + k.split("|")[1] + ")") + '</option>').join("") + '</select><button type="button" data-act="addxrec">Controlar uso</button><button type="button" data-act="addrecblank">+ recurso em branco</button></div>'; };
   /* Geminar (dois jogadores) e Omnimorfo (material absorvido) */
@@ -795,7 +797,7 @@
     if (c.ed === "t20") return T20.markdown(c);
     const d = cd(c), p = prof(c), sl = slotsOf(c);
     const L = [];
-    L.push("---","tipo: Personagem","sistema: D&D " + (c.ed === "2024" ? "5.5 (2024)" : "5.0 (2014)"),"jogador: " + (c.player || ""),"classe: " + c.cls + (c.sub ? " (" + c.sub + ")" : ""),"nivel: " + c.lvl, ...(MC.tem(c) ? ["multiclasse: " + MC.extras(c).map(x => x.cls + " " + x.lvl + (x.sub ? " (" + x.sub + ")" : "")).join("; ")] : []), "pv: " + hpMax(c),"status: Ativo","tags:","  - rpg","base: \"[[RPG/RPG.base]]\"","---","");
+    L.push("---","tipo: Personagem","sistema: D&D " + (c.ed === "2024" ? "5.5 (2024)" : "5.0 (2014)"),"jogador: " + (c.player || ""),"classe: " + c.cls + (c.sub ? " (" + c.sub + ")" : ""),"nivel: " + c.lvl, ...(c.invCar === "car" && MC.lista(c).some(x => x.cls === "Invocador") ? ["conjuracao: Carisma"] : []), ...(MC.tem(c) ? ["multiclasse: " + MC.extras(c).map(x => x.cls + " " + x.lvl + (x.sub ? " (" + x.sub + ")" : "")).join("; ")] : []), "pv: " + hpMax(c),"status: Ativo","tags:","  - rpg","base: \"[[RPG/RPG.base]]\"","---","");
     L.push("# " + c.name, "");
     L.push("**" + (c.ed === "2024" ? "Espécie" : "Raça") + ":** " + c.species + (c.subrace ? " (" + c.subrace + ")" : "") + "  ", "**Antecedente:** " + c.bg + (c.ed === "2024" ? " (talento: " + (c.feat || featOf(c)) + ")" : "") + "  ", "**Alinhamento:** " + (c.align || "—"), "");
     L.push("| CA | Iniciativa | Deslocamento | PV | Proficiência | Percepção passiva |","|---:|---:|---:|---:|---:|---:|",

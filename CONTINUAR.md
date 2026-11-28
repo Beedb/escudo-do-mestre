@@ -176,4 +176,4 @@ Publicado com os assistentes, o retrato e a multiclasse. O nome "Masmorra de Yso
 ## Revisão do Guia de Xyleff contra o PDF (28/11/2026)
 - PDF: pendrive `AS_0-05/Eu/RPG/Sistemas/DnD/Livros/`. Corrigidos: truques do Invocador nv 1 (3), Pontos Rúnicos nv 20 (20), Ataque Extra e Evolução Arcana (são da Invocação Principal; texto movido para ela), escolha INT/Mago ou CAR/Feiticeiro do Invocador (`c.invCar`, ficha e assistentes 5.5/5.0), Ginga Fluida, Ilusões Reais, Protocolo Mestre, texto de Recusa do Chamado, Mutações Médias/Fortes. 16 testes ok.
 - O item "recursos de classe sempre vazios" era alarme falso: `xyleff.texto` é montado no fim de `xyleff.js`.
-- Pendente: a lista de recursos não filtra por subclasse; `invCar` não vai para o `.md`. Não conferidos a fundo: itens ausentes, propriedades de armas, valores de armaduras e materiais, traços de raças, aba Guia.
+- Lista de recursos filtrada por classe e subclasse; `invCar` vai no `.md` (`conjuracao: Carisma`); a importação aceita classes do Xyleff na linha `multiclasse`. Não conferidos a fundo: itens ausentes, propriedades de armas, valores de armaduras e materiais, traços de raças, aba Guia.

@@ -61,7 +61,8 @@ ESCUDO.fichaMD = function(F){
     common(c, r);
     [c.cls, c.sub] = paren(r.fm.classe);
     c.lvl = Math.min(20, Math.max(1, int(r.fm.nivel, 1)));
-    ESCUDO.multi.doTexto(c, r.fm.multiclasse, ["Artífice","Bárbaro","Bardo","Bruxo","Clérigo","Druida","Feiticeiro","Guardião","Guerreiro","Ladino","Mago","Monge","Paladino","Patrulheiro"], "sub");
+    ESCUDO.multi.doTexto(c, r.fm.multiclasse, ["Artífice","Bárbaro","Bardo","Bruxo","Clérigo","Druida","Feiticeiro","Guardião","Guerreiro","Ladino","Mago","Monge","Paladino","Patrulheiro"].concat(Object.keys((ESCUDO.data.xyleff || {}).classes || {})), "sub");
+    if (/carisma/i.test(r.fm.conjuracao || "")) c.invCar = "car";
     [c.species, c.subrace] = paren(r.fields[ed === "2024" ? "especie" : "raca"] || r.fields.especie || r.fields.raca);
     const [bg, extra] = paren(r.fields.antecedente);
     c.bg = bg; c.feat = clean(extra.replace(/^talento:\s*/i, ""));
