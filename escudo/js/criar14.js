@@ -32,7 +32,7 @@ ESCUDO.criarPersonagem14 = function(F){
     "Soldado":[0,"um kit de jogo, veículos terrestres","insígnia de patente, fetiche de um inimigo caído, dados de osso ou baralho, roupas comuns, uma algibeira",10]};
   const TALENTOS = ["Adepto Elemental","Adepto Marcial","Alerta","Ambidestro","Atacante Bestial","Atirador Aguçado","Atirador de Magia","Ator","Atleta","Combatente Montado","Conjurador de Guerra","Conjurador de Ritual","Curandeiro","Duelista Defensivo","Especialista em Besta","Especialista em Briga","Explorador de Cavernas","Imobilizador","Iniciado em Magia","Investida Poderosa","Líder Inspirador","Maestria em Arma de Haste","Maestria em Armadura Média","Maestria em Armadura Pesada","Matador de Conjuradores","Mente Afiada","Mestre de Armas","Mestre de Armas Grandes","Mestre de Escudo","Mobilidade","Observador","Perito","Poliglota","Proteção Leve","Proteção Moderada","Proteção Pesada","Resiliente","Resistente","Robusto","Sentinela","Sorrateiro","Sortudo"];
   const PERSONA = [["tracos","Traço de personalidade",2],["ideais","Ideal",1],["vinculos","Vínculo",1],["defeitos","Defeito",1]];
-  const PB = {8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9};
+  const PB = {3:-5,4:-4,5:-3,6:-2,7:-1,8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9};
   const PASSOS = ["Raça","Classe","Habilidades","Descrição","Equipamento","Revisão"];
 
   let S, el;

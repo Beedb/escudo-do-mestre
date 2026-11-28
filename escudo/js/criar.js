@@ -23,7 +23,7 @@ ESCUDO.criarPersonagem = function(F){
     sab:[["Sereno","Atento","Observador","Vigilante"],["Impulsivo","Distraído","Alheio","Ingênuo"]], car:[["Encantador","Imponente","Engraçado","Inspirador"],["Pedante","Carrancudo","Reservado","Indelicado"]]};
   const MORAL = {"Bom":["Compassivo","Prestativo","Honesto","Gentil"],"Mau":["Desonesto","Vingativo","Cruel","Ganancioso"],"Leal":["Cooperativo","Leal","Julgador","Metódico"],
     "Caótico":["Orgulhoso","Impulsivo","Rebelde","Egocêntrico"],"Neutro":["Egoísta","Desinteressado","Lacônico","Pragmático"]};
-  const PB = {8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9};
+  const PB = {3:-5,4:-4,5:-3,6:-2,7:-1,8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9};
   const PASSOS = ["Classe","Origem","Atributos","Alinhamento","Detalhes","Revisão"];
   const TALENTOS = [...new Set(Object.values(BG24).map(b => b[2]))].sort((a,b) => a.localeCompare(b));
 
