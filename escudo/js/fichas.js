@@ -101,6 +101,8 @@
   const xbPick = () => { const B = ((ESCUDO.data.xyleff || {}).sist || {}).bombas || []; if (!B.length) return "";
     return '<div class="bt pick"><select id="pick-xbm"><option value="">Bomba do Guia de Xyleff…</option>' + B.map(b => '<option>' + esc(b.n) + '</option>').join("") + '</select><button type="button" data-act="addxbm">Adicionar</button></div>' +
       '<div class="bt pick"><select id="pick-xrc"><option value="">Receita herbácea do Guia…</option>' + (((ESCUDO.data.xyleff || {}).sist || {}).receitas || []).map(r => '<option>' + esc(r.n) + '</option>').join("") + '</select><button type="button" data-act="addxrc">Adicionar</button></div>'; };
+  const xciPick = () => { const S = ((ESCUDO.data.xyleff || {}).sist || {}).seq || []; if (!S.length) return "";
+    return '<div class="bt pick"><select id="pick-xci"><option value="">Característica inicial do Guia…</option>' + S.map(s => '<option>' + esc(s.n) + '</option>').join("") + '</select><button type="button" data-act="addxci">Adicionar</button></div>'; };
   function blank(ed){
     if (ed === "op") return opDefaults(Object.assign(blank("2024"), {ed:"op"}));
     if (ed === "t20") return T20.defaults(Object.assign(blank("2024"), {ed:"t20"}));
@@ -385,7 +387,7 @@
       '<div class="bt pick">' + pickSel("pick-gear", GEAR, "Armadura ou item do Livro do Jogador…", w => w[0] + " · " + (w[4] ? w[4].split(" · ")[0] + " · " : "") + w[2]) +
       '<button type="button" data-act="addgear">Adicionar</button></div>' + xbPick() +
       '<textarea data-k="equip" rows="6" placeholder="Um item por linha">' + esc(c.equip) + '</textarea></section>';
-    P.ft = '<section class="csb cs-ft"><h2>Características e talentos</h2>' + featHTML(c) + xftPick() + '<textarea data-k="feats" rows="8" placeholder="Traços da espécie, da classe e talentos">' + esc(c.feats) + '</textarea>' +
+    P.ft = '<section class="csb cs-ft"><h2>Características e talentos</h2>' + featHTML(c) + xftPick() + xciPick() + '<textarea data-k="feats" rows="8" placeholder="Traços da espécie, da classe e talentos">' + esc(c.feats) + '</textarea>' +
       '<h2>Idiomas e proficiências</h2><textarea data-k="langs" rows="3" placeholder="Idiomas, armas, armaduras, ferramentas">' + esc(c.langs) + '</textarea></section>';
     P.nt = '<section class="csb cs-nt"><h2>Personalidade e anotações</h2><textarea data-k="traits" rows="4" placeholder="Personalidade, ideais, vínculos, defeitos">' + esc(c.traits) + '</textarea>' +
       '<textarea data-k="notes" rows="5" placeholder="Anotações livres">' + esc(c.notes) + '</textarea></section>';
@@ -637,6 +639,11 @@
       const t = xyTal().find(x => x.n === $("pick-xft").value); if (!t) { toast("Escolha um talento na lista."); return; }
       c.feats = (c.feats ? c.feats.replace(/\s+$/, "") + "\n\n" : "") + t.n + " (Guia de Xyleff): " + t.txt;
       renderSheet(); toast(t.n + " adicionado.");
+    }
+    else if (act === "addxci"){
+      const s = (((ESCUDO.data.xyleff || {}).sist || {}).seq || []).find(x => x.n === $("pick-xci").value); if (!s) { toast("Escolha uma característica na lista."); return; }
+      c.feats = (c.feats ? c.feats.replace(/\s+$/, "") + "\n\n" : "") + s.n + " (característica inicial, Guia de Xyleff): " + s.desc + (s.mal ? " Malefício: " + s.mal : "") + (s.ben ? " Benefício: " + s.ben : "");
+      renderSheet(); toast(s.n + " adicionada.");
     }
     else if (act === "addxrc"){
       const r = (((ESCUDO.data.xyleff || {}).sist || {}).receitas || []).find(x => x.n === $("pick-xrc").value); if (!r) { toast("Escolha uma receita na lista."); return; }

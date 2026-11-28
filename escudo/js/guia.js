@@ -38,14 +38,18 @@
       '<p class="note">Tirando 20 na tabela, você escolhe qualquer resultado e rola de novo para somar; três 20 seguidos deixam o alvo com 0 PV.</p></details>';
     const ramos = '<details class="howto"><summary>Ramos de ervas: forragear e tabela</summary><div style="margin:8px 0"><button type="button" id="gd-fr">Forragear (1d20)</button> <span id="gd-frres" class="note"></span></div>' +
       tab(["Cor", "d20", "Preço", "Descrição"], XS.ramos.map(r => [r.cor + " " + r.ic, r.dado, r.preco, r.desc])) + '</details>';
-    const bombas = '<details class="howto"><summary>Bombas (' + XS.bombas.length + ')</summary>' +
-      tab(["Bomba", "Preço", "CD fabr.", "Raio", "Resistência", "Receita"], XS.bombas.map(b => [b.n, b.preco, b.cd, b.raio, /^N[aã]o/.test(b.teste) ? "—" : b.teste, b.receita])) +
-      '<p class="note">CD do teste da bomba: 8 + modificador de Destreza. Efeitos completos na busca abaixo (seção Bombas).</p></details>';
+    const dn = d => d ? d.dado + " " + d.tipo : "—";
+    const bombas = '<details class="howto"><summary>Bombas (' + XS.bombas.length + ')</summary><div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"><select id="gd-bm">' + XS.bombas.map((b, i) => '<option value="' + i + '">' + esc(b.n) + '</option>').join("") + '</select><button type="button" id="gd-bd">Rolar dano</button> <span id="gd-bres" class="note"></span></div>' +
+      tab(["Bomba", "Preço", "CD fabr.", "Raio", "Resistência", "Dano", "Bombinha (dano)", "Receita"], XS.bombas.map(b => [b.n, b.preco, b.cd, b.raio, b.teste || "—", dn(b.dano), dn(b.danoBombinha), b.receita])) +
+      '<p class="note">CD do teste da bomba: 8 + modificador de Destreza. Escolha uma bomba para ver o efeito.</p><div id="gd-bef" class="note"></div></details>';
+    const propsT = '<details class="howto"><summary>Propriedades de armas (' + XS.props.length + ')</summary>' + tab(["Propriedade", "Regra"], XS.props.map(p => [p.n, p.txt])) + '</details>' +
+      '<details class="howto"><summary>Maestrias (' + XS.maestrias.length + ')</summary>' + tab(["Maestria", "Regra"], XS.maestrias.map(p => [p.n, p.txt])) + '</details>';
+    const seqT = '<details class="howto"><summary>Características iniciais: sequelas e traços (' + XS.seq.length + ')</summary>' + tab(["Nome", "Descrição", "Malefício", "Benefício"], XS.seq.map(s => [s.n, s.desc, s.mal || "—", s.ben || "—"])) + '</details>';
     const mats = '<details class="howto"><summary>Materiais (' + XS.mats.length + ')</summary>' +
       tab(["Grupo", "Tier", "Material", "Custo", "Dureza", "Mod.", "Descrição"], XS.mats.map(m => [m.g, m.tier, m.n, m.custo, m.dureza, m.mod, m.desc])) + '</details>';
     const rec = '<details class="howto"><summary>Receitas herbáceas (' + XS.receitas.length + ')</summary><p class="note">Anote os ramos que você tem; as receitas que dá para fazer ficam marcadas. “Fazer” gasta os ramos.</p>' +
       '<div id="gd-inv" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">' + CORES.map(c => '<label>' + esc(c[0]) + ' ' + c[1] + ' <input type="number" min="0" data-cor="' + c[0] + '" style="width:4.2em"></label>').join("") + '</div><div id="gd-rec"></div></details>';
-    return '<h3 style="margin:14px 0 4px">Ferramentas</h3>' + crit + ramos + rec + bombas + mats;
+    return '<h3 style="margin:14px 0 4px">Ferramentas</h3>' + crit + ramos + rec + bombas + propsT + seqT + mats;
   }
   const nav = document.querySelector(".tabs");
   const main = document.createElement("main");
@@ -85,6 +89,15 @@
     main.querySelector("#gd-fr").addEventListener("click", () => {
       const r = d(20), x = XS.ramos.find(q => { const [a, b] = q.dado.split("-").map(Number); return r >= a && r <= (b || a); });
       main.querySelector("#gd-frres").innerHTML = '<b>d20: ' + r + '</b> — 2 ramos ' + (x ? esc(x.cor) + " " + x.ic : "?") + ' (sucesso em Natureza/Sobrevivência CD 14)';
+    });
+  }
+  if (XS && XS.bombas){
+    const mostra = () => { const b = XS.bombas[+main.querySelector("#gd-bm").value]; main.querySelector("#gd-bef").innerHTML = '<b>' + esc(b.n) + '</b>: ' + esc(b.efeito) + (b.bombinha ? '<br><b>Bombinha:</b> ' + esc(b.bombinha) : ""); };
+    main.querySelector("#gd-bm").addEventListener("change", mostra); mostra();
+    main.querySelector("#gd-bd").addEventListener("click", () => {
+      const b = XS.bombas[+main.querySelector("#gd-bm").value];
+      const rola = x => { if (!x) return null; const [n, f] = x.dado.split("d").map(Number); const v = Array.from({length: n}, () => d(f)); return v.reduce((s, y) => s + y, 0) + " (" + v.join("+") + ") " + x.tipo; };
+      main.querySelector("#gd-bres").textContent = b.dano ? "Bomba: " + rola(b.dano) + " (metade se passar, quando o efeito disser) · Bombinha: " + (rola(b.danoBombinha) || "—") : "Esta bomba não causa dano em dados.";
     });
   }
   if (XS && XS.receitas){

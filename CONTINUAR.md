@@ -166,3 +166,4 @@ Publicado com os assistentes, o retrato e a multiclasse. O nome "Masmorra de Yso
 - Guia: aba com rolagem de crítico bruto, forragear ramos, tabelas de bombas e materiais; seletor de bombas no equipamento; CA 12+Con do Petralith sem armadura.
 - Receitas herbáceas (23) estruturadas: estoque de ramos na aba Guia (salvo no navegador), marca as que dá para fazer e 'Fazer' gasta os ramos; seletor de receita no equipamento da ficha.
 - Equipamento inicial das 11 classes do Guia (mesmo painel 'Equipamento inicial' da ficha).
+- Efeitos das bombas estruturados (dano, bombinha, rolagem), propriedades e maestrias, características iniciais (23, seletor na ficha), armaduras/escudos/focos do guia nos itens (Placas encouraçada CA 19).
