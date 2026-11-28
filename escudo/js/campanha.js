@@ -1,7 +1,7 @@
 /* Cabeçalho: nome da campanha, frase e capa (salvos no navegador) */
 (function(){
   const KEY = "escudo-campanha-v1";
-  let C = {name:"Masmorra de Ysolde", sub:"", cover:""};
+  let C = {name:"Escudo do Mestre", sub:"", cover:""};
   try { Object.assign(C, JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e){}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(C)); } catch(e){ alertless("A imagem ficou grande demais para salvar."); } };
   const alertless = m => { const t = document.getElementById("cv-msg"); if (t){ t.textContent = m; setTimeout(() => t.textContent = "", 4000); } };
