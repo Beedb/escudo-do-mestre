@@ -967,7 +967,8 @@
     const auto = caracteristicasMd(c);
     if (auto) L.push("### Características da espécie e das classes", auto, "");
     if (c.feats.trim()) L.push("### Características e talentos", c.feats.trim(), "");
-    if (c.equip.trim()) L.push("### Equipamento", c.equip.trim().split("\n").map(l => "- " + l.replace(/^-\s*/, "")).join("\n"), "", "**Moedas:** " + ["pc","pp","pe","po","pl"].map(k => c.coins[k] + " " + k.toUpperCase()).join(" · "), "");
+    const eqT = ESCUDO.equipTexto(c).trim(), moe = ["pc","pp","pe","po","pl"].some(k => +(c.coins || {})[k]);
+    if (eqT || moe) L.push("### Equipamento", ...(eqT ? [eqT.split("\n").map(l => "- " + l.replace(/^-\s*/, "")).join("\n"), ""] : []), "**Moedas:** " + ["pc","pp","pe","po","pl"].map(k => (+(c.coins || {})[k] || 0) + " " + k.toUpperCase()).join(" · "), "");
     const pf = ESCUDO.proficiencias && ESCUDO.proficiencias(c);
     if (c.langs.trim() || pf) L.push("### Idiomas e proficiências", [c.langs.trim(), pf ? "**Armaduras:** " + pf.armaduras + "  \n**Armas:** " + pf.armas + "  \n**Ferramentas:** " + pf.ferramentas + (pf.multi.length ? "  \n**Multiclasse:** " + pf.multi.join("; ") : "") : ""].filter(Boolean).join("\n\n"), "");
     if ((c.lore || "").trim()) L.push("### História", c.lore.trim(), "");

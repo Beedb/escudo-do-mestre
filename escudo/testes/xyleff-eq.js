@@ -60,7 +60,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms || 60));
   // ficha do Piaro: Bárbaro 3 (Coração Selvagem) / Lutador 2 (Muay Thai) · Oni (Satomi), Fazendeiro
   const D = JSON.parse(w.localStorage.getItem("escudo-fichas-v1"));
   const c = D.chars.find(x => x.id === D.cur) || D.chars[0];
-  Object.assign(c, {ed:"2024", name:"Piaro", cls:"Bárbaro", sub:"Trilha do Coração Selvagem", lvl:5, multi:[{cls:"Lutador", lvl:2, sub:"Muay Thai", caminho:""}], species:"Oni (Satomi)", bg:"Fazendeiro", langs:"Comum, Shinsei no Kokumin, Élfico, Goblin"});
+  Object.assign(c, {ed:"2024", name:"Piaro", cls:"Bárbaro", sub:"Trilha do Coração Selvagem", lvl:5, multi:[{cls:"Lutador", lvl:2, sub:"Muay Thai", caminho:""}], species:"Oni (Satomi)", bg:"Fazendeiro", langs:"Comum, Shinsei no Kokumin, Élfico, Goblin", equip:"", bag:[{n:"Machadinha",q:4,peso:1},{n:"Machado Grande",q:1,peso:3.5,eq:true}], coins:{pc:0,pp:0,pe:0,po:65,pl:0}});
   D.cur = c.id;
   dom = abre({"escudo-fichas-v1": JSON.stringify(D)}); await espera();
   w = dom.window; d = w.document;
@@ -75,6 +75,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms || 60));
   ver("características do Lutador", /Postura/.test(md) && /Golpe Baixo/.test(md) && /Fundamentos Marciais/.test(md));
   ver("subclasse do Bárbaro", /Falar com Animais|Orador dos Animais|Fúria dos Ermos|Fúria da Natureza/.test(md));
   ver("proficiências no Markdown", /\*\*Ferramentas:\*\* Ferramentas de Carpinteiro/.test(md) && /\*\*Armas:\*\* armas simples e marciais/.test(md) && /Corporal \(multiclasse de Lutador\)/.test(md));
+  ver("inventário e moedas no Markdown", /- 4 Machadinha\n- Machado Grande \(equipado\)/.test(md) && /65 PO/.test(md));
   ver("texto da característica num bloco que abre", /> \[!note\]- /.test(md));
   if (process.argv[3] === "md") console.log(md);
   console.log("xyleff-eq: " + ok + " ok, " + falhas.length + " falhas" + (falhas.length ? " → " + falhas.join(" | ") : ""));
