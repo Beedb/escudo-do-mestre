@@ -327,17 +327,52 @@ ESCUDO.fichaExtras = function(F){
     return [m.t === "ataque" ? "ataque " + sg(q.atk) : m.sv ? "salvaguarda de " + ATN[m.sv] : "", e.dano ? e.dano + " " + m.tipo : "", e.cura ? "cura " + e.cura + (m.mod ? " + mod" : "") : ""].filter(Boolean).join(" · ");
   }
   const sg = n => (n < 0 ? "−" : "+") + Math.abs(n);
+  /* Grimório: as magias escritas nas caixas de círculo, com filtros, preparadas, concentração, conjurar (gasta o espaço) e o que foi usado */
+  const GF = {lv:"", esc:"", prep:false, conc:false};
+  const metaMagia = cab => { cab = cab || ""; const g = re => (cab.match(re) || [])[1] || ""; const e0 = (cab.match(/^\s*([A-Za-zÀ-ÿ]+)/) || [])[1] || "";
+    return {escola: e0 ? e0[0].toUpperCase() + e0.slice(1).toLowerCase() : "", comp: g(/Componentes:\s*(.+?)\s*Duração:/), dur: g(/Duração:\s*(.+)$/), tempo: g(/Tempo de Conjuração:\s*(.+?)\s*Alcance:/), alc: g(/Alcance:\s*(.+?)\s*Componentes:/), conc: /Concentração/i.test(cab), ritual: /\britual\b/i.test(cab)}; };
   function magiasRolarHTML(c){
     const L = magiasDaFicha(c);
     if (!L.length) return "";
+    c.prep = c.prep || {};
     const maxC = Math.max(1, ...Object.keys(c.spells || {}).filter(k => String(c.spells[k] || "").trim()).map(Number));
-    return '<details class="howto sproll" open><summary>Rolar magia (' + L.length + ')</summary><ul>' + L.map(({n, m}, i) => {
-      const rola = m.t || m.dano || m.cura, sobe = m.lv && m.up;
-      const circ = sobe ? '<select data-spc="' + i + '" aria-label="Círculo usado">' + Array.from({length: Math.max(m.lv, maxC) - m.lv + 1}, (_, j) => '<option>' + (m.lv + j) + '</option>').join("") + '</select>' : "";
-      return '<li><details class="lt"><summary><b>' + esc(n) + '</b> <span class="note">' + (m.lv ? m.lv + "º" : "truque") + (resumoMagia(c, m) ? " · " + esc(resumoMagia(c, m)) : "") + '</span></summary><div class="ltx">' +
-        (m.cab ? '<p><i>' + esc(m.cab) + '</i></p>' : "") + paras(m.txt) + '</div></details>' +
-        (rola ? '<span class="sprb">' + circ + '<button type="button" data-act="sproll" data-i="' + i + '">Rolar</button></span>' : "") + '</li>';
-    }).join("") + '</ul></details>';
+    const escolas = [...new Set(L.map(x => metaMagia(x.m.cab).escola).filter(Boolean))].sort();
+    const prepN = L.filter(x => x.m.lv && c.prep[x.n]).length;
+    const vis = L.map((x, i) => Object.assign({i, mt: metaMagia(x.m.cab)}, x)).filter(x => (GF.lv === "" || String(x.m.lv || 0) === GF.lv) && (!GF.esc || x.mt.escola === GF.esc) && (!GF.prep || !x.m.lv || c.prep[x.n]) && (!GF.conc || x.mt.conc));
+    const log = (c.spLog || []).slice(0, 6);
+    return '<details class="howto sproll grim" open><summary>Grimório (' + L.length + ')' + (prepN ? ' · ' + prepN + ' preparada' + (prepN > 1 ? "s" : "") : "") + '</summary>' +
+      (c.conc ? '<p class="grim-conc">Concentrando em <b>' + esc(c.conc) + '</b> <button type="button" data-act="spconcx">Encerrar</button></p>' : "") +
+      '<div class="grim-f"><select data-gf="lv" aria-label="Círculo"><option value="">Todos os círculos</option>' + [...new Set(L.map(x => x.m.lv || 0))].sort((a, b) => a - b).map(v => '<option value="' + v + '"' + (GF.lv === String(v) ? " selected" : "") + '>' + (v ? v + "º círculo" : "Truques") + '</option>').join("") + '</select>' +
+        (escolas.length > 1 ? '<select data-gf="esc" aria-label="Escola"><option value="">Todas as escolas</option>' + escolas.map(e => '<option' + (GF.esc === e ? " selected" : "") + '>' + esc(e) + '</option>').join("") + '</select>' : "") +
+        '<label class="inl"><input type="checkbox" data-gf="prep"' + (GF.prep ? " checked" : "") + '> Só preparadas</label><label class="inl"><input type="checkbox" data-gf="conc"' + (GF.conc ? " checked" : "") + '> Só concentração</label></div>' +
+      '<ul>' + (vis.length ? vis.map(({n, m, i, mt}) => {
+        const rola = m.t || m.dano || m.cura, sobe = m.lv && m.up;
+        const circ = sobe ? '<select data-spc="' + i + '" aria-label="Círculo usado">' + Array.from({length: Math.max(m.lv, maxC) - m.lv + 1}, (_, j) => '<option>' + (m.lv + j) + '</option>').join("") + '</select>' : "";
+        const tags = [mt.escola, mt.conc ? "Concentração" : "", mt.ritual ? "Ritual" : "", mt.comp ? "Comp. " + mt.comp.replace(/\s*\(.*$/, "") + (/\(/.test(mt.comp) ? " (M)" : "") : "", mt.dur && !mt.conc ? mt.dur : mt.conc ? mt.dur.replace(/^Concentração,\s*/i, "") : ""].filter(Boolean);
+        return '<li class="' + (m.lv && !c.prep[n] ? "nprep" : "") + '">' + (m.lv ? '<button type="button" class="grim-p" data-act="spprep" data-n="' + esc(n) + '" aria-pressed="' + !!c.prep[n] + '" title="' + (c.prep[n] ? "Preparada (clique para tirar)" : "Marcar como preparada") + '">' + (c.prep[n] ? "◆" : "◇") + '</button>' : '<span class="grim-p" title="Truque: sempre pronto">✦</span>') +
+          '<details class="lt"><summary><b>' + esc(n) + '</b> <span class="note">' + (m.lv ? m.lv + "º" : "truque") + (resumoMagia(c, m) ? " · " + esc(resumoMagia(c, m)) : "") + '</span>' + (tags.length ? '<span class="grim-t">' + tags.map(t => '<i>' + esc(t) + '</i>').join("") + '</span>' : "") + '</summary><div class="ltx">' +
+          (m.cab ? '<p><i>' + esc(m.cab) + '</i></p>' : "") + paras(m.txt) + '</div></details>' +
+          '<span class="sprb">' + circ + (rola ? '<button type="button" data-act="sproll" data-i="' + i + '">Rolar</button>' : "") + '<button type="button" data-act="spcast" data-i="' + i + '" title="Conjurar: gasta o espaço, marca concentração e registra">Conjurar</button></span></li>';
+      }).join("") : '<li class="note">Nenhuma magia com esses filtros.</li>') + '</ul>' +
+      (log.length ? '<p class="grim-log"><b>Usadas há pouco:</b> ' + log.map(x => esc(x.n) + (x.circ ? " (" + x.circ + "º)" : "") + ' <small>' + new Date(x.t).toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"}) + '</small>').join(" · ") + ' <button type="button" class="x" data-act="splogx">limpar</button></p>' : "") + '</details>';
+  }
+  document.addEventListener("change", e => { const t = e.target; if (!t.dataset || !t.dataset.gf || !t.closest(".grim")) return; GF[t.dataset.gf] = t.type === "checkbox" ? t.checked : t.value; renderSheet(); });
+  function conjurar(c, i, circ){
+    const x = magiasDaFicha(c)[i]; if (!x) return;
+    const {n, m} = x, mt = metaMagia(m.cab), cir = m.lv ? Math.max(m.lv, circ || m.lv) : 0;
+    let gasto = "";
+    if (cir){
+      const tem = k => document.querySelectorAll('[data-slot^="' + k + '|"]').length, usados = k => +(c.slotsUsed[k] || 0);
+      if (tem(String(cir)) && usados(String(cir)) < tem(String(cir))){ c.slotsUsed[String(cir)] = usados(String(cir)) + 1; gasto = "espaço de " + cir + "º círculo gasto"; }
+      else if (tem("p") && usados("p") < tem("p")){ c.slotsUsed.p = usados("p") + 1; gasto = "espaço de pacto gasto"; }
+      else if (mt.ritual) gasto = "sem espaço: só como ritual (+10 minutos)";
+      else { toast("Sem espaços de " + cir + "º círculo. Eles voltam no descanso longo."); return; }
+    }
+    const antes = c.conc;
+    if (mt.conc) c.conc = n;
+    c.spLog = [{n, circ:cir, t:Date.now()}].concat(c.spLog || []).slice(0, 15);
+    renderSheet();
+    toast(n + " conjurada" + (gasto ? ": " + gasto : "") + (mt.conc ? ". Concentração" + (antes && antes !== n ? " (encerrou " + antes + ")" : "") + "." : "."));
   }
   function rolarMagia(c, i, circ){
     const x = magiasDaFicha(c)[i]; if (!x || !window.Dados) return;
@@ -350,6 +385,10 @@ ESCUDO.fichaExtras = function(F){
   function click(c, b){
     const act = b.dataset.act;
     if (act === "sproll"){ const s = document.querySelector('select[data-spc="' + b.dataset.i + '"]'); rolarMagia(c, +b.dataset.i, s ? +s.value : 0); return true; }
+    if (act === "spcast"){ const s = document.querySelector('select[data-spc="' + b.dataset.i + '"]'); conjurar(c, +b.dataset.i, s ? +s.value : 0); return true; }
+    if (act === "spprep"){ c.prep = c.prep || {}; const n = b.dataset.n; if (c.prep[n]) delete c.prep[n]; else c.prep[n] = true; renderSheet(); return true; }
+    if (act === "spconcx"){ toast("Concentração em " + c.conc + " encerrada."); c.conc = ""; renderSheet(); return true; }
+    if (act === "splogx"){ c.spLog = []; renderSheet(); return true; }
     const hd = +(($("hd-die") || {}).value) || dados(c)[0];
     if (act === "hproll"){ const i = b.dataset.i; c.hpRolls[i] = roll("Dado de Vida · nível " + i, dados(c)[i-1]); renderSheet(); }
     else if (act === "hdspend"){

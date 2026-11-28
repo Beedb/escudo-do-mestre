@@ -49,7 +49,7 @@ ESCUDO.fichaImpressa = function(F){
     main += sec("Características e talentos", feats + (has(c.feat || featOf(c)) && c.ed === "2024" ? '<p class="pf-inline">Talento de origem: <b>' + esc(c.feat || featOf(c)) + '</b></p>' : "") +
       (has(c.feats) ? '<p class="pf-txt">' + esc(c.feats.trim()) + '</p>' : lines(4)), "pf-flow");
     const coins = '<div class="pf-coins">' + ["pc","pp","pe","po","pl"].map(k => box(k.toUpperCase(), +c.coins[k] || 0)).join("") + '</div>';
-    const eq = sec("Equipamento", '<p class="pf-inline">Armadura: <b>' + esc(armor) + (c.shield ? " + escudo" : "") + '</b></p>' + (has(c.equip) ? '<p class="pf-txt">' + esc(c.equip.trim()) + '</p>' : lines(5)) + coins);
+    const eq = sec("Equipamento", '<p class="pf-inline">Armadura: <b>' + esc(armor) + (c.shield ? " + escudo" : "") + '</b></p>' + (has((ESCUDO.equipTexto ? ESCUDO.equipTexto(c) : c.equip || "")) ? '<p class="pf-txt">' + esc((ESCUDO.equipTexto ? ESCUDO.equipTexto(c) : c.equip || "").trim()) + '</p>' : lines(5)) + coins);
     const extra = eq + text("Idiomas e proficiências", c.langs) + text("História", c.lore) + text("Personalidade", c.traits) + text("Anotações", c.notes);
     return h + attrs + combat + '<div class="pf-cols"><div>' + side + '</div><div>' + main + '</div></div><div class="pf-two">' + extra + sec("Anotações da sessão", lines(8)) + '</div>';
   }

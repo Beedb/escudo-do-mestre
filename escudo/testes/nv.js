@@ -2,7 +2,7 @@ const {JSDOM}=require("jsdom");const fs=require("fs");
 const html=require("./carregar")(process.argv[2]);const errs=[];
 const dom=new JSDOM(html,{runScripts:"dangerously",url:"http://x/#notas",beforeParse(w){w.addEventListener("error",e=>errs.push(e.message));w.console.error=m=>errs.push(String(m));}});
 const w=dom.window,d=w.document,q=s=>d.querySelector(s);
-console.log("aba notas visível:",!q("#view-notas").hidden,"| capa:",!!q("#cover").style.backgroundImage,"| campanha:",q("#camp-name").value);
+console.log("aba notas visível:",!q("#view-notas").hidden,"| campanha:",w.ESCUDO.campanha.atual().name);
 console.log("árvore:",[...d.querySelectorAll("#nv-tree summary")].map(x=>x.textContent).join(", "));
 const md=w.EscudoNotas.md;
 console.log(md("---\ntipo: NPC\n---\n# Título\nTexto **forte** e *it* com [[Comece aqui]] e [[Fulano|o Fulano]] #npc ==marca==\n\n> [!warning] Cuidado\n> Linha\n\n- [ ] tarefa\n- [x] feita\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n![[img.png]] `code` <script>x</script>"));

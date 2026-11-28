@@ -188,7 +188,7 @@ ESCUDO.fichaPDF = function(F){
         [v24 && has(c.feat || featOf(c)) ? "Talento de origem: " + (c.feat || featOf(c)) : "", c.feats || "", featText(c)].filter(has).join("\n"));
       const ey = bottom - eqH - 28;
       const armor = (ARMOR[c.armor] || ARMOR.nenhuma)[0];
-      area("Equipamento", rx, ey, rw, eqH, ["Armadura: " + armor + (c.shield ? " + escudo" : ""), c.equip || ""].filter(has).join("\n"));
+      area("Equipamento", rx, ey, rw, eqH, ["Armadura: " + armor + (c.shield ? " + escudo" : ""), (ESCUDO.equipTexto ? ESCUDO.equipTexto(c) : c.equip || "")].filter(has).join("\n"));
       const mw = (rw - 4 * 6) / 5;
       ["pc","pp","pe","po","pl"].forEach((k, i) => {
         const x = rx + i * (mw + 6), t = bottom - 22;

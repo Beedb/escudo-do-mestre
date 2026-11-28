@@ -4,7 +4,8 @@
    sem o que está oculto, e acompanha o mestre (localStorage + BroadcastChannel). Imagens ficam no IndexedDB. */
 window.ESCUDO = window.ESCUDO || {};
 (function(){
-  const KEY = "escudo-mesa-v1", FICHAS = "escudo-fichas-v1", COMBATE = "vigilia-inimigos-v2";
+  const CH = b => ESCUDO.campanha ? ESCUDO.campanha.chave(b) : b;
+  const KEY = CH("escudo-mesa-v1"), FICHAS = "escudo-fichas-v1", COMBATE = CH("vigilia-inimigos-v2");
   const TELA = location.hash === "#mesa-tela";
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const uid = () => Math.random().toString(36).slice(2, 9);

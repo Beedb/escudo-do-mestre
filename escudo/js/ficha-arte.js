@@ -405,7 +405,7 @@ window.ESCUDO = window.ESCUDO || {};
       const cabecalho = (titulo2, P) => { P.cantos(); P.dragao(520, 62, 1.7, -.12, true, "rgba(112,28,22,.95)"); P.dragao(468, 44, .8, .15, true); P.risco(34, 78, 330, 77, 2.2); };
       const armor = (ARMOR[c.armor] || ARMOR.nenhuma)[0];
       await paineis([["Características e talentos", 34, 96, 300, 700, [v24 && has(c.feat || featOf(c)) ? "Talento de origem: " + (c.feat || featOf(c)) : "", c.feats || "", K.featText(c)].filter(has).join("\n")],
-        ["Equipamento", 350, 96, 212, 390, ["Armadura: " + armor + (c.shield ? " + escudo" : ""), c.equip || ""].filter(has).join("\n")],
+        ["Equipamento", 350, 96, 212, 390, ["Armadura: " + armor + (c.shield ? " + escudo" : ""), (ESCUDO.equipTexto ? ESCUDO.equipTexto(c) : c.equip || "")].filter(has).join("\n")],
         ["Idiomas e proficiências", 350, 500, 212, 190, c.langs]],
         {arte: P => { cabecalho("", P); for (let i = 0; i < 5; i++) P.quadro(350 + i * 44, 726, 36, 34, 2.2); },
          campos: () => { rot("PERTENCES E DONS", 36, 68, 24); rot("MOEDAS", 456, 714, 12, {c:true});
@@ -650,7 +650,7 @@ window.ESCUDO = window.ESCUDO || {};
       const raca = [c.species, c.subrace].filter(has).join(", "), classe = ESCUDO.multi.classeSub(c);
       const armor = (ARMOR[c.armor] || ARMOR.nenhuma)[0];
       const moedas = ["pc","pp","pe","po","pl"].map(k => +c.coins[k] ? (+c.coins[k]) + " " + k.toUpperCase() : "").filter(Boolean).join("  ");
-      const inventario = ["Armadura: " + armor + (c.shield ? " + escudo" : ""), c.equip || "", moedas ? "Moedas: " + moedas : ""].filter(has).join("\n");
+      const inventario = ["Armadura: " + armor + (c.shield ? " + escudo" : ""), (ESCUDO.equipTexto ? ESCUDO.equipTexto(c) : c.equip || ""), moedas ? "Moedas: " + moedas : ""].filter(has).join("\n");
       const talentos = [v24 && has(c.feat || featOf(c)) ? "Talento de origem: " + (c.feat || featOf(c)) : "", c.feats || "", K.featText(c)].filter(has).join("\n");
       const atks = c.attacks.filter(x => has(x.n) || has(x.dice)).map(x => { const a = x.ab === "cast" ? (d.cast || "int") : x.ab, m = mod(c, a), mg = +x.mag || 0;
         return [x.n || "", sg(m + (x.prof ? p : 0) + mg), x.dice ? x.dice.replace(/^(\S+)/, "$1" + (m + mg ? " " + sg(m + mg) : "")) : "", [x.props, x.mast ? "maestria: " + x.mast : ""].filter(has).join(" · ")]; });

@@ -184,3 +184,15 @@ Publicado com os assistentes, o retrato e a multiclasse. O nome "Masmorra de Yso
 - Faixa de iniciativa embaixo do mapa (da aba Combate), com a vez marcada no token.
 - **Tela dos jogadores**: botão abre `index.html#mesa-tela` noutra janela (TV/2º monitor): só o mapa, névoa opaca, sem ocultos, PV só dos personagens. Sincroniza por localStorage (`escudo-mesa-v1`) + BroadcastChannel (régua, sinais e "Jogadores seguem minha vista"). "Ver como jogador" mostra isso na mesma tela (bom no APK).
 - Sem paredes/linha de visão, áudio e mesa online (ideias das imagens do WorldCraft que ficaram para depois). Teste `testes/mesa.js`.
+
+## Casca nova e Caminho A (28/11/2026)
+- Do "PROMPT MESTRE": o Caminho A (tudo sem servidor) está feito. Caminho B (login, permissões de mestre/jogador, sincronizar entre aparelhos; Supabase) não foi feito.
+- `js/shell.js` + `css/shell.css`: barra lateral (Início, Jogador, Mestre, Geral; recolhível), barra do topo com campanha atual e busca global (Ctrl+K, `ESCUDO.buscaGlobal`), barra de baixo e gaveta no celular (<820px), botão flutuante "Criar" (`ESCUDO.acoesRapidas`). Telas novas: `#inicio` (painel com mapa, primeiros passos, módulos, atividade recente), `#campanhas`, `#config` (perfil, tema escuro/claro/sistema, backup completo, histórico de versões). Fonte Cinzel nos títulos.
+- `js/roteador.js` carrega por último; tela padrão `inicio`; atalhos `#inventario`, `#grimorio` (abrem a ficha na seção) e `#encontros` (Combate). Evento `escudo:tela`.
+- `js/campanhas.js` (substitui `campanha.js`): várias campanhas em `escudo-campanhas-v1`. A "padrao" usa as chaves antigas; as outras usam `chave@id` (combate, anotações, mesa, baú). Trocar campanha recarrega a página. Fichas têm `camp` e `arq` (arquivar), filtro na barra da ficha. Baú do grupo por campanha.
+- `js/biblioteca.js`: 12 categorias, filtro por edição e nível, favoritos, histórico, comparar dois, selo de licença, conteúdo próprio (exportar/importar JSON). `data/regras.js` (local, gerado por `ferramentas/livros/regras.py` dos txt dos LdJ): glossário 2024 e condições 2014.
+- `js/criaturas.js` (aba Monstros e NPCs): bloco de estatísticas com visão do mestre/jogadores (segredo escondido), pôr no combate, duplicar, Markdown, exportar/importar.
+- Combate: resistências/imunidades na linha, montador com lista de criaturas e dificuldade, "Pôr personagens da campanha", resumo ao encerrar (vira anotação em "Sessões").
+- Ficha: inventário (`c.bag`, peso x Força×7,5, equipar muda CA/ataques, mandar ao baú) e Grimório (filtros, preparadas `c.prep`, Conjurar gasta espaço e marca concentração `c.conc`, registro `c.spLog`). `ESCUDO.equipTexto(c)` alimenta impressão e PDF.
+- `js/versoes.js`: IndexedDB `escudo-versoes`, foto das chaves que mudaram a cada 60 s, até 25 por chave por 60 dias; restaurar em Configurações.
+- Teste novo `testes/painel.js` (54 verificações).

@@ -1,6 +1,6 @@
 /* Anotações da campanha: pastas, notas em Markdown, [[links]], #tags e callouts, como no Obsidian */
 (function(){
-  const KEY = "escudo-notas-v1";
+  const KEY = ESCUDO.campanha ? ESCUDO.campanha.chave("escudo-notas-v1") : "escudo-notas-v1";
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const uid = () => Math.random().toString(36).slice(2, 10);
@@ -222,5 +222,8 @@
   };
 
   window.EscudoNotas = {md};
+  // usado pela busca global, pelo painel inicial e pelo resumo do combate
+  ESCUDO.notas = {lista: () => D.notes, abrir: id => { location.hash = "#notas"; open(id); },
+    nova: (title, body, folder) => { const n = newNote(title, folder || ""); if (body){ n.body = body; n.upd = Date.now(); save(); refresh(); } return n; }};
   refresh();
 })();

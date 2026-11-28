@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Escudo do Mestre</title>
 <!--artifact <meta name="claude:viewport-fit-sides" content="cover"> -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Alegreya:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=IM+Fell+English+SC&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Alegreya:ital,wght@0,400;0,600;1,400&display=swap">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/dados.css">
 <link rel="stylesheet" href="css/criar.css">
@@ -15,12 +15,12 @@
 <link rel="stylesheet" href="css/fim.css">
 <link rel="stylesheet" href="css/ficha-impressa.css">
 <link rel="stylesheet" href="css/mesa.css">
+<link rel="stylesheet" href="css/shell.css">
+<script>try{var t=(JSON.parse(localStorage.getItem("escudo-config-v1"))||{}).tema||"escuro";if(t!=="sistema")document.documentElement.setAttribute("data-theme",t==="claro"?"light":"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}</script>
 </head>
 <body>
 <div class="wrap">
   <header class="site">
-    <div class="cover" id="cover"><div class="cover-bt"><span id="cv-msg" role="status"></span><label class="cv-up">Trocar capa<input type="file" accept="image/*" id="cv-file" hidden></label><button type="button" id="cv-del" hidden>Capa padrão</button></div></div>
-    <div class="site-t"><div class="kicker">Escudo do Mestre</div><input id="camp-name" class="camp" aria-label="Nome da campanha" placeholder="Nome da campanha"><input id="camp-sub" class="camp-sub" aria-label="Frase da campanha" placeholder="Uma frase, o nome do mestre, a próxima sessão…"></div>
     <nav class="tabs" aria-label="Seções"><a href="#combate">Combate</a><a href="#itens">Itens</a><a href="#fichas">Fichas</a><a href="#notas">Anotações</a></nav>
   </header>
 
@@ -51,13 +51,14 @@
         </table>
       </div>
       <div class="foot"><span id="summary"></span>
-        <span class="addpc"><input id="pc-name" type="text" placeholder="PJ ou aliado" aria-label="Nome do PJ"><button id="btn-pc" type="button">Pôr na iniciativa</button></span>
+        <span class="addpc"><input id="pc-name" type="text" placeholder="PJ ou aliado" aria-label="Nome do PJ"><button id="btn-pc" type="button">Pôr na iniciativa</button><button id="btn-pcs-camp" type="button" title="Põe as fichas ligadas à campanha em uso">PJs da campanha</button></span>
       </div>
       <div class="bt">
         <button id="btn-clear" type="button">Encerrar luta</button>
         <span class="ask" id="clear-confirm" hidden>Tirar todos os inimigos e zerar a iniciativa?
           <button id="clear-yes" type="button">Sim</button><button id="clear-no" type="button">Não</button></span>
       </div>
+      <div class="resumo" id="resumo" hidden></div>
 
       <h2 id="h-log" style="margin-top:14px">Registro</h2>
       <div class="log" id="log"></div>
@@ -99,6 +100,7 @@
         <input id="e-name" type="text" placeholder="Nome do encontro" aria-label="Nome do encontro">
         <div class="rw h"><span>Monstro</span><span>CA</span><span>PV</span><span>Qtd</span><span></span></div>
         <div class="rows" id="rows"></div>
+        <p class="budget" id="e-diff" aria-live="polite"></p>
         <div class="bt">
           <button id="btn-row" type="button">+ linha</button>
           <button id="btn-save" class="go" type="button">Salvar</button>
@@ -208,6 +210,7 @@
         <label class="blk">Cole o backup das fichas<textarea id="ch-imp-text" rows="4"></textarea></label>
         <div class="bt"><button id="ch-imp-ok" class="go" type="button">Importar</button><button id="ch-imp-no" type="button">Cancelar</button></div>
       </div>
+      <div class="ch-camp-bar bt" id="ch-camp-bar"></div>
       <div id="ch-list" class="ilist chlist" role="list"></div>
     </section>
     <div id="sheet" class="cs"></div>
@@ -245,6 +248,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <!--local--><script src="data/encontros.js"></script><!--/local-->
 <script src="js/salvar.js"></script>
+<script src="js/campanhas.js"></script>
 <script src="data/monstros-dnd.js"></script>
 <script src="data/ameacas-op.js"></script>
 <script src="data/dnd.js"></script>
@@ -265,7 +269,7 @@
 <script src="data/op-poderes.js"></script>
 <script src="data/limites.js"></script>
 <script src="data/caracteristicas.js"></script>
-<!--local--><script src="data/livro.js"></script><!--/local-->
+<!--local--><script src="data/livro.js"></script><script src="data/regras.js"></script><!--/local-->
 <script src="js/idiomas.js"></script>
 <!--local--><script src="data/xyleff.js"></script><!--/local-->
 <script src="js/fichas-extras.js"></script>
@@ -283,10 +287,13 @@
 <script src="js/fichas.js"></script>
 <!--local--><script src="data/xyleff-guia.js"></script><script src="js/guia.js"></script><!--/local-->
 <script src="js/mesa.js"></script>
-<script src="js/roteador.js"></script>
 <script src="js/dados.js"></script>
-<script src="js/campanha.js"></script>
 <script src="js/notas.js"></script>
 <script src="js/pdf.js"></script>
+<script src="js/biblioteca.js"></script>
+<script src="js/criaturas.js"></script>
+<script src="js/versoes.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/roteador.js"></script>
 </body>
 </html>

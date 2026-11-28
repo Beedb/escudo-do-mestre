@@ -1,6 +1,6 @@
 /* Aba Combate: iniciativa, PV, condições, sorteio e montador de encontros */
 (function(){
-  const KEY = "vigilia-inimigos-v2";
+  const KEY = ESCUDO.campanha ? ESCUDO.campanha.chave("vigilia-inimigos-v2") : "vigilia-inimigos-v2";
   const CONDS = ["Agarrado","Amedrontado","Atordoado","Caído","Cego","Concentrando","Contido","Enfeitiçado","Envenenado","Exaustão","Incapacitado","Invisível","Paralisado","Petrificado","Surdo"];
   const {ENCOUNTERS = [], MONSTERS_RAW, OPMON_RAW} = ESCUDO.data.combate;
   const {TYPES, CRXP, BUDGET, OPTYPES} = ESCUDO.data.combate;
@@ -31,12 +31,15 @@
   const all = () => S.pcs.concat(S.list);
   const anyById = id => all().find(x => x.id === id);
 
-  function add(name, ac, hp, qty){
+  function add(name, ac, hp, qty, cri){
     const same = S.list.filter(c => c.base === name).length;
+    if (!cri && ESCUDO.criaturas){ const m = ESCUDO.criaturas.porNome(name); if (m) cri = m.id; }
     for (let i = 1; i <= qty; i++){
-      const n = same + i;
-      S.list.push({id:uid(), base:name, name: (qty + same > 1) ? name + " " + n : name, ac, max:hp, hp, temp:0, init:"", cond:[]});
+      const n = same + i, x = {id:uid(), base:name, name: (qty + same > 1) ? name + " " + n : name, ac, max:hp, hp, temp:0, init:"", cond:[]};
+      if (cri) x.cri = cri;
+      S.list.push(x);
     }
+    if (!S.inicio) S.inicio = Date.now();
     log("Entrou: " + qty + "× " + name + ".");
   }
 
@@ -81,6 +84,12 @@
   function temp(c, n){ if (!n) return; if (n > c.temp){ c.temp = n; log(c.name + " ganhou " + n + " PV temporários"); } else toast(c.name + " já tem " + c.temp + " PV temporários. Não soma."); }
   const hpColor = c => { const r = c.hp / c.max; return r > .5 ? "var(--moss)" : r > .25 ? "var(--ochre)" : "var(--blood)"; };
 
+  /* resistências, imunidades e vulnerabilidades de uma criatura feita em Monstros e NPCs */
+  function defesas(x){
+    const m = x.cri && ESCUDO.criaturas ? ESCUDO.criaturas.get(x.cri) : null; if (!m) return "";
+    const p = [["Resiste", m.res], ["Imune", m.imu], ["Vulnerável", m.vul], ["Imune a condições", m.imuc]].filter(r => r[1] && String(r[1]).trim());
+    return p.length ? '<div class="defs">' + p.map(([a, b]) => '<span><b>' + a + ':</b> ' + esc(b) + '</span>').join(" ") + '</div>' : "";
+  }
   /* render */
   function render(){
     const edit = $("editmode").checked, hide = $("hidedown").checked;
@@ -105,7 +114,7 @@
       const ca = edit ? '<span class="edit"><input type="number" data-eac="' + x.id + '" value="' + x.ac + '" aria-label="CA"></span>' : x.ac;
       const max = edit ? '<span class="edit"> máx <input type="number" data-emax="' + x.id + '" value="' + x.max + '" aria-label="PV máximo"></span>' : '<small>/' + x.max + '</small>';
       return '<tr class="' + cls + '">' + ptr + ini +
-        '<td>' + name + conds + '</td>' +
+        '<td>' + name + defesas(x) + conds + '</td>' +
         '<td class="ca">' + ca + '</td>' +
         '<td class="hp"><span class="hpn">' + x.hp + max + (x.temp ? ' <span class="tmp">+' + x.temp + '</span>' : "") + '</span>' +
           '<div class="bar" aria-hidden="true"><i style="width:' + hpPct + '%;background:' + hpColor(x) + '"></i><i style="width:' + tPct + '%;background:var(--ward)"></i></div></td>' +
@@ -172,14 +181,56 @@
   $("hidedown").onchange = render;
   $("btn-clear").onclick = () => $("clear-confirm").hidden = false;
   $("clear-no").onclick = () => $("clear-confirm").hidden = true;
-  $("clear-yes").onclick = () => { S.list = []; S.pcs.forEach(p => p.init = ""); S.seq = []; S.cur = null; S.round = 1; log("Luta encerrada."); $("clear-confirm").hidden = true; render(); };
+  /* resumo da luta: rodadas, quem caiu, XP (D&D 2024), dano e cura do registro */
+  function resumo(){
+    const caidos = S.list.filter(c => c.hp === 0);
+    const xp = S.list.reduce((a, c) => { const m = MONSTERS.find(x => x.name === c.base); const k = c.cri && ESCUDO.criaturas ? (ESCUDO.criaturas.get(c.cri) || {}).nd : null; return a + (m ? m.xp || 0 : k != null && CRXP[k] != null ? CRXP[k] : 0); }, 0);
+    const desde = S.log.findIndex(l => /^Luta encerrada/.test(l.m)), L = (desde < 0 ? S.log : S.log.slice(0, desde)).slice().reverse();
+    let dano = 0, cura = 0; L.forEach(l => { const d = l.m.match(/ −(\d+) \(/), c = l.m.match(/ \+(\d+) \(/); if (d) dano += +d[1]; if (c) cura += +c[1]; });
+    const min = S.inicio ? Math.max(1, Math.round((Date.now() - S.inicio) / 60000)) : 0, pcs = Math.max(1, S.pcs.length), vivos = S.list.filter(c => c.hp > 0);
+    const linhas = ["**Rodadas:** " + S.round + (min ? " · cerca de " + min + " min" : ""),
+      "**Inimigos:** " + S.list.length + (S.list.length ? " (" + caidos.length + " derrotado" + (caidos.length === 1 ? "" : "s") + ")" : ""),
+      caidos.length ? "**Derrotados:** " + caidos.map(c => c.name).join(", ") : "",
+      vivos.length ? "**Ficaram de pé:** " + vivos.map(c => c.name + " (" + c.hp + "/" + c.max + " PV)").join(", ") : "",
+      S.pcs.length ? "**Personagens:** " + S.pcs.map(p => p.name).join(", ") : "",
+      xp ? "**XP dos monstros:** " + fmt(xp) + (S.pcs.length ? " · " + fmt(Math.floor(xp / pcs)) + " para cada personagem" : "") : "",
+      "**Dano causado:** " + fmt(dano) + " · **Cura:** " + fmt(cura)].filter(Boolean);
+    return {linhas, registro: L.map(l => (l.r ? "R" + l.r + " " : "") + l.m)};
+  }
+  let ultimoResumo = null;
+  function mostraResumo(r){
+    const box = $("resumo"); if (!box) return;
+    if (!r){ box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    box.innerHTML = '<h3>Resumo da luta</h3><ul>' + r.linhas.map(l => '<li>' + esc(l).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>") + '</li>').join("") + '</ul>' +
+      '<div class="bt"><button type="button" id="resumo-nota" class="go"' + (ESCUDO.notas ? "" : " hidden") + '>Salvar nas anotações</button><button type="button" id="resumo-x">Fechar</button></div>';
+  }
+  $("clear-yes").onclick = () => {
+    const r = resumo(); ultimoResumo = r;
+    S.list = []; S.pcs.forEach(p => p.init = ""); S.seq = []; S.cur = null; S.round = 1; S.inicio = null; log("Luta encerrada."); $("clear-confirm").hidden = true; render(); mostraResumo(r);
+  };
+  document.addEventListener("click", e => {
+    if (e.target.id === "resumo-x") mostraResumo(null);
+    else if (e.target.id === "resumo-nota" && ultimoResumo && ESCUDO.notas){
+      const d = new Date(), t = "Combate " + d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"});
+      ESCUDO.notas.nova(t, ultimoResumo.linhas.map(l => "- " + l).join("\n") + "\n\n## Registro\n\n" + ultimoResumo.registro.map(l => "- " + l).join("\n") + "\n\n#combate", "Sessões");
+      mostraResumo(null); toast("Resumo salvo em Anotações › Sessões.");
+    }
+  });
+  /* personagens da campanha em uso (fichas ligadas a ela) */
+  if ($("btn-pcs-camp")) $("btn-pcs-camp").onclick = () => {
+    const camp = ESCUDO.campanha ? ESCUDO.campanha.atual().id : "", F = ESCUDO.fichasVTT ? ESCUDO.fichasVTT.lista().filter(c => c.camp === camp && !c.arq) : [];
+    if (!F.length){ toast("Nenhuma ficha ligada a esta campanha. Ligue em Campanhas ou na própria ficha."); return; }
+    let n = 0; F.forEach(c => { if (!S.pcs.some(p => p.ficha === c.id || p.name === c.n)){ S.pcs.push({id:uid(), name:c.n, init:"", pc:true, ficha:c.id}); n++; } });
+    log(n ? n + " personagem(ns) da campanha na iniciativa." : "Os personagens da campanha já estavam na iniciativa."); render();
+  };
 
   /* montar encontro */
   let rowN = 0;
   function newRow(){
     const n = ++rowN, div = document.createElement("div");
     div.className = "rw";
-    div.innerHTML = '<input type="text" id="r'+n+'-name" data-f="name" placeholder="Nome" aria-label="Monstro">' +
+    div.innerHTML = '<input type="text" id="r'+n+'-name" data-f="name" placeholder="Nome ou busque" aria-label="Monstro" list="mon-dl">' +
       '<input type="number" id="r'+n+'-ac" data-f="ac" aria-label="CA">' +
       '<input type="number" id="r'+n+'-hp" data-f="hp" aria-label="PV">' +
       '<input type="number" id="r'+n+'-qty" data-f="qty" value="1" min="1" aria-label="Quantidade">' +
@@ -198,7 +249,36 @@
     if (!m.length){ toast("Coloque pelo menos um monstro com nome e PV."); return null; }
     return m;
   }
-  function resetBuilder(){ $("rows").innerHTML = ""; $("e-name").value = ""; newRow(); }
+  function resetBuilder(){ $("rows").innerHTML = ""; $("e-name").value = ""; newRow(); dificuldade(); }
+  /* nomes do Livro dos Monstros 2024 e das suas criaturas; ao escolher um, CA e PV vêm sozinhos */
+  function proprias(){ return ESCUDO.criaturas ? ESCUDO.criaturas.lista().filter(m => m.n) : []; }
+  function listaMonstros(){
+    let dl = $("mon-dl"); if (!dl){ dl = document.createElement("datalist"); dl.id = "mon-dl"; document.body.appendChild(dl); }
+    dl.innerHTML = proprias().map(m => '<option value="' + esc(m.n) + '">' + esc("Sua criatura · ND " + (m.nd || "?")) + '</option>').join("") +
+      MONSTERS.map(m => '<option value="' + esc(m.name) + '">' + esc("ND " + m.cr + " · " + (TYPES[m.type] || m.type)) + '</option>').join("");
+  }
+  const xpDe = name => { const p = proprias().find(m => m.n === name); if (p) return CRXP[p.nd] != null ? CRXP[p.nd] : null; const m = MONSTERS.find(x => x.name === name); return m ? m.xp : null; };
+  function dificuldade(){
+    const out = $("e-diff"); if (!out) return;
+    let xp = 0, sem = 0, tem = false;
+    document.querySelectorAll("#rows .rw").forEach(r => { const n = r.querySelector('[data-f="name"]').value.trim(); if (!n) return; tem = true; const q = Math.max(1, parseInt(r.querySelector('[data-f="qty"]').value, 10) || 1), x = xpDe(n); if (x == null) sem++; else xp += x * q; });
+    if (!tem){ out.innerHTML = ""; return; }
+    const pcs = gnum("g-pcs",1,10,4), lvl = gnum("g-lvl",1,20,4), B = BUDGET[lvl].map(v => v * pcs);
+    const nivel = xp === 0 ? "" : xp > B[2] ? "acima de Alta" : xp > B[1] ? "Alta" : xp > B[0] ? "Moderada" : "Baixa";
+    out.innerHTML = 'XP <b>' + fmt(xp) + '</b>' + (nivel ? ' · dificuldade <b>' + nivel + '</b>' : "") + ' para ' + pcs + ' PJs de nível ' + lvl + ' (baixa ' + fmt(B[0]) + ', moderada ' + fmt(B[1]) + ', alta ' + fmt(B[2]) + ')' +
+      (sem ? '<br><small>' + sem + ' linha(s) sem ND conhecido ficam fora da conta.</small>' : "") + '<br><small>PJs e nível vêm de “Sortear encontro”.</small>';
+  }
+  $("rows").addEventListener("change", e => {
+    const t = e.target;
+    if (t.dataset.f === "name"){ const n = t.value.trim(), r = t.closest(".rw"), p = proprias().find(m => m.n === n), m = MONSTERS.find(x => x.name === n);
+      const ac = p ? +p.ca || 10 : m ? m.ac : null, hp = p ? +p.pv || 1 : m ? m.hp : null;
+      if (ac != null && !r.querySelector('[data-f="ac"]').value) r.querySelector('[data-f="ac"]').value = ac;
+      if (hp != null && !r.querySelector('[data-f="hp"]').value) r.querySelector('[data-f="hp"]').value = hp; }
+    dificuldade();
+  });
+  $("rows").addEventListener("input", dificuldade);
+  ["g-pcs","g-lvl"].forEach(id => $(id).addEventListener("input", dificuldade));
+  document.addEventListener("escudo:tela", e => { if (e.detail.tela === "combate"){ listaMonstros(); render(); } });
   $("btn-row").onclick = () => newRow().querySelector("input").focus();
   $("btn-save").onclick = () => { const m = readRows(); if (!m) return; const label = $("e-name").value.trim() || "Encontro " + (S.custom.length + 1); S.custom.push({label, m}); resetBuilder(); toast("Salvo: " + label + "."); render(); };
   $("btn-now").onclick = () => { const m = readRows(); if (!m) return; m.forEach(x => add(x[0], x[1], x[2], x[3])); resetBuilder(); render(); };
@@ -286,4 +366,7 @@
   };
 
   render();
+  // para a biblioteca, Monstros e NPCs e o painel
+  ESCUDO.combate = {estado: () => S, poe({name, ac, hp, qty, cri}){ add(name, +ac || 10, Math.max(1, +hp || 1), Math.max(1, +qty || 1), cri); render(); toast(((+qty || 1) > 1 ? qty + "× " : "") + name + " entrou na luta."); }};
+  listaMonstros();
 })();

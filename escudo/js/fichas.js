@@ -166,7 +166,7 @@
   if (!D || !Array.isArray(D.chars) || !D.chars.length) D = {chars:[blank()], cur:null};
   if (!D.chars.find(c => c.id === D.cur)) D.cur = D.chars[0].id;
 
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch(e){ toast("Não deu para salvar no navegador."); } };
+  const save = () => { const cc = D.chars.find(c => c.id === D.cur); if (cc) cc.upd = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(D)); } catch(e){ toast("Não deu para salvar no navegador. Faça um backup em Configurações."); } };
   let tt; function toast(m){ $("ch-toast").textContent = m; clearTimeout(tt); tt = setTimeout(() => $("ch-toast").textContent = "", 5000); }
   const C = () => D.chars.find(c => c.id === D.cur);
 
@@ -326,6 +326,73 @@
     const t = r.fixos.join(", ") + (r.mais ? " e mais " + r.mais + " à escolha" : "");
     if (!(c.langs || "").trim() || c.langs === c._langsAuto){ c.langs = t; c._langsAuto = t; }
   }
+  /* ---------- inventário ---------- */
+  const CATS_INV = ["Armas", "Armaduras", "Munição", "Consumíveis", "Equipamento", "Mágicos", "Tesouros", "Outros"];
+  const kg = t => { const m = String(t || "").replace(",", ".").match(/([\d.]+)\s*(kg|g)\b/); return m ? (m[2] === "g" ? +m[1] / 1000 : +m[1]) : 0; };
+  function catalogo(n){
+    const w = WPN[n] && WPN[n].w; if (w) return {cat:"Armas", peso:kg(w[5]), w};
+    for (const [g, L] of Object.entries(GEAR)){ const x = L.find(y => y[0] === n); if (x) return {cat: /^Armadura|^Escudo/.test(g) ? "Armaduras" : g === "Munição" ? "Munição" : g === "Consumíveis" ? "Consumíveis" : "Equipamento", peso:kg(x[1]), g:x}; }
+    return null;
+  }
+  const pesoInv = c => (c.bag || []).reduce((a, x) => a + (+x.peso || 0) * (+x.q || 0), 0);
+  const pesoMoedas = c => Object.values(c.coins || {}).reduce((a, b) => a + (+b || 0), 0) / 50 * 0.5;
+  function invHTML(c){
+    c.bag = c.bag || [];
+    const L = c.bag.map((x, i) => [x, i]), For = (c.base.for || 10) + (c.bonus.for || 0) + (c.bgasi && +c.bgasi.for || 0);
+    const total = pesoInv(c) + pesoMoedas(c), cap = For * 7.5, fmt = n => (Math.round(n * 10) / 10).toLocaleString("pt-BR");
+    const grupos = CATS_INV.map(g => [g, L.filter(([x]) => (x.cat || "Outros") === g).sort((a, b) => (b[0].fav ? 1 : 0) - (a[0].fav ? 1 : 0) || String(a[0].n).localeCompare(b[0].n, "pt"))]).filter(g => g[1].length);
+    const linha = ([x, i]) => { const cat = catalogo(x.n), w = cat && cat.w, eqv = x.cat === "Armas" || x.cat === "Armaduras";
+      return '<div class="bagr' + (x.eq ? " eq" : "") + '"><button type="button" class="x inv-fav" data-act="bagfav" data-i="' + i + '" aria-pressed="' + !!x.fav + '" title="Favorito">' + (x.fav ? "★" : "☆") + '</button>' +
+        '<span class="inv-n"><input data-k="bag.' + i + '.n" value="' + esc(x.n) + '" aria-label="Item">' + (w ? '<small>' + esc(w[1] + " " + w[2] + (w[3] && w[3] !== "—" ? " · " + w[3] : "") + (w[4] ? " · Maestria: " + w[4] : "")) + '</small>' : cat && cat.g && cat.g[4] ? '<small>' + esc(cat.g[4]) + '</small>' : "") + '</span>' +
+        '<span class="inv-q"><button type="button" class="x" data-act="bagq" data-i="' + i + '" data-d="-1" aria-label="Menos um">−</button><input type="number" min="0" data-k="bag.' + i + '.q" value="' + (+x.q || 0) + '" aria-label="Quantidade"><button type="button" class="x" data-act="bagq" data-i="' + i + '" data-d="1" aria-label="Mais um">+</button></span>' +
+        '<input type="number" min="0" step="0.05" data-k="bag.' + i + '.peso" value="' + (+x.peso || 0) + '" aria-label="Peso em kg" title="kg cada">' +
+        '<select data-k="bag.' + i + '.cat" aria-label="Categoria">' + CATS_INV.map(g => '<option' + ((x.cat || "Outros") === g ? " selected" : "") + '>' + g + '</option>').join("") + '</select>' +
+        (eqv ? '<label class="inv-eq" title="Equipado"><input type="checkbox" data-k="bag.' + i + '.eq"' + (x.eq ? " checked" : "") + '> Equip.</label>' : '<span></span>') +
+        '<span class="inv-ac"><button type="button" class="x" data-act="bagbau" data-i="' + i + '" title="Mandar para o baú do grupo">baú</button><button type="button" class="x" data-act="bagdel" data-i="' + i + '" aria-label="Tirar ' + esc(x.n) + '">×</button></span></div>'; };
+    return '<section class="csb cs-inv"><h2>Inventário</h2>' +
+      '<p class="inv-peso' + (total > cap ? " over" : "") + '">Carga <b>' + fmt(total) + ' kg</b> de ' + fmt(cap) + ' kg (Força ' + For + ' × 7,5)' + (pesoMoedas(c) >= .05 ? ' · moedas ' + fmt(pesoMoedas(c)) + ' kg' : "") + (total > cap ? ' · <b>acima da capacidade</b>' : "") + '</p>' +
+      (grupos.length ? '<div class="inv-h"><span></span><span>Item</span><span>Qtd</span><span>kg</span><span>Categoria</span><span></span><span></span></div>' + grupos.map(([g, R]) => '<div class="inv-g">' + g + '</div>' + R.map(linha).join("")).join("") : '<p class="note">Nada no inventário. Adicione abaixo, ou passe o equipamento em texto para cá.</p>') +
+      '<div class="bt pick inv-add"><input id="bag-n" list="bag-dl" placeholder="Nome do item (da lista do livro ou próprio)" aria-label="Novo item"><input id="bag-q" type="number" min="1" value="1" aria-label="Quantidade"><button type="button" data-act="bagadd">Adicionar</button></div>' +
+      '<datalist id="bag-dl">' + Object.keys(WPN).concat(Object.values(GEAR).flat().map(g => g[0])).map(n => '<option value="' + esc(n) + '">').join("") + '</datalist>' +
+      '<p class="note">Marcar uma armadura ou o escudo como equipado muda a CA; marcar uma arma cria o ataque dela.</p></section>';
+  }
+  function poeNaBolsa(c, n, q){
+    c.bag = c.bag || [];
+    const cat = catalogo(n), ig = c.bag.find(x => x.n.toLowerCase() === n.toLowerCase());
+    if (ig){ ig.q = (+ig.q || 0) + q; return ig; }
+    const x = {n, q, peso: cat ? cat.peso : 0, cat: cat ? cat.cat : "Outros", eq:false, fav:false};
+    c.bag.push(x); return x;
+  }
+  function equipa(c, i, v){
+    const x = c.bag[i]; if (!x) return;
+    const cat = catalogo(x.n);
+    if (cat && cat.g && cat.g[3] === "escudo"){ x.eq = v; c.shield = v; toast(v ? "Escudo equipado: +2 na CA." : "Escudo guardado."); return; }
+    if (cat && cat.g && cat.g[3]){ c.bag.forEach(y => { const k = catalogo(y.n); if (y !== x && k && k.g && k.g[3] && k.g[3] !== "escudo") y.eq = false; }); x.eq = v;
+      if (v) c.armor = cat.g[3]; else if (c.armor === cat.g[3]) c.armor = "nenhuma"; toast(v ? x.n + " vestida. A CA foi recalculada." : x.n + " tirada."); return; }
+    if (cat && cat.w){ x.eq = v; const tem = c.attacks.findIndex(a => a.n === x.n);
+      if (v && tem < 0){ addWeapon(c, x.n); toast(x.n + ": ataque criado."); } else if (!v && tem >= 0){ c.attacks.splice(tem, 1); toast(x.n + ": ataque tirado."); } return; }
+    x.eq = v;
+  }
+  function textoParaBolsa(c){
+    const linhas = String(c.equip || "").split(/\n+/).map(l => l.replace(/^\s*[-*•]\s*/, "").trim()).filter(Boolean);
+    let n = 0;
+    linhas.forEach(l => {
+      let q = 1, nome = l.replace(/\s*\(.*?\)\s*$/, "").replace(/:.*$/, "").trim();
+      const m = nome.match(/^(\d+)\s*[x×]?\s+(.+)$/i); if (m){ q = +m[1]; nome = m[2]; }
+      const po = nome.match(/^(\d+)\s*(PO|PP|PC|PE|PL)$/i); if (po){ c.coins[po[2].toLowerCase()] = (+c.coins[po[2].toLowerCase()] || 0) + +po[1]; return; }
+      if (!catalogo(nome) && /s$/.test(nome) && catalogo(nome.replace(/s$/, ""))) nome = nome.replace(/s$/, "");
+      if (!catalogo(nome) && /es$/.test(nome) && catalogo(nome.replace(/es$/, ""))) nome = nome.replace(/es$/, "");
+      const x = poeNaBolsa(c, nome, q);
+      const k = catalogo(nome);
+      if (k && k.g && k.g[3] && (k.g[3] === "escudo" ? c.shield : c.armor === k.g[3])) x.eq = true;
+      if (k && k.w && c.attacks.some(a => a.n === nome)) x.eq = true;
+      n++;
+    });
+    c.equip = "";
+    return n;
+  }
+  ESCUDO.equipTexto = c => [(c.bag || []).map(x => ((+x.q || 0) > 1 ? x.q + " " : "") + x.n + (x.eq ? " (equipado)" : "")).join("\n"), c.equip || ""].filter(t => String(t).trim()).join("\n");
+
   function renderSheet(){
     if (C().ed === "op") return opRender(C());
     if (C().ed === "t20") return T20.render(C());
@@ -443,12 +510,13 @@
     }
 
     // resto
+    P.inv = invHTML(c);
     P.eq = '<section class="csb cs-eq"><h2>Equipamento</h2><div class="coins">' +
       [["pc","PC"],["pp","PP"],["pe","PE"],["po","PO"],["pl","PL"]].map(([k,n]) => '<label>' + n + num("coins." + k, c.coins[k]) + '</label>').join("") + '</div>' +
       startHTML(c) +
       '<div class="bt pick">' + pickSel("pick-gear", GEAR, "Armadura ou item do Livro do Jogador…", w => w[0] + " · " + (w[4] ? w[4].split(" · ")[0] + " · " : "") + w[2]) +
       '<button type="button" data-act="addgear">Adicionar</button></div>' + xbPick() + xmPick(c) + xmatPick(c) +
-      '<textarea data-k="equip" rows="6" placeholder="Um item por linha">' + esc(c.equip) + '</textarea></section>';
+      '<label class="blk">Equipamento em texto' + (c.equip && c.equip.trim() ? ' <button type="button" data-act="bagtxt" title="Passa cada linha para o inventário acima">Passar para o inventário</button>' : "") + '<textarea data-k="equip" rows="5" placeholder="Um item por linha">' + esc(c.equip) + '</textarea></label></section>';
     P.ft = '<section class="csb cs-ft"><h2>Características e talentos</h2>' + featHTML(c) + xftPick() + xciPick() + xroPick() + recHTML(c) + racaXHTML(c) + '<textarea data-k="feats" rows="8" placeholder="Traços da espécie, da classe e talentos">' + esc(c.feats) + '</textarea>' +
       '<h2>Idiomas e proficiências</h2><textarea data-k="langs" rows="3" placeholder="Idiomas, armas, armaduras, ferramentas">' + esc(c.langs) + '</textarea></section>';
     P.nt = '<section class="csb cs-nt"><h2>Personalidade e anotações</h2><textarea data-k="traits" rows="4" placeholder="Personalidade, ideais, vínculos, defeitos">' + esc(c.traits) + '</textarea>' +
@@ -458,7 +526,7 @@
       '<div class="dash"><div class="col cl">' + P.hero + P.cb + '</div>' +
       '<div class="col cc">' + P.ab + P.lore + '</div>' +
       '<div class="col cr">' + P.id + P.sv + '</div></div>' +
-      '<div class="rest">' + P.sk + P.at + (P.mg || "") + P.eq + P.ft + P.nt + '</div>';
+      '<div class="rest">' + P.sk + P.at + (P.mg || "") + P.inv + P.eq + P.ft + P.nt + '</div>';
     compute();
   }
   function radarSVG(c){
@@ -524,9 +592,22 @@
     renderList();
     save();
   }
+  let verArq = false, filtroCamp = "";
+  const CAMP = ESCUDO.campanha;
+  function campBar(){
+    const bx = $("ch-camp-bar"); if (!bx || !CAMP) return;
+    const c = C(), L = CAMP.lista(), nArq = D.chars.filter(x => x.arq).length;
+    bx.innerHTML = '<label>Mostrar<select id="ch-fcamp"><option value="">Todas as campanhas</option>' + L.map(x => '<option value="' + x.id + '"' + (filtroCamp === x.id ? " selected" : "") + '>' + esc(x.name) + '</option>').join("") + '<option value="__sem"' + (filtroCamp === "__sem" ? " selected" : "") + '>Sem campanha</option></select></label>' +
+      '<label class="inl"><input type="checkbox" id="ch-varq"' + (verArq ? " checked" : "") + '> Arquivadas (' + nArq + ')</label><span style="flex:1"></span>' +
+      '<label>Esta ficha na campanha<select id="ch-camp"><option value="">Nenhuma</option>' + L.map(x => '<option value="' + x.id + '"' + (c.camp === x.id ? " selected" : "") + '>' + esc(x.name) + '</option>').join("") + '</select></label>' +
+      '<button type="button" id="ch-arq">' + (c.arq ? "Desarquivar" : "Arquivar") + '</button>';
+  }
   function renderList(){
-    $("ch-list").innerHTML = D.chars.map(c => '<button type="button" role="listitem" class="item" data-ch="' + c.id + '" aria-current="' + (c.id === D.cur) + '">' +
-      '<i class="dot" style="background:var(--ward)"></i><span>' + esc(c.name || "Sem nome") + '</span><em>' + esc(MC.tem(c) ? MC.rotulo(c) : c.cls || "Sem classe") + ' ' + (MC.tem(c) ? "· " + (c.ed === "t20" ? "T20" : c.ed === "2014" ? "5.0" : "5.5") : c.ed === "t20" ? c.lvl + " · T20" : c.ed === "op" ? "NEX " + c.nex + "% · OP" : c.lvl + ' · ' + (c.ed === "2024" ? "5.5" : "5.0")) + '</em></button>').join("");
+    const vis = D.chars.filter(c => (verArq ? c.arq : !c.arq) && (!filtroCamp || (filtroCamp === "__sem" ? !c.camp || !CAMP.get(c.camp) : c.camp === filtroCamp)));
+    if (!vis.some(c => c.id === D.cur) && C()) vis.unshift(C());
+    campBar();
+    $("ch-list").innerHTML = vis.map(c => '<button type="button" role="listitem" class="item" data-ch="' + c.id + '" aria-current="' + (c.id === D.cur) + '">' +
+      '<i class="dot" style="background:' + (c.arq ? "var(--rule)" : "var(--ward)") + '"></i><span>' + esc(c.name || "Sem nome") + (c.arq ? ' <small>(arquivada)</small>' : "") + '</span><em>' + esc(MC.tem(c) ? MC.rotulo(c) : c.cls || "Sem classe") + ' ' + (MC.tem(c) ? "· " + (c.ed === "t20" ? "T20" : c.ed === "2014" ? "5.0" : "5.5") : c.ed === "t20" ? c.lvl + " · T20" : c.ed === "op" ? "NEX " + c.nex + "% · OP" : c.lvl + ' · ' + (c.ed === "2024" ? "5.5" : "5.0")) + '</em></button>').join("");
   }
 
   const {calc: opCalc, OCLS, opDefaults, oat, osk, opRender, opCompute, opRoll, opClick, opApplyOrigin, opApplyClass, opMarkdown, porArma: opPorArma, porItem: opPorItem} = ESCUDO.fichaOP({$, esc, sg, listSel, pickSel, save, mod, prof, withEmpty, inp, num, sel, out, renderSheet, setOut, compute, toast, opPick: (c, k) => opPickHTML(c, k), feats: c => featHTML(c)});
@@ -579,7 +660,8 @@
   ESCUDO.pdfFicha = ESCUDO.fichaPDF({C, sg, cd, mod, score, prof, skillTotal, hpMax, ac, initiative, speedOf, featOf, slotsOf, featHTML, op: opCalc, t20: T20.calc, toast});
   /* para a Mesa (js/mesa.js): lista das fichas, PV e CA atuais, abrir uma ficha */
   ESCUDO.fichasVTT = {
-    lista: () => D.chars.map(c => ({id:c.id, n:c.name || "Sem nome", img:c.img || ""})),
+    lista: () => D.chars.map(c => ({id:c.id, n:c.name || "Sem nome", img:c.img || "", camp:c.camp || "", arq:!!c.arq, ed:c.ed, cls:c.cls, lvl:c.lvl, upd:c.upd || 0})),
+    campanha: (id, camp) => { const c = D.chars.find(x => x.id === id); if (!c) return; c.camp = camp || ""; try { localStorage.setItem(KEY, JSON.stringify(D)); } catch(e){} if (id === D.cur) renderList(); },
     info: id => { const c = D.chars.find(x => x.id === id); if (!c) return null;
       let max = 0, hp = null, ca = 0;
       try {
@@ -589,7 +671,7 @@
       } catch(e){}
       return {n:c.name || "Sem nome", img:c.img || "", max:+max || 0, hp:hp == null ? +max || 0 : +hp, ca:+ca || 0};
     },
-    abrir: id => { if (!D.chars.some(c => c.id === id)) return; D.cur = id; save(); renderSheet(); location.hash = "#fichas"; }
+    abrir: id => { const c = D.chars.find(x => x.id === id); if (!c) return; if (c.arq) verArq = true; D.cur = id; save(); renderSheet(); location.hash = "#fichas"; }
   };
   $("ch-pdf").onclick = () => ESCUDO.pdfFicha.baixar("ilustrada");
   $("ch-pdf-simples").onclick = () => ESCUDO.pdfFicha.baixar("simples");
@@ -600,7 +682,7 @@
     for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]];
     o[ks[ks.length-1]] = v;
   }
-  const NUMK = /^(tibares|lvl|acMisc|hpMax|temp|hdUsed|hp|nex|defMisc|pvMisc|peMisc|sanMisc|pp)$|^(base|bonus|coins|at|tat|tskMisc|hpRolls|hdBy)\.|^rec\.\d+\.(max|used)$|^gem\.(hp|ac)$|^attacks\.\d+\.mag$|^inv\.\d+\.esp$/;
+  const NUMK = /^(tibares|lvl|acMisc|hpMax|temp|hdUsed|hp|nex|defMisc|pvMisc|peMisc|sanMisc|pp)$|^(base|bonus|coins|at|tat|tskMisc|hpRolls|hdBy)\.|^rec\.\d+\.(max|used)$|^gem\.(hp|ac)$|^attacks\.\d+\.mag$|^inv\.\d+\.esp$|^bag\.\d+\.(q|peso)$/;
   const STRUCT = ["ed","cls","lvl","hpMode","bg","species","subrace","sub","nex","patente","prot","trilha","poderes","rituais","at.int","at.agi","at.for","race","caminho","invCar","origem","tarmor","tshield","magias","tat.int"];
   function addWeapon(c, name){
     const {w, ranged} = WPN[name];
@@ -618,7 +700,9 @@
     if (k.startsWith("hpRolls.")){ c.hpRolls = c.hpRolls || {}; v = v ? Math.min(dados(c)[+k.split(".")[1] - 1] || cd(c).hd, Math.max(1, v)) : 0; }
     if (k === "lvl1"){ if (e.type === "change"){ MC.nivelPrimeira(c, v); renderSheet(); } return; }
     if (k.startsWith("hdBy.")){ const h = k.split(".")[1], u = usadosHD(c); u.por[h] = Math.max(0, Math.min(u.tem[h] || 0, v || 0)); c.hdUsed = Object.values(u.por).reduce((a, b) => a + b, 0); if (e.type === "change") renderSheet(); return; }
+    if (/^bag\.\d+\.eq$/.test(k)){ equipa(c, +k.split(".")[1], !!v); renderSheet(); return; }
     setPath(c, k, v);
+    if (/^bag\.\d+\.(cat|q|peso)$/.test(k) && e.type === "change"){ renderSheet(); return; }
     if (k === "ed"){
       if (c.ed === "op"){ opDefaults(c); if (!OCLS[c.cls]) c.cls = ""; }
       else if (c.ed === "t20"){ T20.defaults(c); if (!T20.CLASSES[c.cls]) c.cls = ""; }
@@ -775,6 +859,15 @@
       renderSheet(); toast(g[3] ? g[0] + " vestida e adicionada ao equipamento. A CA já foi atualizada." : g[0] + " adicionado ao equipamento.");
     }
     else if (act === "delimg"){ c.img = ""; renderSheet(); }
+    else if (act === "bagadd"){ const n = ($("bag-n").value || "").trim(); if (!n){ toast("Escreva o nome do item."); return; } poeNaBolsa(c, n, Math.max(1, +$("bag-q").value || 1)); renderSheet(); $("bag-n")?.focus(); }
+    else if (act === "bagdel"){ const x = c.bag[+b.dataset.i]; if (x && x.eq) equipa(c, +b.dataset.i, false); c.bag.splice(+b.dataset.i, 1); renderSheet(); }
+    else if (act === "bagq"){ const x = c.bag[+b.dataset.i]; if (x){ x.q = Math.max(0, (+x.q || 0) + +b.dataset.d); if (x.cat === "Munição" && x.q === 0) toast("Acabou: " + x.n + "."); renderSheet(); } }
+    else if (act === "bagfav"){ const x = c.bag[+b.dataset.i]; if (x){ x.fav = !x.fav; renderSheet(); } }
+    else if (act === "bagbau"){ const x = c.bag[+b.dataset.i]; if (!x || !ESCUDO.bau) return; const camp = c.camp && CAMP && CAMP.get(c.camp) ? c.camp : CAMP ? CAMP.atual().id : "padrao";
+      if (x.eq) equipa(c, +b.dataset.i, false);
+      if (!ESCUDO.bau.poe(camp, {n:x.n, q:+x.q || 1, de:c.name})){ toast("Não deu para salvar o baú."); return; }
+      c.bag.splice(+b.dataset.i, 1); renderSheet(); toast(x.n + " foi para o baú do grupo de " + CAMP.get(camp).name + "."); }
+    else if (act === "bagtxt"){ const n = textoParaBolsa(c); renderSheet(); toast(n ? n + " linha(s) viraram itens do inventário. Confira os pesos." : "Nada para passar."); }
     else if (act === "mcdel"){ MC.remove(c, +b.dataset.i); renderSheet(); }
     else if (act === "delatk"){ c.attacks.splice(+b.dataset.i, 1); renderSheet(); }
     else if (act === "hpdmg" || act === "hpheal" || act === "hpfull"){
@@ -782,7 +875,8 @@
       if (act === "hpfull"){ c.hp = null; toast("PV cheio: " + mx + "."); }
       else if (!n){ toast("Digite o valor primeiro."); return; }
       else if (act === "hpdmg"){ let r = n; const t = Math.min(+c.temp || 0, r); c.temp = (+c.temp || 0) - t; r -= t; c.hp = Math.max(0, now - r);
-        toast("−" + n + (t ? " (" + t + " no temporário)" : "") + ": " + now + " → " + c.hp + (c.hp === 0 ? ". Caiu: faça testes contra a morte." : ".")); }
+        toast("−" + n + (t ? " (" + t + " no temporário)" : "") + ": " + now + " → " + c.hp + (c.hp === 0 ? ". Caiu: faça testes contra a morte." : ".") + (c.conc && r > 0 ? (c.hp === 0 ? " Concentração em " + c.conc + " perdida." : " Concentração em " + c.conc + ": salvaguarda de Constituição CD " + Math.min(30, Math.max(10, Math.floor(r / 2))) + ".") : ""));
+        if (c.conc && c.hp === 0) c.conc = ""; }
       else { c.hp = Math.min(mx, now + n); if (c.hp === mx) c.hp = null; toast("+" + n + ": " + now + " → " + (c.hp ?? mx) + "."); if (now === 0){ c.ds = 0; c.df = 0; } }
       save(); renderSheet(); return;
     }
@@ -790,6 +884,19 @@
     else if (act === "race"){ const r = RACES14[c.species], sr = (subrOf(c) || [])[1] || {}; if (r){ const rb = c.subrace === "Humano Variante" ? {} : r[1]; AB.forEach(a => c.bonus[a] = (rb[a] || 0) + (sr[a] || 0)); renderSheet(); toast("Bônus aplicado." + (c.species === "Meio-Elfo" ? " Meio-Elfo escolhe mais dois +1: ponha no campo Raça de cada atributo." : c.subrace === "Humano Variante" ? " Humano Variante: ponha +1 em dois atributos na linha Racial." : "")); } }
   });
   $("ch-list").addEventListener("click", e => { const b = e.target.closest("[data-ch]"); if (!b) return; D.cur = b.dataset.ch; renderSheet(); });
+  if ($("ch-camp-bar")){
+    $("ch-camp-bar").addEventListener("change", e => {
+      const t = e.target, c = C();
+      if (t.id === "ch-fcamp"){ filtroCamp = t.value; renderList(); }
+      else if (t.id === "ch-varq"){ verArq = t.checked; renderList(); }
+      else if (t.id === "ch-camp"){ c.camp = t.value; save(); renderList(); toast(t.value ? c.name + " agora é da campanha " + CAMP.get(t.value).name + "." : c.name + " saiu da campanha."); }
+    });
+    $("ch-camp-bar").addEventListener("click", e => {
+      if (e.target.id !== "ch-arq") return; const c = C(); c.arq = !c.arq; save();
+      if (c.arq && !verArq){ const outra = D.chars.find(x => !x.arq); toast(c.name + " arquivada. Veja em “Arquivadas”."); if (outra){ D.cur = outra.id; renderSheet(); return; } }
+      renderList(); if (!c.arq) toast(c.name + " voltou para a lista.");
+    });
+  }
   /* assistente "Criar personagem" (D&D 5.5) */
   const CP = ESCUDO.criarPersonagem({sistemas: () => menuCriar.abrir(), esc, sg, AB, ABN, CLASSES, classSkills, SKILLS, SPECIES24, BG24, ALIGN, SUB24, STD, SUBR24, blank, limitsOf, slotsOf, cdDe: cd, hpMax, ac,
     adicionar: (c, fim) => { if (!fim){ D.chars.unshift(c); D.cur = c.id; return; } save(); renderSheet(); toast(c.name + " criado. Confira a ficha."); },

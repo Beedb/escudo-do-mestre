@@ -39,7 +39,7 @@
   if (!items.length) { items = rings(); save(); }
   cur = items[0].id;
 
-  function save(){ try { localStorage.setItem(KEY, JSON.stringify(items)); } catch(e) { toast("Não deu para salvar no navegador (pode ser a imagem grande demais)."); } }
+  function save(){ const g = items.find(i => i.id === cur); if (g) g.upd = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(items)); } catch(e) { toast("Não deu para salvar no navegador (pode ser a imagem grande demais)."); } }
   const get = () => items.find(i => i.id === cur) || items[0];
 
   function esc(s){ return String(s||"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
@@ -214,5 +214,7 @@
     } catch(e){ toast("Não deu para gerar a imagem. Tente de novo."); }
   };
 
+  // busca global e painel inicial
+  ESCUDO.itens = {lista: () => items, abrir: id => { if (!items.some(i => i.id === id)) return; cur = id; location.hash = "#itens"; fillForm(); render(); }};
   fillForm(); render();
 })();
