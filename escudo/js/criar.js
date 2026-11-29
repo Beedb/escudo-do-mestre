@@ -15,6 +15,15 @@ ESCUDO.criarPersonagem = function(F){
   Object.assign(VISAO, (ESCUDO.data.xyleff || {}).visao || {});
   const IDIOMAS = ["Linguagem de Sinais Comum","Dracônico","Anão","Élfico","Gigante","Gnômico","Goblin","Pequenino","Orc"];
   const D12 = [0,1,2,2,3,3,4,5,6,7,7,8]; // faces 1 a 12 da tabela de idiomas comuns
+  const RAROS = ["Abissal","Celestial","Dialeto Obscuro","Infernal","Primordial","Silvestre","Subcomum"];
+  /* idiomas das espécies do Guia do Satomi (os que elas já trazem), para escolher também */
+  const SATID = () => [...new Set(Object.entries(ESCUDO.data.satomi || {}).flatMap(([n, r]) => ESCUDO.idiomas ? ESCUDO.idiomas("2024", n + " (" + (r.fonte || "Satomi") + ")", "", []).fixos : []))]
+    .filter(x => x && x !== "Comum" && !IDIOMAS.includes(x) && !RAROS.includes(x)).sort((a, b) => a.localeCompare(b, "pt"));
+  /* seletor de idioma com grupos: comuns, raros (com o mestre) e os do Guia do Satomi */
+  function selIdioma(k, atual, usado){
+    const g = (t, l) => l.length ? '<optgroup label="' + t + '">' + l.map(x => op(x, x, atual, usado(x))).join("") + '</optgroup>' : "";
+    return '<select data-s="' + k + '">' + op("", "—", atual) + g("Comuns", IDIOMAS) + g("Raros (combine com o mestre)", RAROS) + g("Do Guia do Satomi (combine com o mestre)", SATID()) + '</select>';
+  }
   const ALINHA = ["Faz o certo, como a sociedade espera.","Faz o melhor que pode, com as regras mas sem se prender a elas.","Segue a própria consciência, sem ligar para o que esperam.",
     "Age pela lei, tradição ou código pessoal.","Evita tomar partido; faz o que parece melhor na hora.","Segue os impulsos e preza a liberdade acima de tudo.",
     "Toma o que quer dentro de um código de tradição, lealdade ou ordem.","Não se importa com o mal que causa para ter o que quer.","Violência arbitrária, movida por ódio ou sede de sangue."];
@@ -37,13 +46,49 @@ ESCUDO.criarPersonagem = function(F){
 
   let S, el;
   const novo = () => ({passo:0, cls:"", lvl:1, multi:[], sub:"", bg:"", species:"", subrace:"", idiomas:["",""], extraLang:"", metodo:"padrao", rol:null, val:{}, modo:"21", mais2:"", mais1:"",
-    skills:[], primSk:"", hvUsa:false, hv1:"", hv2:"", humSk:"", humFeat:"", maisFeats:[], elfSk:"", satSk:[], imt:[], imm:[], invoc:[], esp:[], eqCls:0, eqBg:0, xeq:[], magias:{}, align:"", jeito:[], name:"", player:"", aparencia:"", historia:""});
+    skills:[], primSk:"", hvUsa:false, hv1:"", hv2:"", humSk:"", humFeat:"", maisFeats:[], elfSk:"", satSk:[], imt:[], imm:[], invoc:[], asi:[], esp:[], eqCls:0, eqBg:0, xeq:[], magias:{}, align:"", jeito:[], name:"", player:"", aparencia:"", historia:""});
   const mod = v => Math.floor((v - 10) / 2);
   const bgAbs = () => BG24[S.bg] ? BG24[S.bg][0].split(" ") : [];
   const bgSk = () => BG24[S.bg] ? BG24[S.bg][1].split(" ") : [];
   const bonus = () => { const b = {}; if (S.modo === "111") bgAbs().forEach(a => b[a] = 1); else { if (bgAbs().includes(S.mais2)) b[S.mais2] = 2; if (bgAbs().includes(S.mais1) && S.mais1 !== S.mais2) b[S.mais1] = 1; } return b; };
   const casa = a => S.species === HV && S.hvUsa && (S.hv1 === a || S.hv2 === a) ? 1 : 0;
   const final = a => S.val[a] ? Math.min(20, +S.val[a] + (bonus()[a] || 0) + casa(a)) : 0;
+  /* Aumento no Valor de Atributo ou talento nos níveis de cada classe (4, 8, 12, 16; Guerreiro 6 e 14; Ladino 10; 19 = Dádiva Épica) */
+  const TAL24 = () => (((ESCUDO.data.livro || {}).talentos || {})["2024"]) || {};
+  const ABPT = {"Força":"for","Destreza":"des","Constituição":"con","Inteligência":"int","Sabedoria":"sab","Carisma":"car"};
+  const niveisASI = cls => { const b = (CAR[cls] || {}).base; const l = b ? b.filter(x => /^(Aumento no Valor de Atributo|Dádiva Épica)$/.test(x[1])).map(x => x[0]) : []; return l.length ? l : [4,8,12,16,19]; };
+  const asiSlots = () => S.cls ? W.todas(S).flatMap(x => niveisASI(x.cls).filter(n => n <= x.lvl).map(n => ({cls:x.cls, n}))) : [];
+  /* atributos que o talento aumenta em 1 (vazio = nenhum) */
+  function featAttrs(f){
+    const t = (TAL24()[f] || {}).txt || "", m = /Aumente (?:seu|o) valor (?:de )?([^.]*?) em 1/i.exec(t);
+    if (m){ const l = Object.keys(ABPT).filter(n => m[1].includes(n)).map(n => ABPT[n]); return l.length ? l : AB.slice(); }
+    return /Aumente um valor de atributo à sua escolha em 1/i.test(t) ? AB.slice() : [];
+  }
+  /* bônus de atributo vindos dessas escolhas (até a escolha "ate", sem ela) */
+  function asiBonus(ate){
+    const b = {}, add = (a, n) => { if (a) b[a] = (b[a] || 0) + n; };
+    (S.asi || []).slice(0, ate === undefined ? asiSlots().length : ate).forEach(x => { if (!x || !x.k) return;
+      if (x.k === "+2") add(x.a, 2); else if (x.k === "+1+1"){ add(x.a, 1); if (x.b !== x.a) add(x.b, 1); } else if (featAttrs(x.k).includes(x.a)) add(x.a, 1); });
+    return b;
+  }
+  const comASI = (a, ate) => final(a) + (asiBonus(ate)[a] || 0);
+  const asiFeats = () => (S.asi || []).slice(0, asiSlots().length).map(x => x && x.k && x.k[0] !== "+" ? x.k : "").filter(Boolean);
+  /* o talento serve? pré-requisitos do livro: nível, atributo 13, treinamento com armadura, conjuração, Estilo de Luta */
+  function featOk(f, i, pf){
+    const T = TAL24()[f]; if (!T) return false;
+    const cat = T.cat || "", tot = W.total(S);
+    if (/Dádiva Épica/.test(cat) && tot < 19) return false;
+    if (/Estilo de Luta/.test(cat) && !W.todas(S).some(x => ((CAR[x.cls] || {}).base || []).some(y => y[1] === "Estilo de Luta" && y[0] <= x.lvl))) return false;
+    const m13 = /,\s*([^,()]*?) 13 ou superior/.exec(cat);
+    if (m13 && !Object.keys(ABPT).filter(n => m13[1].includes(n)).some(n => comASI(ABPT[n], i) >= 13)) return false;
+    if (/Armadura Leve/.test(cat) && !/leves|todas/.test(pf)) return false;
+    if (/Armadura Média/.test(cat) && !/médias|todas/.test(pf)) return false;
+    if (/Armadura Pesada/.test(cat) && !/todas/.test(pf)) return false;
+    if (/Treinamento com Escudo/.test(cat) && !/escudo/.test(pf)) return false;
+    if (/Conjuração|Magia de Pacto/.test(cat) && ![null].concat(W.outras(S)).some(x => magiaInfo(x))) return false;
+    const ja = [BG24[S.bg] ? BG24[S.bg][2] : ""].concat(humano() ? feats().map(nomeF) : [], (S.asi || []).slice(0, i).map(x => x && x.k));
+    return !(ja.includes(f) && !/Repetível/.test(T.txt || ""));
+  }
   const gastos = () => AB.reduce((t,a) => t + (PB[S.val[a]] || 0), 0);
   const elfOps = ["inu","per","sob"];
   const MC = ESCUDO.multi, W = MC.wiz;
@@ -103,11 +148,12 @@ ESCUDO.criarPersonagem = function(F){
   function ficha(){
     const c = blank("2024"), b = bonus();
     Object.assign(c, {invCar:S.invCar || "int", cls:S.cls, lvl:S.lvl, sub:S.lvl >= 3 ? S.sub : "", bg:S.bg, species:S.species, subrace:S.subrace, align:S.align, name:S.name.trim() || "Novo personagem", player:S.player.trim()});
-    AB.forEach(a => c.base[a] = +S.val[a] || 8); c.bgasi = Object.assign({}, b);
+    const ab = asiBonus(); AB.forEach(a => c.base[a] = Math.min(20 - (b[a] || 0), (+S.val[a] || 8) + (ab[a] || 0))); c.bgasi = Object.assign({}, b);
     jaTem().forEach(k => c.skills[k] = 1); S.esp.forEach(k => { if (c.skills[k]) c.skills[k] = 2; });
     const base = BG24[S.bg] ? BG24[S.bg][2] : "", escolhidos = humano() ? feats() : [];
     const atuais = escolhidos.filter(v => !v.startsWith("14:")).map(nomeF), antigos = escolhidos.filter(v => v.startsWith("14:")).map(nomeF);
-    if (atuais.length) c.feat = [base].concat(atuais).filter(Boolean).join(" + ");
+    const doNivel = asiFeats();
+    if (atuais.length || doNivel.length) c.feat = [base].concat(atuais, doNivel).filter(Boolean).join(" + ");
     if (S.species === HV){
       const notas = antigos.map(t => "Talento do Humano Variante (Livro do Jogador 2014): " + t + ". Aplique os efeitos à mão.");
       AB.forEach(a => c.base[a] += casa(a));
@@ -229,7 +275,7 @@ ESCUDO.criarPersonagem = function(F){
       S.species ? '<p class="cp-dica">Deslocamento: ' + String(SPECIES24[S.species]).replace(".", ",") + ' m. Os traços da espécie estão no capítulo 4 do livro.</p>' : "");
     h += tHumano();
     h += '<h3>Idiomas</h3><p>Você sabe ' + esc((ESCUDO.idiomas ? ESCUDO.idiomas("2024", S.species, "", []).fixos : ["Comum"]).join(", ")) + ' e mais dois idiomas comuns.</p><div class="cp-row">' +
-      [0,1].map(i => campo("Idioma " + (i+1), selecao("idiomas." + i, IDIOMAS.map(x => [x, x, S.idiomas[1-i] === x]), S.idiomas[i]))).join("") +
+      [0,1].map(i => { const fx = ESCUDO.idiomas ? ESCUDO.idiomas("2024", S.species, "", []).fixos : ["Comum"]; return campo("Idioma " + (i+1), selIdioma("idiomas." + i, S.idiomas[i], x => S.idiomas[1-i] === x || fx.includes(x))); }).join("") +
       '<button type="button" data-a="rolaridiomas">Sortear (1d12)</button></div>' +
       (S.cls === "Ladino" ? '<div class="cp-row">' + campo("Idioma extra do Ladino", selecao("extraLang", IDIOMAS.concat("Abissal","Celestial","Dialeto Obscuro","Druídico","Infernal","Primordial","Silvestre","Subcomum").filter(x => !S.idiomas.includes(x)), S.extraLang)) + '</div>' : "") +
       '<details><summary>Perguntas para imaginar o passado</summary><ul><li>Quem criou você?</li><li>Quem foi seu amigo mais querido na infância?</li><li>Você cresceu com um animal de estimação?</li><li>Você se apaixonou? Por quem?</li><li>Pertenceu a alguma guilda, religião ou organização? Ainda é membro?</li><li>O que no seu passado levou você a se aventurar?</li></ul></details>';
@@ -262,7 +308,7 @@ ESCUDO.criarPersonagem = function(F){
     }
     const av = W.outras(S).length && AB.every(a => S.val[a]) ? MC.notasDnd(ficha(), a => final(a)).filter(n => n[1]) : [];
     h += av.map(n => '<p class="cp-falta">' + esc(n[0]) + '</p>').join("");
-    return h + (S.lvl >= 4 ? '<p class="cp-dica">Aumentos de atributo e talentos ganhos por nível (4º em diante) você aplica depois, na ficha.</p>' : "");
+    return h + blocoASI();
   }
   function tAlinhamento(){
     return '<p>A bússola moral do personagem. (No livro, "Leal" aparece como "Ordeiro".) O D&D presume que personagens de jogadores não são maus: fale com o Mestre antes.</p><div class="cp-cards tres">' +
@@ -334,8 +380,28 @@ ESCUDO.criarPersonagem = function(F){
         const av = el.querySelector('[data-a="avancar"]'); av.textContent = p === 5 ? "Criar ficha" : "Avançar"; av.disabled = f.length > 0;
   }
 
+  function blocoASI(){
+    const sl = asiSlots(); if (!sl.length) return "";
+    S.asi = S.asi || [];
+    const pf = ESCUDO.proficiencias ? String(ESCUDO.proficiencias(ficha()).armaduras || "") : "", T = TAL24(), nomes = Object.keys(T).sort((a, b) => a.localeCompare(b, "pt")), ABN2 = {for:"Força",des:"Destreza",con:"Constituição",int:"Inteligência",sab:"Sabedoria",car:"Carisma"};
+    let h = '<h3>Aumentos de nível: atributo ou talento</h3><p class="cp-dica">Em cada nível destes você escolhe +2 em um atributo, +1 em dois, ou um talento cujo pré-requisito você cumpra. Dá para deixar em branco e decidir depois, na ficha.</p>';
+    sl.forEach((s, i) => {
+      const x = S.asi[i] || {}, grupo = (t, re) => { const l = nomes.filter(n => re.test(T[n].cat || "") && n !== "Aumento no Valor de Atributo"); return l.length ? '<optgroup label="' + t + '">' + l.map(n => op(n, n, x.k, !featOk(n, i, pf))).join("") + '</optgroup>' : ""; };
+      const selAb = (campoK, lista, soma) => '<select data-s="asi.' + i + '.' + campoK + '">' + op("", "—", x[campoK]) + lista.map(a => op(a, ABN2[a] + " (" + comASI(a, i) + ")", x[campoK], comASI(a, i) + soma > 20)).join("") + '</select>';
+      h += '<div class="cp-row">' + campo(esc(s.cls) + " " + s.n + "º nível", '<select data-s="asi.' + i + '.k">' + op("", "— escolher depois —", x.k) + op("+2", "+2 em um atributo", x.k) + op("+1+1", "+1 em dois atributos", x.k) +
+        grupo("Talentos gerais", /^Geral/) + grupo("Talentos de origem", /^de Origem/) + grupo("Estilo de Luta", /Estilo de Luta/) + grupo("Dádivas Épicas", /Dádiva Épica/) + '</select>');
+      if (x.k === "+2") h += campo("Atributo", selAb("a", AB, 2));
+      else if (x.k === "+1+1") h += campo("Atributo 1", selAb("a", AB, 1)) + campo("Atributo 2", selAb("b", AB.filter(a => a !== x.a), 1));
+      else if (x.k && featAttrs(x.k).length) h += campo("+1 do talento", selAb("a", featAttrs(x.k), 1));
+      h += '</div>';
+      if (x.k && x.k[0] !== "+" && T[x.k]) h += '<p class="cp-dica">' + esc(T[x.k].cat) + '. ' + esc(String(T[x.k].txt).slice(0, 260)) + (String(T[x.k].txt).length > 260 ? "…" : "") + '</p>';
+    });
+    return h;
+  }
   /* mudar uma escolha apaga o que dependia dela */
   function muda(k, v){
+    const am = /^asi\.(\d+)\.(\w+)$/.exec(k);
+    if (am){ S.asi = S.asi || []; const x = S.asi[+am[1]] = S.asi[+am[1]] || {}; x[am[2]] = v; if (am[2] === "k"){ x.a = ""; x.b = ""; } return; }
     if (k === "invCar"){ S.invCar = v; S.magias = {}; (S.multi || []).forEach(x => x.magias = {}); return; }
     const m = W.muda(S, k, v);
     if (m === "skill"){ S.skills = S.skills.filter(x => x !== v); return; }

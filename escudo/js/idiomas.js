@@ -11,9 +11,10 @@ window.ESCUDO = window.ESCUDO || {};
   function doGuia(r){
     const t = ((r.tr || []).find(x => /^Idiomas?$/i.test(x[0])) || [])[1];
     if (!t) return null;
-    const m = /escreve (.+?)(?: e mais (\w+) idiomas?|\.|$)/.exec(t);
+    const m = /escreve (.+?)(?:,? (?:e|além de) mais ([\wÀ-ú]+) idiomas?|\.|$)/.exec(t);
     if (!m) return null;
-    const id = m[1].split(/,\s*|\s+e\s+/).map(s => s.trim()).filter(s => /^[A-ZÀ-Ý]/.test(s));
+    // "o idioma feérico" → Feérico (só quando sobra uma palavra; "o idioma do país em que vive" fica de fora)
+    const id = m[1].split(/,\s*|\s+e\s+/).map(s => s.trim()).map(s => { const x = /^(?:o|a) (?:idioma|língua) (\S+)$/i.exec(s); return x ? x[1].charAt(0).toUpperCase() + x[1].slice(1) : s; }).filter(s => /^[A-ZÀ-Ý]/.test(s));
     return {id, mais: NUM[(m[2] || "").toLowerCase()] || 0};
   }
   ESCUDO.idiomas = function(ed, especie, subrace, classes){

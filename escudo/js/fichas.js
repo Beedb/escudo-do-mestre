@@ -66,6 +66,24 @@
     if (r.subs.length){ SUBR24[nome] = r.subs.map(s => [s.n, null, s.v]); SUBR14[nome] = r.subs.map(s => [s.n, s.asi, s.v]); }
   });
   const subrList = c => ((c.ed === "2014" ? SUBR14 : SUBR24)[c.species] || []);
+  /* nomes escritos à mão (Markdown importado, backup): antecedente no feminino ("Andarilha" → Andarilho),
+     espécie do Satomi sem o "(Satomi)" e variante em português ("Gelo" → Ice) */
+  const femW = w => w.replace(/ão$/, "ã").replace(/ói$/, "oína").replace(/or$/, "ora").replace(/o$/, "a");
+  const SUBPT = {gelo:"ice", trevas:"dark", sombras:"dark", sombra:"dark", luz:"light", lua:"moon", "açúcar":"sugar", "dragão":"dragon", "leão":"lion", carneiro:"ram", cobra:"snake", serpente:"snake",
+    peixe:"fish", "tubarão":"shark", preto:"black", negro:"black", azul:"blue", verde:"green", rosa:"pink", fazendeiro:"farmer", "caçador":"hunter", trabalhador:"laborer", mercador:"merchant", nobre:"noble", sacerdote:"priest", liga:"alloy", joia:"jewel"};
+  function normNomes(c){
+    if (!c || (c.ed !== "2024" && c.ed !== "2014")) return c;
+    const BG = c.ed === "2024" ? BG24 : BG14, SP = c.ed === "2024" ? SPECIES24 : RACES14, low = x => String(x || "").trim().toLowerCase();
+    if (c.bg && !BG[c.bg]){ const k = Object.keys(BG).find(k => low(k) === low(c.bg) || low(k.split(" ").map(femW).join(" ")) === low(c.bg)); if (k) c.bg = k; }
+    if (c.species && !SP[c.species]){ const k = Object.keys(SP).find(k => low(k) === low(c.species) || low(k.replace(/ \((?:Satomi|Xyleff)\)$/, "")) === low(c.species)); if (k) c.species = k; }
+    const subs = subrList(c).map(x => x[0]);
+    if (c.subrace && subs.length && !subs.includes(c.subrace)){
+      const w = low(c.subrace.replace(/\s*\(.*$/, "")), alvo = SUBPT[w] || w;
+      const k = subs.find(n => low(n) === w || low(n) === alvo || low(n).split(" ").includes(alvo));
+      if (k){ if (k !== c.subrace.replace(/\s*\(.*$/, "")) c.notes = [c.notes, "Variante escrita como \"" + c.subrace + "\" na importação."].filter(Boolean).join("\n"); c.subrace = k; }
+    }
+    return c;
+  }
   const subrOf = c => subrList(c).find(x => x[0] === c.subrace);
   /* lista com opção "Outra…" que abre um campo de texto */
   function listSel(c, k, L, ph){
@@ -165,6 +183,7 @@
   try { D = JSON.parse(localStorage.getItem(KEY)); } catch(e){ D = null; }
   if (!D || !Array.isArray(D.chars) || !D.chars.length) D = {chars:[blank()], cur:null};
   if (!D.chars.find(c => c.id === D.cur)) D.cur = D.chars[0].id;
+  D.chars.forEach(normNomes);
 
   const save = () => { const cc = D.chars.find(c => c.id === D.cur); if (cc) cc.upd = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(D)); } catch(e){ toast("Não deu para salvar no navegador. Faça um backup em Configurações."); } };
   let tt; function toast(m){ $("ch-toast").textContent = m; clearTimeout(tt); tt = setTimeout(() => $("ch-toast").textContent = "", 5000); }
@@ -626,6 +645,7 @@
     texts.forEach(t => {
       try {
         const {c, pv} = MD.parse(t);
+        normNomes(c);
         if (c.ed !== "op" && c.ed !== "t20"){ if (pv && pv !== hpAuto(c)){ c.hpMode = "manual"; c.hpMax = pv; } }
         D.chars.unshift(c); D.cur = c.id; ok++;
       } catch(e){ bad++; }
@@ -989,7 +1009,7 @@
     try {
       const arr = [].concat(JSON.parse($("ch-imp-text").value)).filter(x => x && x.base && "cls" in x);
       if (!arr.length) throw 0;
-      arr.forEach(x => { const b = blank(x.ed); D.chars.unshift(Object.assign(b, x, {id:uid()})); });
+      arr.forEach(x => { const b = blank(x.ed); D.chars.unshift(normNomes(Object.assign(b, x, {id:uid()}))); });
       D.cur = D.chars[0].id; $("ch-imp-box").hidden = true; renderSheet(); toast(arr.length + " ficha(s) importada(s).");
     } catch(e){ toast("Esse texto não é um backup de fichas."); }
   };

@@ -16,6 +16,8 @@ ESCUDO.criarPersonagem14 = function(F){
     "Meio-Elfo":{id:["Élfico"],mais:1,skLivre:2},"Meio-Orc":{id:["Orc"],sk:["inm"]},"Tiefling":{id:["Infernal"]}};
   const IDIOMAS = ["Anão","Élfico","Gigante","Gnômico","Goblin","Halfling","Orc"];
   const EXOTICOS = ["Abissal","Celestial","Dialeto Subterrâneo","Dracônico","Infernal","Primordial","Silvestre","Subcomum"];
+  const SATID14 = () => [...new Set(Object.entries(ESCUDO.data.satomi || {}).flatMap(([n, r]) => ESCUDO.idiomas ? ESCUDO.idiomas("2014", n + " (" + (r.fonte || "Satomi") + ")", "", []).fixos : []))]
+    .filter(x => x && x !== "Comum" && !IDIOMAS.includes(x) && !EXOTICOS.includes(x)).sort((a, b) => a.localeCompare(b, "pt"));
   // antecedentes: [idiomas à escolha, ferramentas, equipamento, po]
   const ANTEC = {
     "Acólito":[2,"","um símbolo sagrado, um livro de preces ou conta de orações, 5 varetas de incenso, vestimentas, roupas comuns, uma algibeira",15],
@@ -237,7 +239,7 @@ ESCUDO.criarPersonagem14 = function(F){
       const n = nIdiomas(), fixos = idiomasFixos();
       h += '<h3>Idiomas</h3><p class="cp-dica">Você já sabe: ' + esc(fixos.join(", ")) + '.' + (n ? " Escolha mais " + n + " (os exóticos pedem permissão do Mestre)." : "") + '</p>';
       if (n) h += linha(Array.from({length:n}, (_,i) => { const usado = x => fixos.includes(x) || S.idiomas.some((y,j) => j !== i && j < n && y === x), v = S.idiomas[i] || "";
-        return campo("Idioma " + (i+1), '<select data-s="idiomas.' + i + '">' + op("", "—", v) + [["Padrão",IDIOMAS],["Exóticos",EXOTICOS]].map(([t,l]) => '<optgroup label="' + t + '">' + l.map(x => op(x,x,v,usado(x))).join("") + '</optgroup>').join("") + '</select>'); }).join(""));
+        return campo("Idioma " + (i+1), '<select data-s="idiomas.' + i + '">' + op("", "—", v) + [["Padrão",IDIOMAS],["Exóticos",EXOTICOS],["Do Guia do Satomi (combine com o mestre)",SATID14()]].map(([t,l]) => '<optgroup label="' + t + '">' + l.map(x => op(x,x,v,usado(x))).join("") + '</optgroup>').join("") + '</select>'); }).join(""));
       h += '<h3>Perícias</h3><p class="cp-dica">Do antecedente' + ((info().sk || []).length ? " e da raça" : "") + ' você já tem: ' + [...new Set(doBg().concat(info().sk || []))].map(k => SKN[k]).join(", ") + '.</p>';
       const qualquer = (arr, i, menos) => selecao(arr + "." + i, SKILLS.map(x => [x[0], x[1], x[0] !== S[arr][i] && (todas(menos).has(x[0]) || S[arr].some((y,j) => j !== i && y === x[0]))]), S[arr][i]);
       if (nLivreRaca()) h += linha(Array.from({length:nLivreRaca()}, (_,i) => campo("Perícia da raça", qualquer("racaSk", i, "raca"))).join(""));
