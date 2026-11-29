@@ -222,7 +222,7 @@
     const [d, ...resto] = dados(c), m = mod(c,"con"), L = Math.max(1, c.lvl);
     let v = c.hpMode === "rolled" ? rolledHP(c) : Math.max(1, resto.reduce((s, h) => s + h/2 + 1 + m, d + m));
     if (c.ed === "2024" ? /^Anão/.test(c.species) : c.subrace === "Anão da Colina") v += L;
-    if (c.ed === "2024" && /Vigoroso/.test(c.feat || featOf(c))) v += 2 * L;
+    if (c.ed === "2024" && temTalento(c, "Vigoroso")) v += 2 * L;
     return v;
   }
   const hpMax = c => c.hpMode === "manual" ? (+c.hpMax || 1) : hpAuto(c);
@@ -252,7 +252,13 @@
     if (matA < 0 && -matA > baseAC){ v = 10 + mod(c,"des"); matA = 0; }
     return v + matA + matE + (c.shield && !semBonusEscudo ? 2 : 0) + (+c.acMisc||0);
   }
-  const initiative = c => mod(c,"des") + (c.ed === "2024" && /Alerta/.test(c.feat || featOf(c)) ? prof(c) : 0);
+  /* o personagem tem o talento? o de origem e os escolhidos (campo talento) ou o nome com maiúscula na caixa de características */
+  function temTalento(c, nome){
+    if (String(c.feat || featOf(c)).split(/\s*\+\s*/).includes(nome)) return true;
+    return new RegExp("(^|[^\\wÀ-ú])" + nome + "([^\\wÀ-ú]|$)").test(String(c.feats || ""));
+  }
+  /* Alerta: 5.5 soma o bônus de proficiência; 5.0 soma +5 */
+  const initiative = c => mod(c,"des") + (temTalento(c, "Alerta") ? (c.ed === "2024" ? prof(c) : 5) : 0);
   function featOf(c){ return c.ed === "2024" && BG24[c.bg] ? BG24[c.bg][2] : ""; }
   function speedOf(c){
     if (c.speed) return c.speed;

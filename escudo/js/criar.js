@@ -359,8 +359,8 @@ ESCUDO.criarPersonagem = function(F){
     const lin = (t,v) => '<div><dt>' + t + '</dt><dd>' + esc(v || "—") + '</dd></div>';
     return (pend.length ? '<p class="cp-falta">Ainda falta: ' + esc(pend.join("; ")) + '.</p>' : "") + avisos + '<dl class="cp-res">' +
       lin("Nome", c.name) + lin("Classe", MC.tem(c) ? MC.classeSub(c) : S.cls + " " + S.lvl + (c.sub ? " · " + c.sub : "")) + lin("Antecedente", S.bg) + lin("Espécie", [S.species, S.subrace].filter(Boolean).join(", ")) +
-      lin("Alinhamento", S.align) + lin("Idiomas", c.langs) + lin("Atributos", AB.map(a => ABN[a].slice(0,3) + " " + final(a) + " (" + sg(mod(final(a))) + ")").join(" · ")) +
-      lin("Pontos de Vida", String(hpMax(c))) + lin("Iniciativa", sg(mod(final("des")))) + lin("Perícias", [...jaTem()].map(k => SKN[k] + (S.esp.includes(k) ? " (especialista)" : "")).join(", ")) +
+      lin("Alinhamento", S.align) + lin("Idiomas", c.langs) + lin("Atributos", AB.map(a => ABN[a].slice(0,3) + " " + comASI(a) + " (" + sg(mod(comASI(a))) + ")").join(" · ")) +
+      lin("Pontos de Vida", String(hpMax(c))) + lin("Iniciativa", sg(mod(comASI("des")) + (String(c.feat || (BG24[S.bg] || [])[2] || "").split(/\s*\+\s*/).includes("Alerta") ? 2 + Math.floor((W.total(S) - 1) / 4) : 0))) + lin("Perícias", [...jaTem()].map(k => SKN[k] + (S.esp.includes(k) ? " (especialista)" : "")).join(", ")) +
       lin("Magias", Object.values(S.magias).flat().join(", ")) + '</dl>' +
       '<p class="cp-dica">A Classe de Armadura e os ataques são calculados na ficha, com o equipamento escolhido.</p>' +
       '<h3>Escolhas para fazer com o livro</h3><p>Confira no capítulo 3 se alguma destas características pede uma escolha (estilo de luta, maestria em arma, ordem, invocações etc.):</p><p><b>' + esc(carac.join(", ")) + '</b></p>' +
