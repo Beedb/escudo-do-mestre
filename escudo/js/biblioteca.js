@@ -19,7 +19,7 @@ window.ESCUDO = window.ESCUDO || {};
   const CATN = Object.fromEntries(CATS);
   const EDN = {"2024":"5.5 (2024)", "2014":"5.0 (2014)", "":"Qualquer edição"};
   /* sistemas: o filtro da biblioteca. "2024" e "2014" são o D&D; os outros só aparecem quando os dados existem */
-  const SIS = [["2024","D&D 5.5 (2024)","5.5"],["2014","D&D 5.0 (2014)","5.0"],["xyleff","Guia de Xyleff (D&D)","Xyl"],["satomi","Guia do Satomi (D&D)","Sat"],["op","Ordem Paranormal","OP"],["t20","Tormenta20","T20"]];
+  const SIS = [["2024","D&D 5.5 (2024)","5.5"],["2014","D&D 5.0 (2014)","5.0"],["xyleff","Guia de Xyleff (D&D)","Xyl"],["satomi","Guia do Satomi (D&D)","Sat"],["op","Ordem Paranormal","OP"],["t20","Tormenta20","T20"],["casa","Regras da casa","Casa"]];
   const SISN = Object.fromEntries(SIS.map(x => [x[0], x[1]])), SISC = Object.fromEntries(SIS.map(x => [x[0], x[2]]));
   /* nomes das categorias em cada sistema (null = o sistema não tem) */
   const CATSIS = {
@@ -32,9 +32,10 @@ window.ESCUDO = window.ESCUDO || {};
     tabela:["Tabela resumida", "Só os números de uma tabela do livro (nome, custo, peso, CA, PV...), sem o texto."],
     proprio:["Seu conteúdo", "Criado por você neste navegador."],
     importado:["Importado", "Veio de um arquivo que você importou."],
+    casa:["Regra da casa", "Regra criada pelo mestre da mesa, que vale nas campanhas dele."],
     fas:["Conteúdo de fãs", "Material feito por fãs, guardado só para consulta pessoal."]
   };
-  const FONTE = {"2024":"Livro do Jogador 2024", "2014":"Livro do Jogador 2014", xyleff:"Guia de Xyleff Sualky para Coisas Impensáveis", satomi:"Satomi's Guide to the World", op:"Ordem Paranormal RPG: livro básico", t20:"Tormenta20: livro básico"};
+  const FONTE = {"2024":"Livro do Jogador 2024", "2014":"Livro do Jogador 2014", xyleff:"Guia de Xyleff Sualky para Coisas Impensáveis", satomi:"Satomi's Guide to the World", op:"Ordem Paranormal RPG: livro básico", t20:"Tormenta20: livro básico", casa:"Regras da casa do Ded"};
   const COMBATE = /^(Ação|Ação Bônus|Reação|Acerto Crítico|Ataques? de Oportunidade|Atacar|Ataque|Cobertura|Iniciativa|Surpresa|Dano|Jogada de (Ataque|Dano)|Resistência|Vulnerabilidade|Imunidade|Pontos de Vida|Salvaguarda Contra Morte|Estável|Morto|Inconsciente|Nocauteando|Limiar de Dano|Correr|Desengajar|Esquivar|Esconder|Ajudar|Preparar|Usar Objeto|Usar Magia|Influenciar|Analisar|Procurar|Encontro|Cura|Tipos de Dano|Teste de D20|Vantagem|Concentração)/;
 
   /* ---------- índice ---------- */
@@ -112,6 +113,7 @@ window.ESCUDO = window.ESCUDO || {};
         html: () => '<dl class="bib-dl"><dt>Tipo</dt><dd>' + esc(TY[t] || t) + '</dd><dt>Nível de desafio</dt><dd>' + esc(nd) + (CMB.CRXP && CMB.CRXP[nd] != null ? ' (' + CMB.CRXP[nd].toLocaleString("pt-BR") + ' XP)' : "") + '</dd><dt>Classe de Armadura</dt><dd>' + ca + '</dd><dt>Pontos de Vida</dt><dd>' + pv + '</dd></dl>' +
           '<p class="note">Aqui ficam só os números para o combate. Para um bloco completo, crie a criatura em Monstros e NPCs.</p><div class="bt"><button type="button" class="go" data-bib-luta="' + esc(n) + '|' + ca + '|' + pv + '">Pôr no combate</button></div>'}); });
     sistemasExtras(add);
+    casa(E);
     return E;
   }
   /* ---------- Guia de Xyleff, Guia do Satomi, Ordem Paranormal e Tormenta20 ---------- */
@@ -200,6 +202,11 @@ window.ESCUDO = window.ESCUDO || {};
       [["Armadura", T20.ARMADURAS], ["Escudo", T20.ESCUDOS]].forEach(([g, O]) => Object.entries(O || {}).forEach(([n, [def, pen, esp]]) => add("equipamento", "t20", n, Object.assign({s: g + " · Defesa +" + def, html: () => dl([["Tipo", g], ["Bônus na Defesa", "+" + def], ["Penalidade de armadura", pen], ["Espaços", esp]])}, T))));
       if ((T20.DEUSES || []).length) add("regras", "t20", "Deuses do Panteão", Object.assign({s: T20.DEUSES.length + " divindades", html: () => '<ul>' + T20.DEUSES.map(d => '<li>' + esc(typeof d === "string" ? d : d[0]) + '</li>').join("") + '</ul>'}, T));
     }
+  }
+  /* regras da casa (data/casa.js), em Markdown */
+  function casa(E){
+    (D.casa || []).forEach(r => E.push({id:"casa|" + r.n, cat:r.cat || "regras", ed:"", sis:"casa", n:r.n, s:r.s || "Regra da casa", lv:null, lic:"casa", fonte:FONTE.casa,
+      html: () => '<div class="nv-md bib-md">' + (window.EscudoNotas && EscudoNotas.md ? EscudoNotas.md(r.md) : paras(r.md)) + '</div>'}));
   }
   function meus(){
     const E = [];

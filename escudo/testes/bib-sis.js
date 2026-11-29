@@ -13,7 +13,7 @@ const itens=()=>qa(".bib-it");
 const abre=re=>{const b=itens().find(x=>re.test(x.textContent));if(b)b.click();return !!b;};
 setTimeout(()=>{
   const ops=qa("#bib-ed option").map(o=>o.value).join(",");
-  ver("sistemas no filtro ("+ops+")",ops===",2024,2014,xyleff,satomi,op,t20");
+  ver("sistemas no filtro ("+ops+")",ops===",2024,2014,xyleff,satomi,op,t20,casa");
   ver("sem link separado do guia na barra",!q('.side-nav a[href="#guia"]'));
   // Xyleff
   sis("xyleff");
