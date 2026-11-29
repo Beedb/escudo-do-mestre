@@ -20,8 +20,14 @@
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e){ S = null; }
   if (window.claude?.hot?.data?.S) S = window.claude.hot.data.S;
   if (!S || !Array.isArray(S.list)) S = {};
-  S.list ||= []; S.log ||= []; S.pcs ||= []; S.custom ||= []; S.encOff ||= []; S.seq ||= []; S.round ||= 1;
+  const completa = () => { S.list ||= []; S.log ||= []; S.pcs ||= []; S.custom ||= []; S.encOff ||= []; S.seq ||= []; S.round ||= 1; };
+  completa();
   window.claude?.hot?.snapshot?.(() => ({S}));
+  /* outra aba do Escudo mudou o combate: pega o estado novo, senão esta aba sobrescreve com o velho */
+  window.addEventListener("storage", e => {
+    if (e.key !== KEY || !e.newValue) return;
+    try { const n = JSON.parse(e.newValue); if (!n || !Array.isArray(n.list)) return; S = n; completa(); editando = null; pendingDel = null; render(); if ($("btn-cancel-ed")) marcaEdicao(); } catch(err){}
+  });
 
   let tt, pendingDel = null, editando = null;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
