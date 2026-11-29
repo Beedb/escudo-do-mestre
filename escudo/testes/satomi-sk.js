@@ -28,9 +28,23 @@ setTimeout(() => {
     muda('.cp [data-s="satSk.0"]', "fur"); muda('.cp [data-s="satSk.1"]', "atl");
     ver("escolha repetida fica travada", [...q('.cp [data-s="satSk.1"]').options].find(o => o.value === "fur").disabled);
     marca('.cp [data-m="skills"]'); marca('.cp [data-m="esp"]'); tenta('.cp [data-s="multi.0.skill"]');
+    const t2 = () => qa(".cp h3, .cp .cp-dica").map(e => e.textContent).join(" ");
+    ver("mostra as magias do Ínfero", /Magias da subclasse/.test(t2()) && /Mãos Flamejantes/.test(t2()) && /Sugestão/.test(t2()));
+    ver("mostra o Iniciado em Magia (Clérigo)", /Iniciado em Magia \(Clérigo\)/.test(t2()) && qa('.cp [data-m="imt"]').length > 5);
+    ver("invocações 0/3 no Bruxo 3", /Invocações Místicas \(0\/3\)/.test(t2()));
+    ver("sem invocação de nível 5", !qa('.cp [data-m="invoc"]').some(e => e.value === "Lâmina Sedenta"));
+    ver("pré-requisito trava", qa('.cp [data-m="invoc"]').find(e => e.value === "Presente dos Protetores") === undefined);
+    const clicaV = (k, v) => { const e = qa('.cp [data-m="' + k + '"]').find(x => x.value === v); if (!e) throw new Error("sem " + k + " " + v); e.click(); };
+    clicaV("imt", "Chama Sagrada"); clicaV("imt", "Orientação"); clicaV("imm", "Bênção");
+    ver("limite de 2 truques", qa('.cp [data-m="imt"]').filter(e => e.disabled).length === qa('.cp [data-m="imt"]').length - 2);
+    clicaV("invoc", "Pacto do Tomo"); clicaV("invoc", "Armadura de Sombras"); clicaV("invoc", "Visões Nebulosas");
+    ver("invocações 3/3", /Invocações Místicas \(3\/3\)/.test(t2()));
     const n = q('.cp [data-s="name"]'); n.value = "pamonha"; n.dispatchEvent(new w.Event("input", {bubbles:true})); av(); av();
     const D = JSON.parse(w.localStorage.getItem("escudo-fichas-v1")), c = D.chars.find(x => x.id === D.cur);
     ver("ficha com as perícias da espécie", c && ["per","inu","fur","atl","rel"].every(k => c.skills[k]));
+    ver("magias do Ínfero na ficha", /Mãos Flamejantes/.test(c.spells[1]) && /Comando/.test(c.spells[1]) && /Raio Ardente/.test(c.spells[2]) && /Sugestão/.test(c.spells[2]));
+    ver("Iniciado na ficha", /Chama Sagrada/.test(c.spells[0]) && /Orientação/.test(c.spells[0]) && /Bênção/.test(c.spells[1]) && /Iniciado em Magia \(Clérigo\)/.test(c.feats));
+    ver("invocações na ficha", /Invocações Místicas: Pacto do Tomo, Armadura de Sombras, Visões Nebulosas/.test(c.feats));
     // CA da Ginga Fascinante: sem armadura = 10 + Des + Car
     c.armor = "nenhuma"; c.shield = false; D.cur = c.id; w.localStorage.setItem("escudo-fichas-v1", JSON.stringify(D));
     const dom2 = new JSDOM(html, {runScripts:"dangerously", pretendToBeVisual:true, url:"https://x.test/#fichas", beforeParse(w2){ w2.scrollTo = () => {}; w2.Element.prototype.scrollIntoView = () => {}; w2.localStorage.setItem("escudo-fichas-v1", JSON.stringify(D)); }});

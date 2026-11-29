@@ -37,7 +37,7 @@ ESCUDO.criarPersonagem = function(F){
 
   let S, el;
   const novo = () => ({passo:0, cls:"", lvl:1, multi:[], sub:"", bg:"", species:"", subrace:"", idiomas:["",""], extraLang:"", metodo:"padrao", rol:null, val:{}, modo:"21", mais2:"", mais1:"",
-    skills:[], primSk:"", hvUsa:false, hv1:"", hv2:"", humSk:"", humFeat:"", maisFeats:[], elfSk:"", satSk:[], esp:[], eqCls:0, eqBg:0, xeq:[], magias:{}, align:"", jeito:[], name:"", player:"", aparencia:"", historia:""});
+    skills:[], primSk:"", hvUsa:false, hv1:"", hv2:"", humSk:"", humFeat:"", maisFeats:[], elfSk:"", satSk:[], imt:[], imm:[], invoc:[], esp:[], eqCls:0, eqBg:0, xeq:[], magias:{}, align:"", jeito:[], name:"", player:"", aparencia:"", historia:""});
   const mod = v => Math.floor((v - 10) / 2);
   const bgAbs = () => BG24[S.bg] ? BG24[S.bg][0].split(" ") : [];
   const bgSk = () => BG24[S.bg] ? BG24[S.bg][1].split(" ") : [];
@@ -76,6 +76,29 @@ ESCUDO.criarPersonagem = function(F){
   const nEsp = () => W.todas(S).reduce((t,x) => t + espDe(x), 0);
   const temCls = n => W.todas(S).some(x => x.cls === n);
 
+  /* círculo de cada magia (pelas listas de classe) */
+  const CIRC = {}; Object.values(MAG).forEach(l => (l || []).forEach((arr, n) => (arr || []).forEach(v => { if (!(v in CIRC)) CIRC[v] = n; })));
+  /* magias sempre preparadas da subclasse, até o nível de cada classe (só a tabela única; variantes ficam na ficha) */
+  function magiasSub(){
+    const out = {};
+    W.todas(S).forEach(x => {
+      if (!x.sub || x.lvl < MC.subMin("2024", x.cls)) return;
+      const t = (((ESCUDO.data.subMagias || {})["2024"] || {})[x.sub] || []).filter(v => !v[0]);
+      t.forEach(v => v[1].forEach(([n, l]) => { if (+n <= x.lvl) l.split(", ").forEach(m => { const c = CIRC[m]; if (c !== undefined && !(out[c] || []).includes(m)) (out[c] = out[c] || []).push(m); }); }));
+    });
+    return out;
+  }
+  /* talento Iniciado em Magia (do antecedente ou do Humano): qual lista */
+  const iniciado = () => { const f = [BG24[S.bg] ? BG24[S.bg][2] : ""].concat(humano() ? feats().map(nomeF) : []).find(v => /^Iniciado em Magia \(/.test(v || "")); const m = f && /\(([^)]+)\)/.exec(f); return m && MAG[m[1]] ? m[1] : ""; };
+  /* Invocações Místicas do Bruxo (5.5): [nome, nível mínimo de Bruxo, pré-requisito] */
+  const INV = [["Armadura de Sombras",1],["Explosão Agonizante",2],["Explosão Repulsiva",2],["Investimento do Mestre da Corrente",5,"Pacto da Corrente"],["Lamento das Sepulturas",7],
+    ["Lâmina Devoradora",12,"Lâmina Sedenta"],["Lâmina Sedenta",5,"Pacto da Lâmina"],["Lança Mística",2],["Lições dos Grandes Antigos",2],["Máscara das Muitas Faces",2],["Mente Mística",1],
+    ["Mestre das Infindáveis Formas",5],["Olhar de Duas Mentes",5],["Pacto da Corrente",1],["Pacto da Lâmina",1],["Pacto do Tomo",1],["Passo Ascendente",5],["Presente das Profundezas",5],
+    ["Presente dos Protetores",9,"Pacto do Tomo"],["Punição Mística",5,"Pacto da Lâmina"],["Salto Sobrenatural",2],["Sorvedouro de Vida",9,"Pacto da Lâmina"],["Uno com as Sombras",5],
+    ["Vigor Ínfero",2],["Visão da Bruxa",15],["Visão Diabólica",2],["Visões de Reinos Distantes",9],["Visões Nebulosas",2]];
+  const NINV = [1,3,3,3,5,5,6,6,7,7,7,8,8,8,9,9,9,10,10,10];
+  const bruxoLv = () => S.cls ? (W.todas(S).find(x => x.cls === "Bruxo") || {}).lvl || 0 : 0;
+  const invocOk = () => { const bl = bruxoLv(); let l = (S.invoc || []).filter(v => { const d = INV.find(x => x[0] === v); return d && d[1] <= bl; }); l = l.filter(v => { const d = INV.find(x => x[0] === v); return !d[2] || l.includes(d[2]); }); return bl ? l.slice(0, NINV[bl - 1]) : []; };
   /* ficha montada com as escolhas até agora (serve para cálculos e para a criação) */
   function ficha(){
     const c = blank("2024"), b = bonus();
@@ -97,8 +120,12 @@ ESCUDO.criarPersonagem = function(F){
     c.langs = ids.join(", ");
     c.traits = [S.jeito.join(", "), S.aparencia.trim()].filter(Boolean).join("\n");
     c.lore = S.historia.trim();
-    const mg = {};
-    [S.magias].concat(W.outras(S).map(x => x.magias)).forEach(m => Object.entries(m).forEach(([n,l]) => mg[n] = [...new Set((mg[n] || []).concat(l))]));
+    const mg = {}, im = iniciado(), imt = im ? (S.imt || []).filter(v => MAG[im][0].includes(v)).slice(0, 2) : [], imm = im ? (S.imm || []).filter(v => (MAG[im][1] || []).includes(v)).slice(0, 1) : [];
+    const notas2 = [];
+    if (im && (imt.length || imm.length)) notas2.push("Iniciado em Magia (" + im + "): truques " + (imt.join(", ") || "—") + "; " + (imm[0] || "—") + " sempre preparada, 1× por descanso longo sem gastar espaço.");
+    const inv = invocOk(); if (inv.length) notas2.push("Invocações Místicas: " + inv.join(", ") + ".");
+    if (notas2.length) c.feats = [c.feats, notas2.join("\n")].filter(Boolean).join("\n");
+    [S.magias].concat(W.outras(S).map(x => x.magias), [magiasSub(), {0:imt, 1:imm}]).forEach(m => Object.entries(m).forEach(([n,l]) => mg[n] = [...new Set((mg[n] || []).concat(l))]));
     Object.entries(mg).forEach(([n,l]) => { if (l.length) c.spells[n] = l.join("\n"); });
     return W.ficha(c, S, () => 3);
   }
@@ -256,6 +283,18 @@ ESCUDO.criarPersonagem = function(F){
     const eq = (k, lista) => lista.map((t,i) => '<label class="cp-chk cp-eq"><input type="radio" name="' + k + '" data-eq="' + k + '" value="' + i + '"' + (S[k] === i ? " checked" : "") + '> <b>' + "ABC"[i] + '</b> ' + esc(t) + '</label>').join("");
     h += '<h3>Equipamento inicial da classe</h3>' + (xyEq(S.cls) ? xyEqHTML() : eq("eqCls", EQ.c24[S.cls] || [])) + '<h3>Equipamento do antecedente</h3>' + eq("eqBg", EQ.b24[S.bg] || []);
     h += [-1].concat(W.outras(S).map((x,i) => i)).map(blocoMagias).join("");
+    const ms = magiasSub(), msL = Object.keys(ms).sort().map(n => (+n ? n + "º" : "truques") + ": " + ms[n].join(", "));
+    if (msL.length) h += '<h3>Magias da subclasse (sempre preparadas)</h3><p class="cp-dica">Entram sozinhas na ficha e não contam no limite. ' + esc(msL.join(" · ")) + '</p>';
+    const im = iniciado();
+    if (im){ S.imt = S.imt || []; S.imm = S.imm || [];
+      const bloco = (k, n, lim, tit) => '<details data-d="' + k + '"' + (S.abertos[k] ? " open" : "") + '><summary>' + tit + ' (' + S[k].length + '/' + lim + ')</summary><div class="cp-marcas">' + (MAG[im][n] || []).map(v => marca(k, v, v, S[k].includes(v), !S[k].includes(v) && S[k].length >= lim)).join("") + '</div></details>';
+      h += '<h3>Iniciado em Magia (' + esc(im) + ')</h3><p class="cp-dica">Dois truques e uma magia de 1º círculo da lista de ' + esc(im) + '. A de 1º círculo fica sempre preparada e sai uma vez por descanso longo sem gastar espaço.</p>' + bloco("imt", 0, 2, "Truques") + bloco("imm", 1, 1, "1º círculo");
+    }
+    const bl = bruxoLv();
+    if (bl){ S.invoc = invocOk(); const n = NINV[bl - 1];
+      h += '<h3>Invocações Místicas (' + S.invoc.length + '/' + n + ')</h3><p class="cp-dica">Bruxo ' + bl + ': ' + n + (n > 1 ? " invocações" : " invocação") + '. O texto de cada uma está nas características do Bruxo, na ficha.</p><div class="cp-marcas">' +
+        INV.filter(x => x[1] <= bl).map(x => { const on = S.invoc.includes(x[0]), falta = x[2] && !S.invoc.includes(x[2]); return marca("invoc", x[0], x[0] + (x[2] ? " (precisa de " + x[2] + ")" : ""), on, !on && (falta || S.invoc.length >= n)); }).join("") + '</div>';
+    }
     const palavras = [];
     const ordem = AB.slice().sort((a,b) => final(b) - final(a));
     [[ordem[0],0],[ordem[1],0],[ordem[5],1]].forEach(([a,i]) => palavras.push([ABN[a] + (i ? " baixa" : " alta"), JEITO[a][i]]));
