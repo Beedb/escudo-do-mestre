@@ -84,7 +84,7 @@ td.more{white-space:nowrap;text-align:right;width:70px}
 .stack{display:grid;gap:22px;min-width:0}
 .enc{display:grid}
 .enc .grp{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--pencil);padding:8px 0 2px;font-weight:600}
-.er{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dotted var(--rule)}
+.er{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dotted var(--rule)}
 .er .t{font-weight:600}
 .er .d{font-size:.84rem;color:var(--pencil)}
 .form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 8px}

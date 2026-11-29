@@ -23,7 +23,7 @@
   S.list ||= []; S.log ||= []; S.pcs ||= []; S.custom ||= []; S.encOff ||= []; S.seq ||= []; S.round ||= 1;
   window.claude?.hot?.snapshot?.(() => ({S}));
 
-  let tt, pendingDel = null;
+  let tt, pendingDel = null, editando = null;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
   function toast(m){ $("toast").textContent = m; clearTimeout(tt); tt = setTimeout(() => $("toast").textContent = "", 6000); }
   function log(m){ S.log.unshift({r:S.round, m}); S.log = S.log.slice(0,200); }
@@ -131,6 +131,7 @@
     const row = (e, key, del) => '<div class="er"><div><div class="t">' + esc(e.label) + '</div><div class="d">' +
       e.m.map(m => m[3] + "× " + esc(m[0])).join(", ") + '</div></div>' +
       (del ? (pendingDel === key ? '<button class="x" style="color:var(--blood)" type="button" data-delenc="' + key + '">excluir?</button>' : '<button class="x" type="button" data-askdel="' + key + '" aria-label="Excluir encontro">×</button>') : '<span></span>') +
+      '<button class="x" type="button" data-editenc="' + key + '" aria-label="Editar ' + esc(e.label) + '"' + (editando === key ? ' style="color:var(--blood)"' : "") + '>editar</button>' +
       '<button type="button" data-enc="' + key + '">Pôr</button></div>';
     const sess = ENCOUNTERS.map((e,i) => [e, i]).filter(([e]) => !S.encOff.includes(e.label)), ocultos = ENCOUNTERS.length - sess.length;
     $("enc").innerHTML = ((sess.length ? '<div class="grp">Esta sessão</div>' + sess.map(([e,i]) => row(e, "s"+i, true)).join("") : "") +
@@ -156,8 +157,9 @@
     else if (d.uncond){ const [id,x] = d.uncond.split("|"); const c = byId(id); c.cond = c.cond.filter(y => y !== x); }
     else if (d.enc){ const en = d.enc[0] === "s" ? ENCOUNTERS[+d.enc.slice(1)] : S.custom[+d.enc.slice(1)]; en.m.forEach(m => add(m[0], m[1], m[2], m[3])); pendingDel = null; }
     else if (d.askdel !== undefined){ pendingDel = d.askdel || null; }
-    else if (d.delenc){ const i = +d.delenc.slice(1), en = d.delenc[0] === "s" ? ENCOUNTERS[i] : S.custom.splice(i, 1)[0]; if (d.delenc[0] === "s") S.encOff.push(en.label); pendingDel = null; toast("Excluído: " + en.label + "."); }
-    else if (d.delall){ const n = S.custom.length + ENCOUNTERS.filter(e => !S.encOff.includes(e.label)).length; S.custom = []; S.encOff = ENCOUNTERS.map(e => e.label); pendingDel = null; toast(n + " encontro" + (n === 1 ? "" : "s") + " apagado" + (n === 1 ? "" : "s") + "."); }
+    else if (d.delenc){ const i = +d.delenc.slice(1), en = d.delenc[0] === "s" ? ENCOUNTERS[i] : S.custom.splice(i, 1)[0]; if (d.delenc[0] === "s") S.encOff.push(en.label); if (editando) cancelaEdicao(); pendingDel = null; toast("Excluído: " + en.label + "."); }
+    else if (d.delall){ const n = S.custom.length + ENCOUNTERS.filter(e => !S.encOff.includes(e.label)).length; S.custom = []; S.encOff = ENCOUNTERS.map(e => e.label); if (editando) cancelaEdicao(); pendingDel = null; toast(n + " encontro" + (n === 1 ? "" : "s") + " apagado" + (n === 1 ? "" : "s") + "."); }
+    else if (d.editenc){ editarEncontro(d.editenc); pendingDel = null; }
     else if (d.encvolta){ S.encOff = []; toast("Encontros da sessão de volta."); }
     else if (d.delrow){ const r = t.closest(".rw"); if (document.querySelectorAll("#rows .rw").length > 1) r.remove(); else r.querySelectorAll("input").forEach(i => i.value = i.dataset.f === "qty" ? 1 : ""); return; }
     else return;
@@ -256,6 +258,22 @@
     return m;
   }
   function resetBuilder(){ $("rows").innerHTML = ""; $("e-name").value = ""; newRow(); dificuldade(); }
+  /* editar um encontro salvo: carrega no Montar encontro; Salvar troca o antigo pelo novo */
+  function marcaEdicao(){
+    const en = editando && (editando[0] === "s" ? ENCOUNTERS[+editando.slice(1)] : S.custom[+editando.slice(1)]);
+    $("btn-save").textContent = en ? "Salvar alterações" : "Salvar";
+    $("btn-cancel-ed").hidden = !en;
+    $("e-editando").hidden = !en; if (en) $("e-editando").textContent = "Editando: " + en.label;
+  }
+  function editarEncontro(key){
+    const en = key[0] === "s" ? ENCOUNTERS[+key.slice(1)] : S.custom[+key.slice(1)]; if (!en) return;
+    editando = key; $("rows").innerHTML = ""; $("e-name").value = en.label;
+    en.m.forEach(m => { const r = newRow(), f = (k, v) => r.querySelector('[data-f="' + k + '"]').value = v; f("name", m[0]); f("ac", m[1]); f("hp", m[2]); f("qty", m[3]); });
+    dificuldade(); marcaEdicao();
+    const sec = $("e-name").closest("section"); if (sec && sec.scrollIntoView) sec.scrollIntoView({behavior:"smooth", block:"start"});
+    $("e-name").focus({preventScroll:true});
+  }
+  function cancelaEdicao(){ editando = null; resetBuilder(); marcaEdicao(); }
   /* nomes do Livro dos Monstros 2024 e das suas criaturas; ao escolher um, CA e PV vêm sozinhos */
   function proprias(){ return ESCUDO.criaturas ? ESCUDO.criaturas.lista().filter(m => m.n) : []; }
   function listaMonstros(){
@@ -286,7 +304,12 @@
   ["g-pcs","g-lvl"].forEach(id => $(id).addEventListener("input", dificuldade));
   document.addEventListener("escudo:tela", e => { if (e.detail.tela === "combate"){ listaMonstros(); render(); } });
   $("btn-row").onclick = () => newRow().querySelector("input").focus();
-  $("btn-save").onclick = () => { const m = readRows(); if (!m) return; const label = $("e-name").value.trim() || "Encontro " + (S.custom.length + 1); S.custom.push({label, m}); resetBuilder(); toast("Salvo: " + label + "."); render(); };
+  $("btn-save").onclick = () => { const m = readRows(); if (!m) return; const label = $("e-name").value.trim() || "Encontro " + (S.custom.length + 1);
+    if (editando && editando[0] === "c" && S.custom[+editando.slice(1)]) S.custom[+editando.slice(1)] = {label, m};
+    else if (editando && editando[0] === "s"){ const o = ENCOUNTERS[+editando.slice(1)]; if (o && !S.encOff.includes(o.label)) S.encOff.push(o.label); S.custom.push({label, m}); }
+    else S.custom.push({label, m});
+    toast((editando ? "Alterado: " : "Salvo: ") + label + "."); editando = null; resetBuilder(); marcaEdicao(); render(); };
+  $("btn-cancel-ed").onclick = () => { cancelaEdicao(); render(); };
   $("btn-now").onclick = () => { const m = readRows(); if (!m) return; m.forEach(x => add(x[0], x[1], x[2], x[3])); resetBuilder(); render(); };
   resetBuilder();
 
