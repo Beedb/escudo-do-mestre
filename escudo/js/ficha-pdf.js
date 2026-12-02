@@ -302,7 +302,7 @@ ESCUDO.fichaPDF = function(F){
 
     const BI = await doc.embedFont(L.StandardFonts.TimesRomanBoldItalic);
     const arte = estilo === "ilustrada" && c.ed !== "dh" ? ESCUDO.fichaArte({F, L, c, doc, clean, BI, page, pg: () => pg, txt, caps, field, check, area, line, over, featText, has, INK, SOFT, B, I}) : null;
-    if (arte) await arte.render(); else if (c.ed === "dh") await F.dh.pdf(c, {header, area, head, stat, check, table, caps, txt, page, M, CW, H}); else if (c.ed === "t20") tormenta(); else if (c.ed === "op") await ordem(); else await dnd();
+    if (arte) await arte.render(); else if (c.ed === "dh") await F.dh.pdf(c, {header, area, head, stat, check, table, caps, txt, page, field, line, rect, blank, B, SOFT, HAIR, M, CW, H, W}); else if (c.ed === "t20") tormenta(); else if (c.ed === "op") await ordem(); else await dnd();
 
     /* o que não coube vai para páginas de continuação */
     let guard = 0;

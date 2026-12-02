@@ -220,30 +220,71 @@ ESCUDO.fichaDHSaida = function(F){
     return h + attrs + nums + '<div class="pf-cols"><div>' + marcas + exps + '</div><div>' + armas + inv + '</div></div>' + habs + cartas + '<div class="pf-two">' + extra + '</div>';
   }
 
-  /* ---------- PDF editável (usa os desenhos de ficha-pdf.js) ---------- */
+  /* ---------- PDF editável, no desenho de uma folha só (cabeçalho, atributos, vida, armas, inventário) ---------- */
+  const PERICIAS = {agi:["Correr","Saltar","Manobra"], for:["Quebrar","Esmagar","Agarrar"], acu:["Esconder","Roubar","Delicadeza"], ins:["Percepção","Sentido","Navegação"], pre:["Encantar","Performar","Enganar"], con:["Relembrar","Analisar","Compreender"]};
   async function pdf(c, K){
-    const {header, area, head, stat, check, table, caps, txt, page, M, CW, H} = K, S = resumo(c), r = S.r, o = c.ouro || {};
+    const {header, area, head, stat, check, caps, txt, page, field, line, rect, blank, M, CW, H, W} = K, S = resumo(c), r = S.r, o = c.ouro || {};
+    const nasce = (rot, x, y, w, v) => { blank(rot, x, y, w, v, 10); };
     page();
-    await header(S.sub, [[["Ancestralidade", S.anc, 3], ["Comunidade", c.com || "", 2], ["Jogador", c.player || "", 2]], [["Pronomes", c.pron || "", 2], ["Elemento", c.dhElem || "", 2], ["Cicatrizes", int(c.dhCic) || "", 1]]]);
-    const caixas = (y, h, L) => { const w = (CW - 6 * (L.length - 1)) / L.length; L.forEach(([rot, v], i) => stat(rot, M + i * (w + 6), y, w, h, v)); };
-    caixas(132, 44, AT.map(([k, n]) => [n, sg(r.at[k])]));
-    caixas(182, 44, [["Evasão", r.evasao ?? ""], ["Proficiência", r.prof], ["Limiar maior", r.maior], ["Limiar grave", r.grave], ["Armadura", r.armadura]]);
-    const trilha = (rot, x, y, total, marc) => { caps(rot, x, y + 7, 6.5); for (let i = 0; i < total; i++) check(x + 72 + i * 12.5, y + .5, i < marc, 8); };
-    const col = CW / 2 + 8;
-    trilha("Pontos de Vida", M, 236, r.pvMax || 12, int(c.pvM)); trilha("Fadiga", M, 250, r.pfMax, int(c.pfM)); trilha("Armadura", M, 264, r.armadura, int(c.armM)); trilha("Esperança", M, 278, r.espMax, int(c.dhEsp));
-    trilha("Punhados", M + col, 236, 9, int(o.p)); trilha("Bolsas", M + col, 250, 9, int(o.b)); trilha("Cofre", M + col, 264, 1, int(o.c));
-    txt("PV, Fadiga e Armadura: caixas marcadas. Esperança: caixas que você tem.", M + col, 285, 7);
-    const lw = 190, rx = M + lw + 12, rw = CW - lw - 12;
-    head("Experiências", M, 298, lw);
-    table(M, 312, lw, [["Experiência", .82], ["Bônus", .18]], S.exps.map(x => [x.n, sg(int(x.v))]), 5);
-    area("Inventário", M, 402, lw, H - 430, S.inv.map(x => (int(x.q, 1) > 1 ? int(x.q) + "× " : "") + x.n + (textoItem(x) ? ": " + semMarcas(textoItem(x)) : "")).join("\n"));
-    area("Armas e armadura", rx, 298, rw, 190, S.armas.map(([rot, a, l]) => rot + ": " + a.n + " — " + l + (a === c.dhArma1 || a === c.dhArma2 ? " · com Proficiência " + DH.danoCom(a, r.prof) : "") + (a.hab ? "\n   " + semMarcas(a.hab) : "")).join("\n").replace(/ — /g, " - "));
-    area("Habilidades", rx, 498, rw, H - 526, S.habs.map(x => x.n + " (" + x.origem + "): " + semMarcas(x.t).replace(/\n+/g, " ")).join("\n"));
+    /* cabeçalho */
+    caps("Daggerheart", M, 42, 13, {f:K.B});
+    nasce("Nome", M + 112, 22, 203, c.name || ""); nasce("Pronomes", M + 323, 22, 104, c.pron || "");
+    nasce("Herança", M + 112, 50, 203, [S.anc, c.com].filter(Boolean).join(" · ")); nasce("Classe e subclasse", M + 323, 50, 104, c.cls ? c.cls + (c.sub ? " / " + c.sub : "") : "");
+    stat("Nível", W - M - 62, 20, 62, 52, r.nivel, 22);
+    /* evasão, armadura e atributos */
+    stat("Evasão", M, 92, 56, 62, r.evasao ?? "", 20); stat("Armadura", M + 62, 92, 56, 62, r.armadura, 20);
+    for (let i = 0; i < 12; i++) check(M + 128 + (i % 4) * 11, 96 + Math.floor(i / 4) * 11, i < int(c.armM) && i < r.armadura, 8);
+    caps("marcas de armadura", M + 128, 138, 4.6, {col:K.SOFT});
+    line(M + 176, 90, M + 176, 158, .6);
+    const aw = (CW - 184) / 6;
+    AT.forEach(([k, n], i) => {
+      const x = M + 184 + i * aw;
+      stat("", x + 1, 90, aw - 4, 46, sg(r.at[k]), 16); caps(n, x + aw / 2 - 1, 90 + 40.5, n.length > 9 ? 5 : 6, {c:true, col:K.SOFT});
+      PERICIAS[k].forEach((p, j) => txt(p, x + aw / 2 - 2, 146 + j * 8.5, 6.2, {c:true, col:K.SOFT}));
+    });
+    /* coluna da esquerda */
+    const lw = 246, rx = M + lw + 12, rw = CW - lw - 12;
+    head("Pontos de Vida e Fadiga", M, 176, lw);
+    [["Menor", "até " + (r.maior - 1), "marque 1 PV"], ["Alto", r.maior, "marque 2 PV"], ["Severo", r.grave, "marque 3 PV"]].forEach(([n, v, m], i) => {
+      const x = M + i * 84; stat(n, x, 196, 76, 40, v, 14); caps(m, x + 38, 247, 5.5, {c:true, col:K.SOFT}); });
+    const fila = (rot, y, total, marc) => { caps(rot, M, y + 7, 8, {f:K.B}); for (let i = 0; i < 12; i++){ const x = M + 40 + i * 16.5;
+      if (i < total) check(x, y, i < marc, 11); else rect(x, y, 11, 11, .35, K.HAIR); } };
+    fila("PV", 258, r.pvMax || 6, int(c.pvM)); fila("Fadiga", 280, r.pfMax, int(c.pfM));
+    head("Esperança", M, 306, lw);
+    for (let i = 0; i < 6; i++){ const x = M + 146 + i * 15; if (i < r.espMax) check(x, 326, i < int(c.dhEsp), 11); else rect(x, 326, 11, 11, .35, K.HAIR); }
+    txt("Gaste Esperança para usar uma", M, 330, 7.2); txt("Experiência ou ajudar um aliado.", M, 339, 7.2);
+    head("Experiências", M, 352, lw);
+    for (let i = 0; i < 5; i++){ const y = 369 + i * 19, e = S.exps[i] || {}; field(M, y, lw - 46, 15, e.n || "", {size:9.5}); line(M, y + 15.5, M + lw - 44, y + 15.5, .5);
+      field(M + lw - 38, y, 38, 15, e.n ? sg(int(e.v)) : "", {f:K.B, size:11, align:"Center"}); rect(M + lw - 38, y, 38, 15, .5); }
+    head("Ouro", M, 470, lw);
+    [["Punhados", 9, o.p], ["Bolsas", 9, o.b], ["Baús", 1, o.c]].forEach(([n, t, v], i) => { const x = M + (i ? (i === 1 ? 92 : 192) : 0);
+      for (let k = 0; k < t; k++) check(x + k * 9.5, 490, k < int(v), 8); caps(n, x, 509, 5.5, {col:K.SOFT}); });
+    area("Recursos de classe", M, 522, lw, H - 522 - 34, S.habs.filter(h => /Esperança|Multiclasse| · /.test(h.origem) || (c.cls && h.origem === c.cls)).map(h => h.n + ": " + semMarcas(h.t).replace(/\n+/g, " ")).join("\n"));
+    /* coluna da direita */
+    head("Armas ativas", rx, 176, rw);
+    caps("proficiência", rx + rw - 118, 207, 6, {col:K.SOFT}); for (let i = 0; i < 6; i++) check(rx + rw - 66 + i * 11, 199, i < r.prof, 8);
+    const arma = (rot, a, y) => {
+      txt(rot, rx, y + 3, 10, {f:K.B});
+      blank("nome", rx, y + 8, 112, a ? a.n : "", 10); blank("traço e alcance", rx + 118, y + 8, 100, a ? [a.atr, a.alc].filter(Boolean).join(" · ") : "", 8.5);
+      blank("dado de dano", rx + 224, y + 8, rw - 224, a ? [DH.danoCom(a, r.prof), a.tipo].filter(Boolean).join(" ") : "", 9);
+      field(rx, y + 34, rw, 22, a ? [a.maos, semMarcas(a.hab)].filter(Boolean).join(" · ") : "", {multi:true, size:7.5}); rect(rx, y + 34, rw, 22, .5); caps("recurso", rx, y + 63, 5.5, {col:K.SOFT}); };
+    arma("Primária", c.dhArma1, 222); arma("Secundária", c.dhArma2, 292);
+    head("Armadura ativa", rx, 366, rw);
+    const ad = c.dhArmadura;
+    blank("nome", rx, 384, 160, ad ? ad.n : "", 10); blank("pontos de armadura", rx + 168, 384, rw - 168, ad ? ad.pa + " (limiares base " + lista(ad.base).join("/") + ")" : "", 8.5);
+    field(rx, 418, rw, 22, ad ? semMarcas(ad.hab) : "", {multi:true, size:7.5}); rect(rx, 418, rw, 22, .5); caps("recurso", rx, 447, 5.5, {col:K.SOFT});
+    const itens = S.inv.map(x => (int(x.q, 1) > 1 ? int(x.q) + "× " : "") + x.n), nl = 17;
+    head("Inventário", rx, 458, rw);
+    for (let i = 0; i < nl; i++){ const y = 476 + i * 19; field(rx, y, rw, 14, itens[i] || "", {size:9}); line(rx, y + 15, rx + rw, y + 15, .4, K.HAIR); }
+    const resto = itens.slice(nl);
+    /* verso: cartas, habilidades e textos */
     page();
-    area("Cartas de domínio", M, 40, CW, 430, S.cartas.map(x => x.n + " (" + (ONDE[x.onde] || "reserva") + ") | " + linhaCarta(x) + (textoCarta(x) ? "\n" + semMarcas(textoCarta(x)).trim() : "")).join("\n\n"));
-    area("Companheiro e evolução", M, 482, CW, H - 512, S.companheiro.concat(S.companheiro.length && S.evolucao.length ? [""] : [], S.evolucao).join("\n"));
+    area("Cartas de domínio", M, 36, CW, 330, S.cartas.map(x => x.n + " (" + (ONDE[x.onde] || "reserva") + ") | " + linhaCarta(x) + (textoCarta(x) ? "\n" + semMarcas(textoCarta(x)).trim() : "")).join("\n\n"));
+    area("Habilidades", M, 378, CW, 190, S.habs.map(x => x.n + " (" + x.origem + "): " + semMarcas(x.t).replace(/\n+/g, " ")).join("\n"));
+    area("Inventário (descrições)", M, 580, CW, H - 580 - 34, S.inv.map(x => (int(x.q, 1) > 1 ? int(x.q) + "× " : "") + x.n + (textoItem(x) ? ": " + semMarcas(textoItem(x)) : "")).join("\n") + (resto.length ? "" : ""));
     page();
-    area("Descrição", M, 40, CW, 110, c.dhApar); area("Origem", M, 162, CW, 220, c.dhHist); area("Vínculos", M, 394, CW, 150, c.dhVinc); area("Anotações", M, 556, CW, H - 586, c.notes);
+    area("Companheiro e evolução", M, 36, CW, 150, S.companheiro.concat(S.companheiro.length && S.evolucao.length ? [""] : [], S.evolucao).join("\n"));
+    area("Descrição", M, 198, CW, 100, c.dhApar); area("Origem", M, 310, CW, 170, c.dhHist); area("Vínculos", M, 492, CW, 110, c.dhVinc); area("Anotações", M, 614, CW, H - 614 - 34, c.notes);
   }
 
   return {exporta, importa, modelo, eDaggerheart, impressa, pdf, resumo};
