@@ -82,7 +82,7 @@ ESCUDO.fichaImpressa = function(F){
   function monta(){
     limpa();
     if ((location.hash || "") !== "#fichas" || !C()) return;
-    const el = document.createElement("div"); el.id = "pf"; el.innerHTML = C().ed === "t20" ? tormenta(C()) : C().ed === "op" ? ordem(C()) : dnd(C());
+    const el = document.createElement("div"); el.id = "pf"; el.innerHTML = C().ed === "dh" ? F.dh.impressa(C(), {head, box, sec, text, table, bub}) : C().ed === "t20" ? tormenta(C()) : C().ed === "op" ? ordem(C()) : dnd(C());
     document.body.appendChild(el); document.body.classList.add("print-ficha");
   }
   window.addEventListener("beforeprint", monta);

@@ -1,0 +1,83 @@
+/* ---- combate de Daggerheart ---- */
+.dhm-troca{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px}
+.dhm-troca[hidden],.dhm[hidden]{display:none}
+.dhm-troca span{font-size:.85rem;color:var(--pencil)}
+.dhm-troca button[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+#view-combate.dhm-ativo > .clockbar,#view-combate.dhm-ativo > .cols{display:none}
+.dhm input,.dhm select,.dhm textarea{min-width:0;max-width:100%}
+.dhm .stack > section:empty{display:none}
+.dhm ul{margin:0;padding-left:18px}
+.dhm label.inl{display:flex;align-items:center;gap:6px;font-size:.9rem}
+.dhm label.inl input{width:auto;flex:none}
+.dhm .pick input[type=text]{flex:1 1 200px}
+.dhm .pick input[type=number]{width:70px}
+.dhm-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px 8px;align-items:end}
+.dhm-g label{display:grid;gap:2px;font-size:.78rem;color:var(--pencil);min-width:0}
+.dhm-g input,.dhm-g select{width:100%;color:var(--ink)}
+.dhm .blk textarea{width:100%;font-family:var(--f-ui);background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:3px;padding:6px;resize:vertical}
+.dhm-tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.dhm-tr > span{min-width:52px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--pencil);font-weight:600}
+.dhm-tr > b{font-family:var(--f-num);font-weight:500;font-size:.85rem}
+.dhm-tr small{color:var(--pencil)}
+.dhm-bx{display:flex;flex-wrap:wrap;gap:3px}
+.dhm-bx button{width:24px;height:24px;min-height:0;padding:0;border:1px solid var(--ink);border-radius:3px;background:transparent}
+.dhm-bx button[aria-pressed="true"]{background:var(--blood);border-color:var(--blood)}
+.dhm-medo .dhm-bx button{border-radius:50%;width:26px;height:26px}
+.dhm-medo .dhm-bx button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink)}
+.dhm-qtd{display:flex;align-items:center;gap:8px}
+.dhm-qtd b{font-family:var(--f-num);font-size:1.3rem;min-width:2ch;text-align:center}
+.dhm-fx{align-self:center;font-size:.86rem;color:var(--pencil)}
+.dhm-msg{min-height:1.3em;margin:0;font-weight:600;color:var(--blood)}
+.dhm-res{border:1px solid var(--rule);border-left:4px solid var(--rule);padding:6px 10px;background:var(--sheet);display:grid;gap:1px}
+.dhm-res.crit{border-left-color:var(--moss)}
+.dhm-res.um{border-left-color:var(--blood)}
+.dhm-res > div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dhm-res b{font-family:var(--f-num);font-size:1.6rem}
+.dhm-res small{color:var(--pencil);font-family:var(--f-num);font-size:.76rem;overflow-wrap:anywhere}
+.dhm-adv{border:1px solid var(--rule);border-radius:4px;background:var(--sheet);padding:10px 12px;display:grid;gap:7px;min-width:0}
+.dhm-adv.foco{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}
+.dhm-adv.fim{opacity:.6}
+.dhm-adv header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.dhm-adv header > b{font-size:1.05rem}
+.dhm-adv header small{color:var(--pencil)}
+.dhm-nome{flex:1 1 160px;font-weight:700;font-size:1.05rem;background:transparent;border:0;border-bottom:1px dotted var(--rule);color:var(--ink);padding:1px 0}
+.dhm-selo{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;border:1px solid var(--ink);border-radius:3px;padding:0 5px;font-weight:700}
+.dhm-selo.fim{border-color:var(--blood);color:var(--blood)}
+.dhm-num{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0;font-size:.9rem}
+.dhm-num em{color:var(--blood);font-style:normal;font-size:.8rem}
+.dhm-obs{margin:0;font-size:.84rem;font-weight:600}
+.dhm-dano{display:flex;gap:6px}
+.dhm-dano input{width:90px}
+.dhm-conds{display:flex;flex-wrap:wrap;gap:5px}
+.dhm-conds button{font-size:.8rem;padding:2px 8px}
+.dhm-conds button[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.dhm-conds input{flex:1 1 150px;font-size:.85rem}
+.dhm-adv summary{cursor:pointer;font-size:.9rem;font-weight:600}
+.dhm-adv details p{margin:.4em 0;font-size:.9rem}
+.dhm .nv-md{font-size:.9rem;min-width:0;overflow-x:auto;overflow-wrap:anywhere}
+.dhm .nv-md p{margin:.3em 0}
+.dhm-hab{border-top:1px dotted var(--rule);padding:5px 0}
+.dhm-hab h4{margin:0;font-size:.92rem}
+.dhm-hab h4 small{color:var(--pencil);font-weight:400}
+.dhm-hab .bt button{font-size:.8rem}
+.dhm-perg{color:var(--pencil);font-style:italic}
+.dhm .dhm-lc{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.dhm-cont{border:1px solid var(--rule);border-radius:4px;padding:6px 10px;display:grid;gap:5px;background:var(--sheet)}
+.dhm-cont > div:first-child{display:flex;align-items:center;gap:10px}
+.dhm-cont > div:first-child > span{display:grid;flex:1;min-width:0}
+.dhm-cont input{font-weight:600;background:transparent;border:0;border-bottom:1px dotted var(--rule);color:var(--ink);width:100%}
+.dhm-cont small{color:var(--pencil);font-size:.78rem}
+.dhm-v{font-family:var(--f-num);font-size:1.8rem;min-width:2ch;text-align:center}
+.dhm-cont.fim .dhm-v{color:var(--blood)}
+.dhm-cont .bt button{font-size:.8rem}
+.dhm .er{grid-template-columns:minmax(0,1fr) auto}
+.dhm-linha{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px dotted var(--rule);padding:4px 0}
+.dhm-linha > span{display:grid}
+.dhm-linha input{width:100%}
+.dhm-linha small{color:var(--pencil)}
+.dhm-passa{color:var(--blood);font-weight:700}
+@media (max-width:480px){
+  .dhm .er{grid-template-columns:minmax(0,1fr)}
+  .dhm-bx button{width:28px;height:28px}
+}
+@media print{.dhm-troca,.dhm{display:none!important}}

@@ -1,0 +1,116 @@
+/* ficha de Daggerheart (js/fichas-dh.js) */
+.dh{grid-column:1/-1;display:grid;gap:14px;min-width:0}
+.dh .st small{font-size:.72rem;color:var(--pencil)}
+.dh .dh-n{font-family:var(--f-num);font-size:1.35rem;line-height:1.15}
+.dh-aviso{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border:1px solid var(--ochre);border-left-width:4px;background:var(--sheet);padding:8px 10px}
+.dh-obs{margin:0;border-left:3px solid var(--ochre);padding:3px 9px;font-size:.9rem}
+.dh .abrow{grid-template-columns:minmax(0,1fr)}
+.dh .ab{padding:6px 3px}.dh .abn{font-family:var(--f-ui);font-weight:600;font-size:.88rem;max-width:100%;overflow-wrap:anywhere}
+.dh .abrow input{width:100%;min-width:0}
+.dh-tr{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;gap:8px;align-items:center}
+.dh-tr > span{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--pencil);font-weight:600}
+.dh-tr > b{font-family:var(--f-num);text-align:right;font-size:.85rem}
+.dh-bx{display:flex;flex-wrap:wrap;gap:4px}
+.dh-bx button,.dh-q{width:22px;height:22px;min-height:0;padding:0;border:1.5px solid var(--ink);border-radius:3px;background:var(--sheet);flex:none}
+.dh-bx button[aria-pressed="true"]{background:var(--hot)}
+.dh-bx button.arm{border-radius:4px 4px 11px 11px}.dh-bx button.arm[aria-pressed="true"]{background:var(--ink)}
+.dh-bx button.esp{width:18px;height:18px;margin:2px 3px;transform:rotate(45deg)}.dh-bx button.esp[aria-pressed="true"]{background:var(--ochre)}
+.dh-q[aria-pressed="true"]{background:var(--ink)}
+.dh-hit{display:grid;gap:6px;border-top:1px dotted var(--rule);padding-top:8px}
+.dh-hit input{max-width:120px}
+.dh-hit .bt{align-items:center}
+.dh-morte{display:grid;gap:8px;border:2px solid var(--hot);padding:10px;background:var(--sheet)}
+.dh-morte p{margin:0}
+.dh-mov{display:grid;gap:4px}
+.dh .dh-desc [aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+.dh-exp{display:grid;grid-template-columns:minmax(0,1fr) 62px 30px;gap:6px;align-items:center}
+.dh-exp input{width:100%;min-width:0}
+.dh-arma{display:grid;gap:3px;border:1px solid var(--rule);border-left:3px solid var(--ink);background:var(--sheet);padding:7px 10px;min-width:0}
+.dh-arma span{font-size:.9rem}
+.dh-arma small{color:var(--pencil);font-size:.82rem}
+.dh-arma.vazia{border-left-style:dashed;color:var(--pencil)}
+.dh .dh-armas,.dh .dh-inv{grid-column:span 6}
+.dh-ouro{display:flex;flex-wrap:wrap;gap:8px 18px}
+.dh-cont{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dh-cont span{font-size:.78rem;color:var(--pencil)}
+.dh-cont b{font-family:var(--f-num);min-width:2ch;text-align:center}
+.dh-item{display:grid;grid-template-columns:62px minmax(0,1fr) 30px;gap:4px 6px;align-items:center}
+.dh-item input{width:100%;min-width:0}
+.dh-idesc{grid-column:1/-1;font-size:.84rem;color:var(--pencil)}
+.dh-idesc .nv-md p{margin:0}
+.dh-iac{display:flex;gap:4px;align-items:center}
+.iform.dhi{grid-column:1/-1;border-left:3px solid var(--rule);padding-left:10px}
+.iform.dhi[hidden],.iform.dhi [hidden]{display:none}
+.dh-cartas,.dh-comp{grid-column:1/-1}
+.dh h3{margin:6px 0 0;font-size:1rem}
+.dh-cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px;align-items:start}
+.dh-cg > .note{grid-column:1/-1;margin:0}
+.dh-carta{display:grid;gap:6px;border:1px solid var(--rule);border-top:3px solid var(--ink);background:var(--sheet);padding:9px 11px;min-width:0;overflow-wrap:anywhere}
+.dh-carta h4{margin:0;font-size:1rem}
+.dh-carta h4 span{font-weight:500;font-size:.78rem;color:var(--pencil)}
+.dh-carta .nv-md{font-size:.9rem}
+.dh-carta .nv-md p{margin:.35em 0}
+.dh-carta .bt{flex-wrap:wrap}
+.dh-carta .bt button{font-size:.82rem}
+.dh-hab{border-bottom:1px dotted var(--rule);padding:4px 0}
+.dh-hab summary{cursor:pointer}
+.dh-hab small{color:var(--pencil)}
+.dh .cs-ft{grid-column:span 6}.dh .cs-nt{grid-column:span 6}
+.dh-treino{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 16px}
+.dh-treino > div{display:flex;gap:5px;align-items:center}
+.dh-treino span{flex:1}
+.dh .nv-md{min-width:0;overflow-x:auto}
+@media (max-width:980px){.dh .dh-armas,.dh .dh-inv,.dh .cs-ft,.dh .cs-nt{grid-column:span 12}}
+
+/* assistente (js/criar-dh.js) */
+.cpdh .nv-md{font-size:.92rem;min-width:0;overflow-x:auto}
+.cpdh .nv-md p{margin:.35em 0}
+.cpdh .cp-hab small{font-weight:400;color:var(--pencil)}
+.cpdh .cp-hab .nv-md{padding-left:12px}
+.cpdh .cp-cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px;align-items:start}
+.cpdh .cp-carta{display:grid;gap:4px;background:var(--sheet);border:1px solid var(--rule);border-radius:5px;padding:9px 11px;min-width:0;overflow-wrap:anywhere}
+.cpdh .cp-carta.on{border-color:var(--blood);box-shadow:inset 0 0 0 2px var(--blood)}
+.cpdh .cp-carta small{color:var(--pencil)}
+.cpdh .cp-row > label:not(.cp-chk){min-width:min(180px,100%)}
+.cpdh .cp-row select{min-width:0;max-width:100%}
+@media (min-width:641px){.cpdh .cp-row:has(select[data-s^="arma"]) > label{max-width:none}}
+
+/* coluna da esquerda é estreita: um campo por linha */
+.dh .dash .cs-id .g{grid-template-columns:minmax(0,1fr)}
+.dh .dash .cs-id .g > *{grid-column:auto}
+@media (min-width:721px){.dh .dh-dano .dh-tr{grid-template-columns:66px minmax(0,1fr) 30px;gap:5px}.dh .dh-dano .dh-bx button.esp{width:15px;height:15px;margin:2px}.dh .dh-dano .dh-bx button:not(.esp){width:19px;height:19px}}
+
+/* subir de nível */
+.dh-evo ul{margin:6px 0;padding-left:20px}
+.cpnv .nv-md{font-size:.92rem;min-width:0;overflow-x:auto}
+.cpnv .nv-md p{margin:.35em 0}
+.cpnv .cp-hab small{font-weight:400;color:var(--pencil)}
+.cpnv .cp-hab .nv-md{padding-left:12px}
+.cpnv .cp-row > label{min-width:min(220px,100%);max-width:none}
+.cpnv .cp-row select,.cpnv .cp-row input{min-width:0;max-width:100%;width:100%}
+.cpnv .cp-carta{display:grid;gap:4px;background:var(--sheet);border:1px solid var(--rule);border-radius:5px;padding:9px 11px;margin:6px 0 14px;min-width:0;overflow-wrap:anywhere}
+.cpnv .cp-carta small{color:var(--pencil)}
+.cpnv .cp-pick{border:1px solid var(--blood);border-radius:5px;padding:8px 11px;margin-bottom:8px}
+.cpnv .cp-pick-t{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cpnv .cp-pick-t small{color:var(--pencil)}
+.cpnv .cp-pick-t button{margin-left:auto}
+.cpnv .cp-op:disabled{opacity:.55;cursor:default}
+.cpnv .cp-ant{margin-top:10px}
+.cpnv .cp-ant summary{cursor:pointer;margin-bottom:6px}
+
+/* dados de dualidade */
+.dh .ab button.big{background:none;border:1px dashed var(--rule);border-radius:5px;min-width:54px;cursor:pointer;color:inherit;padding:2px 8px}
+.dh .ab button.big:hover{background:var(--mark)}
+.dh-rol fieldset{border:1px solid var(--rule);border-radius:4px;margin:6px 0;padding:4px 10px 8px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.dh-rol legend{font-size:.85rem;color:var(--pencil);padding:0 4px}
+.dh-rolg{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:8px 0}
+.dh-rolg label{display:flex;flex-direction:column;gap:2px;font-size:.85rem;font-weight:600;min-width:0}
+.dh-rolg input,.dh-rolg select{width:100%;min-width:0}
+.dh-res{border:1px solid var(--rule);border-left:5px solid var(--ward);border-radius:4px;padding:6px 10px;margin:6px 0;display:grid;gap:2px;overflow-wrap:anywhere}
+.dh-res>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dh-res b{font-family:var(--f-num);font-size:1.8rem;line-height:1}
+.dh-res small{color:var(--pencil)}
+.dh-res em{font-style:normal;font-size:.85rem}
+.dh-res.crit{border-left-color:var(--moss)}
+.dh-res.medo{border-left-color:var(--blood)}
+.dh-desarm{flex-wrap:wrap}

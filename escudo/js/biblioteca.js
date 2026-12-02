@@ -1,6 +1,6 @@
 /* Aba Biblioteca (#biblioteca): consulta de espécies, classes, subclasses, antecedentes, talentos, magias, equipamento,
    itens mágicos, monstros, condições e regras, separados por sistema: D&D 5.5 (2024), D&D 5.0 (2014), Guia de Xyleff, Guia do Satomi,
-   Ordem Paranormal e Tormenta20.
+   Ordem Paranormal, Tormenta20 e, quando o pacote está importado, Daggerheart (js/biblioteca-dh.js).
    Cada verbete diz de onde veio: livro (protegido, uso pessoal), tabela resumida, conteúdo seu ou importado.
    Favoritos, histórico, comparação de dois verbetes e conteúdo próprio (com exportar/importar) ficam no navegador. */
 window.ESCUDO = window.ESCUDO || {};
@@ -14,18 +14,23 @@ window.ESCUDO = window.ESCUDO || {};
   const grava = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } };
   const uid = () => Math.random().toString(36).slice(2, 10);
 
-  const CATS = [["especies","Espécies"],["classes","Classes"],["subclasses","Subclasses"],["antecedentes","Antecedentes"],["talentos","Talentos"],["magias","Magias"],
-    ["equipamento","Equipamento"],["itens","Itens mágicos"],["monstros","Monstros"],["condicoes","Condições"],["combate","Combate"],["regras","Regras"]];
+  const CATS = [["especies","Espécies"],["comunidades","Comunidades"],["classes","Classes"],["subclasses","Subclasses"],["antecedentes","Antecedentes"],["talentos","Talentos"],["magias","Magias"],
+    ["dominios","Domínios"],["cartas","Cartas"],["formas","Formas de fera"],["equipamento","Equipamento"],["itens","Itens mágicos"],["monstros","Monstros"],["ambientes","Ambientes"],["condicoes","Condições"],["combate","Combate"],["regras","Regras"]];
   const CATN = Object.fromEntries(CATS);
+  const SO_DH = new Set(["comunidades", "dominios", "cartas", "formas", "ambientes"]);   // categorias que só existem no Daggerheart: sem conteúdo, a aba não aparece
   const EDN = {"2024":"5.5 (2024)", "2014":"5.0 (2014)", "":"Qualquer edição"};
   /* sistemas: o filtro da biblioteca. "2024" e "2014" são o D&D; os outros só aparecem quando os dados existem */
-  const SIS = [["2024","D&D 5.5 (2024)","5.5"],["2014","D&D 5.0 (2014)","5.0"],["xyleff","Guia de Xyleff (D&D)","Xyl"],["satomi","Guia do Satomi (D&D)","Sat"],["op","Ordem Paranormal","OP"],["t20","Tormenta20","T20"],["casa","Regras da casa","Casa"]];
+  const SIS = [["2024","D&D 5.5 (2024)","5.5"],["2014","D&D 5.0 (2014)","5.0"],["xyleff","Guia de Xyleff (D&D)","Xyl"],["satomi","Guia do Satomi (D&D)","Sat"],["op","Ordem Paranormal","OP"],["t20","Tormenta20","T20"],["dh","Daggerheart","DH"],["casa","Regras da casa","Casa"]];
   const SISN = Object.fromEntries(SIS.map(x => [x[0], x[1]])), SISC = Object.fromEntries(SIS.map(x => [x[0], x[2]]));
   /* nomes das categorias em cada sistema (null = o sistema não tem) */
   const CATSIS = {
     op:{especies:null, subclasses:"Trilhas", antecedentes:"Origens", talentos:"Poderes", magias:"Rituais", itens:null, monstros:"Ameaças", condicoes:null, combate:null},
-    t20:{especies:"Raças", subclasses:null, antecedentes:"Origens", talentos:"Poderes", magias:null, itens:null, monstros:null, condicoes:null, combate:null}
+    t20:{especies:"Raças", subclasses:null, antecedentes:"Origens", talentos:"Poderes", magias:null, itens:null, monstros:null, condicoes:null, combate:null},
+    dh:{especies:"Ancestralidades", antecedentes:null, talentos:null, magias:null, equipamento:"Armas e armaduras", itens:"Tesouros", monstros:"Adversários", combate:null}
   };
+  /* filtros a mais do Daggerheart, por categoria: campo de e.f e o texto de "todos" */
+  const FX = {cartas:[["tipo","Qualquer tipo"],["dominio","Qualquer domínio"],["custo","Qualquer custo"]], subclasses:[["tipo","Qualquer classe"]], equipamento:[["tipo","Qualquer tipo"]],
+    itens:[["tipo","Qualquer tipo"]], monstros:[["tipo","Qualquer tipo"]], ambientes:[["tipo","Qualquer tipo"]], regras:[["tipo","Qualquer capítulo"]]};
   const catN = k => (F.ed && CATSIS[F.ed] && CATSIS[F.ed][k]) || CATN[k];
   const LIC = {
     protegido:["Livro oficial", "Texto de livro com direitos autorais, guardado só para consulta pessoal."],
@@ -219,21 +224,32 @@ window.ESCUDO = window.ESCUDO || {};
       html: () => (ESCUDO.criaturas.bloco ? ESCUDO.criaturas.bloco(m, false) : "") + '<div class="bt"><button type="button" data-bib-cri="' + m.id + '">Abrir em Monstros e NPCs</button></div>'}));
     return E;
   }
-  const todas = () => { if (!BASE) BASE = monta(); return BASE.concat(meus()); };
+  let DHE = [];   // verbetes do pacote do Daggerheart
+  const todas = () => { if (!BASE) BASE = monta(); return BASE.concat(DHE, meus()); };
   const acha = id => todas().find(e => e.id === id);
+  /* texto do verbete para a busca, sem as marcações; os verbetes fixos guardam o resultado */
+  const TXT = new WeakMap();
+  function texto(e){
+    let t = TXT.get(e);
+    if (t == null){ t = e.html ? norm(e.html().replace(/<\/?(b|i|em|strong|span)\b[^>]*>/g, "").replace(/<[^>]+>/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&")).replace(/\s+/g, " ") : ""; TXT.set(e, t); }
+    return t;
+  }
 
   /* ---------- tela ---------- */
   const main = document.createElement("main"); main.id = "view-biblioteca"; main.hidden = true; main.className = "bib";
   (document.getElementById("view-notas") || document.body).insertAdjacentElement("afterend", main);
   ESCUDO.extraViews = Object.assign(ESCUDO.extraViews || {}, {biblioteca:"view-biblioteca"});
-  const F = Object.assign({q:"", cat:"", ed:"", lv:"", vista:"todos", lim:150}, ler("escudo-bib-filtro", {}), {q:"", lim:150});
+  const F = Object.assign({q:"", cat:"", ed:"", lv:"", vista:"todos", x:{}, lim:150}, ler("escudo-bib-filtro", {}), {q:"", lim:150});
+  if (!F.x || typeof F.x !== "object") F.x = {};
+  let espera = true;   // até o pacote ser lido pela primeira vez, os filtros salvos do Daggerheart não são limpos
+  const modoDH = () => F.ed === "dh" || SO_DH.has(F.cat), aguarda = () => espera && modoDH();
   let aberto = null, cmp = [], editando = null, pronto = false, msgT;
-  const salvaF = () => grava("escudo-bib-filtro", {cat:F.cat, ed:F.ed, lv:F.lv, vista:F.vista});
+  const salvaF = () => grava("escudo-bib-filtro", {cat:F.cat, ed:F.ed, lv:F.lv, vista:F.vista, x:F.x});
   function esqueleto(){
     main.innerHTML = '<div class="bib-top"><h2>Biblioteca</h2><div class="bib-f">' +
       '<input type="search" id="bib-q" placeholder="Buscar por nome ou texto…" aria-label="Buscar na biblioteca">' +
-      '<select id="bib-ed" aria-label="Sistema"><option value="">Todos os sistemas</option>' + sistemas().map(([v, t]) => '<option value="' + v + '">' + esc(t) + '</option>').join("") + '</select>' +
-      '<select id="bib-lv" aria-label="Nível"></select>' +
+      '<select id="bib-ed" aria-label="Sistema"></select>' +
+      '<select id="bib-lv" aria-label="Nível"></select><span class="bib-fx" id="bib-fx" hidden></span>' +
       '<div class="bib-vis" role="radiogroup" aria-label="Mostrar">' + [["todos","Tudo"],["fav","★ Favoritos"],["hist","Vistos"],["meus","Meus"]].map(([v, t]) => '<label><input type="radio" name="bib-vis" value="' + v + '"> ' + t + '</label>').join("") + '</div>' +
       '<button type="button" id="bib-novo">+ Conteúdo próprio</button><button type="button" id="bib-exp">Exportar o meu</button><label class="pt-up btn">Importar<input type="file" id="bib-imp" accept=".json,application/json" hidden></label></div>' +
       '<div class="bib-cats" role="tablist" aria-label="Categorias"><button type="button" role="tab" data-cat="">Tudo</button>' + CATS.map(([k, t]) => '<button type="button" role="tab" data-cat="' + k + '">' + t + '</button>').join("") + '</div>' +
@@ -244,11 +260,17 @@ window.ESCUDO = window.ESCUDO || {};
   const $ = id => document.getElementById(id);
   const fav = () => ler(K_FAV, []), hist = () => ler(K_HIST, []);
   const sistemas = () => { const tem = new Set(todas().map(e => e.sis)); return SIS.filter(x => tem.has(x[0])).map(x => [x[0], x[1]]); };
+  function opcoes(){
+    const S = sistemas();
+    if (F.ed === "dh" && !S.some(x => x[0] === "dh")){ if (espera) S.push(["dh", SISN.dh]); else F.ed = ""; }
+    $("bib-ed").innerHTML = '<option value="">Todos os sistemas</option>' + S.map(([v, t]) => '<option value="' + v + '">' + esc(t) + '</option>').join("");
+    $("bib-ed").value = F.ed;
+  }
   /* troca os nomes das abas pelo vocabulário do sistema e esconde as que ele não tem */
   function abas(){
     const tem = new Set(todas().filter(e => !F.ed || e.sis === F.ed).map(e => e.cat));
-    main.querySelectorAll('.bib-cats [data-cat]').forEach(b => { const k = b.dataset.cat; if (!k) return; b.textContent = catN(k); b.hidden = !!F.ed && !tem.has(k); });
-    if (F.cat && !tem.has(F.cat) && F.ed){ F.cat = ""; }
+    main.querySelectorAll('.bib-cats [data-cat]').forEach(b => { const k = b.dataset.cat; if (!k) return; b.textContent = catN(k); b.hidden = (!!F.ed || SO_DH.has(k)) && !tem.has(k); });
+    if (!aguarda() && F.cat && !tem.has(F.cat) && (F.ed || SO_DH.has(F.cat))){ F.cat = ""; }
     const g = $("bib-guia"); if (g) g.hidden = !(F.ed === "xyleff" && (ESCUDO.extraViews || {}).guia);
   }
   function filtrados(){
@@ -258,10 +280,11 @@ window.ESCUDO = window.ESCUDO || {};
     if (F.vista === "meus") E = E.filter(e => e.lic === "proprio" || e.lic === "importado");
     if (F.cat) E = E.filter(e => e.cat === F.cat);
     if (F.ed) E = E.filter(e => !e.sis || e.sis === F.ed);
-    if (F.lv !== "" && F.lv != null) E = E.filter(e => e.lv != null && (F.cat === "monstros" ? (e.sis === "op" ? faixaVD(e.lv) : faixaND(e.lv)) === F.lv : String(e.lv) === F.lv));
+    if (modoDH()) (FX[F.cat] || []).forEach(([k]) => { if (F.x[k]) E = E.filter(e => e.f && e.f[k] === F.x[k]); });
+    if (F.lv !== "" && F.lv != null) E = E.filter(e => e.lv != null && (modoDH() ? String(e.lv) === F.lv : e.sis === "dh" ? false : F.cat === "monstros" ? (e.sis === "op" ? faixaVD(e.lv) : faixaND(e.lv)) === F.lv : String(e.lv) === F.lv));
     if (q){
       const peso = e => norm(e.n) === q ? 0 : norm(e.n).startsWith(q) ? 1 : norm(e.n).includes(q) ? 2 : 3;
-      E = E.filter(e => norm(e.n).includes(q) || norm(e.s).includes(q) || (q.length > 3 && e.html && norm(e.html()).includes(q)));
+      E = E.filter(e => norm(e.n).includes(q) || norm(e.s).includes(q) || (q.length > 3 && texto(e).includes(q)));
       E.sort((a, b) => peso(a) - peso(b) || a.n.localeCompare(b.n, "pt"));
     } else if (F.vista === "hist"){ const pos = new Map(H.map((id, i) => [id, i])); E = E.filter(e => pos.has(e.id)).sort((a, b) => pos.get(a.id) - pos.get(b.id)); }
     else E.sort((a, b) => (a.lv ?? -1) - (b.lv ?? -1) || a.n.localeCompare(b.n, "pt"));
@@ -270,9 +293,15 @@ window.ESCUDO = window.ESCUDO || {};
   const faixaND = v => v < 1 ? "0" : v <= 4 ? "1-4" : v <= 10 ? "5-10" : v <= 16 ? "11-16" : "17+";
   const faixaVD = v => v <= 40 ? "vd40" : v <= 100 ? "vd100" : v <= 200 ? "vd200" : "vd201";
   function niveis(){
+    extras();
+    if (aguarda()) return;
     const s = $("bib-lv"), c = F.cat;
     let ops = [["", c === "magias" ? "Qualquer círculo" : c === "monstros" ? (F.ed === "op" ? "Qualquer VD" : "Qualquer ND") : c === "subclasses" ? "Qualquer nível" : "Nível"]];
-    if (c === "magias" && F.ed === "op") ops = ops.concat(Array.from({length:4}, (_, i) => [String(i + 1), (i + 1) + "º círculo"]));
+    if (modoDH()){
+      const V = c ? [...new Set(DHE.filter(e => e.cat === c && e.lv != null).map(e => e.lv))].sort((a, b) => a - b) : [];
+      ops = [["", c === "cartas" || !V.length ? (V.length ? "Qualquer nível" : "Nível") : "Qualquer patamar"]].concat(V.map(v => [String(v), c === "cartas" ? v + "º nível" : v + "º patamar"]));
+    }
+    else if (c === "magias" && F.ed === "op") ops = ops.concat(Array.from({length:4}, (_, i) => [String(i + 1), (i + 1) + "º círculo"]));
     else if (c === "magias") ops = ops.concat([["0","Truques"]], Array.from({length:9}, (_, i) => [String(i + 1), (i + 1) + "º círculo"]));
     else if (c === "monstros" && F.ed === "op") ops = ops.concat([["vd40","VD até 40"],["vd100","VD 41 a 100"],["vd200","VD 101 a 200"],["vd201","VD acima de 200"]]);
     else if (c === "monstros") ops = ops.concat([["0","ND menor que 1"],["1-4","ND 1 a 4"],["5-10","ND 5 a 10"],["11-16","ND 11 a 16"],["17+","ND 17 ou mais"]]);
@@ -280,18 +309,28 @@ window.ESCUDO = window.ESCUDO || {};
     s.innerHTML = ops.map(([v, t]) => '<option value="' + v + '">' + t + '</option>').join("");
     s.disabled = ops.length === 1; if (!ops.some(o => o[0] === F.lv)) F.lv = ""; s.value = F.lv;
   }
+  function extras(){
+    const box = $("bib-fx"), L2 = modoDH() && !espera ? FX[F.cat] || [] : [], X2 = {};
+    box.innerHTML = L2.map(([k, t]) => {
+      const V = [...new Set(DHE.filter(e => e.cat === F.cat && e.f && e.f[k]).map(e => e.f[k]))].sort((a, b) => a.localeCompare(b, "pt", {numeric:true}));
+      if (V.includes(F.x[k])) X2[k] = F.x[k];
+      return '<select data-fx="' + k + '" aria-label="' + t + '"><option value="">' + t + '</option>' + V.map(v => '<option value="' + esc(v) + '"' + (v === X2[k] ? " selected" : "") + '>' + (k === "custo" ? "Custo " : "") + esc(v) + '</option>').join("") + '</select>';
+    }).join("");
+    box.hidden = !L2.length;
+    if (!aguarda()) F.x = X2;
+  }
   function lista(){
     const E = filtrados(), fv = new Set(fav());
     $("bib-cont").textContent = E.length ? E.length.toLocaleString("pt-BR") + " verbete" + (E.length > 1 ? "s" : "") + (F.cat ? " em " + catN(F.cat) : "") + (F.ed ? " · " + SISN[F.ed] : "") : "";
-    $("bib-l").innerHTML = E.length ? E.slice(0, F.lim).map(e => '<button type="button" role="option" class="bib-it" data-id="' + esc(e.id) + '" aria-selected="' + (e.id === aberto) + '"><span><b>' + esc(e.n) + '</b>' + (fv.has(e.id) ? ' <i class="bib-star" aria-label="favorito">★</i>' : "") + '<small>' + esc((F.cat ? "" : catN(e.cat) + " · ") + e.s) + '</small></span><em>' + (e.sis ? SISC[e.sis] || "" : "") + '</em></button>').join("") +
+    $("bib-l").innerHTML = E.length ? E.slice(0, F.lim).map(e => '<button type="button" role="option" class="bib-it" data-id="' + esc(e.id) + '" aria-selected="' + (e.id === aberto) + '"><span><b>' + esc(e.n) + '</b>' + (fv.has(e.id) ? ' <i class="bib-star" aria-label="favorito">★</i>' : "") + '<small>' + esc((F.cat ? "" : (e.sis === "dh" ? CATSIS.dh[e.cat] || CATN[e.cat] : catN(e.cat)) + " · ") + e.s) + '</small></span><em>' + (e.sis ? SISC[e.sis] || "" : "") + '</em></button>').join("") +
       (E.length > F.lim ? '<button type="button" class="bib-mais" id="bib-mais">Mostrar mais ' + Math.min(150, E.length - F.lim) + '</button>' : "")
-      : '<p class="bib-vazio">' + (F.vista === "fav" ? "Nenhum favorito ainda. Abra um verbete e marque ★." : F.vista === "hist" ? "Você ainda não abriu nenhum verbete." : F.vista === "meus" ? "Nenhum conteúdo seu. Use “+ Conteúdo próprio”, o criador de itens ou Monstros e NPCs." : !L && /^(talentos|magias|classes|subclasses|especies)$/.test(F.cat) ? "Sem o arquivo do livro (data/livro.js) esta categoria fica só com as tabelas." : "Nada encontrado com esses filtros.") + '</p>';
+      : '<p class="bib-vazio">' + (aguarda() ? "Abrindo o pacote do Daggerheart…" : F.vista === "fav" ? "Nenhum favorito ainda. Abra um verbete e marque ★." : F.vista === "hist" ? "Você ainda não abriu nenhum verbete." : F.vista === "meus" ? "Nenhum conteúdo seu. Use “+ Conteúdo próprio”, o criador de itens ou Monstros e NPCs." : !L && /^(talentos|magias|classes|subclasses|especies)$/.test(F.cat) ? "Sem o arquivo do livro (data/livro.js) esta categoria fica só com as tabelas." : "Nada encontrado com esses filtros.") + '</p>';
     main.querySelectorAll("[data-cat]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.cat === F.cat)));
     main.querySelectorAll('[name="bib-vis"]').forEach(r => r.checked = r.value === F.vista);
   }
   function verbete(e, comp){
     const ehFav = fav().includes(e.id), [lic, licT] = LIC[e.lic] || LIC.protegido;
-    return '<div class="bib-v"><header><span class="kicker">' + esc((CATSIS[e.sis] && CATSIS[e.sis][e.cat]) || CATN[e.cat] || e.cat) + (e.sis && SISN[e.sis] ? " · " + esc(SISN[e.sis]) : "") + '</span><h3>' + esc(e.n) + '</h3>' +
+    return '<div class="bib-v"><header><span class="kicker">' + esc((CATSIS[e.sis] && CATSIS[e.sis][e.cat]) || CATN[e.cat] || e.cat) + (e.sis && SISN[e.sis] ? " · " + esc(SISN[e.sis]) : "") + '</span><h3>' + esc(e.n) + (e.linha ? '<span class="bib-linha"> | ' + esc(e.linha) + '</span>' : "") + '</h3>' +
       '<p class="bib-src"><span class="bib-lic bib-' + e.lic + '" title="' + esc(licT) + '">' + lic + '</span>' + (e.fonte ? ' ' + esc(e.fonte) : "") + '</p>' +
       (comp ? "" : '<div class="bt"><button type="button" id="bib-fav" aria-pressed="' + ehFav + '">' + (ehFav ? "★ Favorito" : "☆ Favoritar") + '</button>' +
         '<button type="button" id="bib-cmp">' + (cmp.length === 1 && cmp[0] !== e.id ? "Comparar com " + esc((acha(cmp[0]) || {}).n || "") : cmp.includes(e.id) ? "Tirar da comparação" : "Comparar") + '</button>' +
@@ -310,8 +349,8 @@ window.ESCUDO = window.ESCUDO || {};
   function formulario(m){
     return '<form class="bib-form" id="bib-form"><h3>' + (m.id ? "Editar conteúdo próprio" : "Novo conteúdo próprio") + '</h3>' +
       '<label>Nome<input id="bf-n" required value="' + esc(m.n || "") + '"></label>' +
-      '<div class="bib-f2"><label>Categoria<select id="bf-cat">' + CATS.filter(c => c[0] !== "itens").map(([k, t]) => '<option value="' + k + '"' + (m.cat === k ? " selected" : "") + '>' + t + '</option>').join("") + '</select></label>' +
-      '<label>Sistema<select id="bf-ed"><option value="">Qualquer</option>' + SIS.map(([v, t]) => '<option value="' + v + '"' + (m.ed === v ? " selected" : "") + '>' + esc(t) + '</option>').join("") + '</select></label>' +
+      '<div class="bib-f2"><label>Categoria<select id="bf-cat">' + CATS.filter(c => c[0] !== "itens" && (DHE.length || !SO_DH.has(c[0]) || m.cat === c[0])).map(([k, t]) => '<option value="' + k + '"' + (m.cat === k ? " selected" : "") + '>' + t + '</option>').join("") + '</select></label>' +
+      '<label>Sistema<select id="bf-ed"><option value="">Qualquer</option>' + SIS.filter(x => x[0] !== "dh" || DHE.length || m.ed === "dh").map(([v, t]) => '<option value="' + v + '"' + (m.ed === v ? " selected" : "") + '>' + esc(t) + '</option>').join("") + '</select></label>' +
       '<label>Nível ou círculo<input id="bf-lv" type="number" min="0" max="30" value="' + esc(m.lv ?? "") + '"></label></div>' +
       '<label>Fonte (opcional)<input id="bf-fonte" value="' + esc(m.fonte || "") + '" placeholder="Ex.: minha campanha, homebrew do grupo"></label>' +
       '<label>Texto<textarea id="bf-txt" rows="10" placeholder="Um parágrafo por linha. “Nome. texto” deixa o começo em negrito.">' + esc(m.txt || "") + '</textarea></label>' +
@@ -324,7 +363,14 @@ window.ESCUDO = window.ESCUDO || {};
     if (window.matchMedia && window.matchMedia("(max-width: 820px)").matches) $("bib-ver").scrollIntoView?.({behavior:"smooth"});
   }
   function msg(m){ const t = $("bib-msg"); if (!t) return; t.textContent = m; clearTimeout(msgT); msgT = setTimeout(() => t.textContent = "", 5000); }
-  function render(){ if (!pronto) esqueleto(); if (F.ed && !SISN[F.ed]) F.ed = ""; $("bib-q").value = F.q; $("bib-ed").value = F.ed; abas(); niveis(); lista(); ver(); }
+  function render(){ if (!pronto) esqueleto(); if (F.ed && !SISN[F.ed]) F.ed = ""; $("bib-q").value = F.q; opcoes(); abas(); niveis(); lista(); if (!editando || !$("bib-form")) ver(); }
+  /* troca os verbetes do pacote; [] quando não há pacote. Favoritos e histórico ficam guardados pelo id. */
+  function pacote(E){
+    DHE = E; espera = false;
+    cmp = cmp.filter(acha); if (aberto && !acha(aberto)) aberto = null;
+    if (pronto) render();
+    document.dispatchEvent(new CustomEvent("escudo:biblioteca"));
+  }
 
   main.addEventListener("input", e => {
     if (e.target.id === "bib-q"){ F.q = e.target.value; F.lim = 150; lista(); }
@@ -332,6 +378,7 @@ window.ESCUDO = window.ESCUDO || {};
   main.addEventListener("change", e => {
     const t = e.target;
     if (t.id === "bib-ed"){ F.ed = t.value; F.lim = 150; salvaF(); abas(); niveis(); lista(); }
+    else if (t.dataset.fx){ F.x[t.dataset.fx] = t.value; F.lim = 150; salvaF(); lista(); }
     else if (t.id === "bib-lv"){ F.lv = t.value; salvaF(); lista(); }
     else if (t.name === "bib-vis"){ F.vista = t.value; salvaF(); lista(); }
     else if (t.id === "bib-imp"){ const f = t.files[0]; t.value = ""; if (f) f.text().then(importa).catch(() => msg("Não deu para ler o arquivo.")); }
@@ -361,7 +408,7 @@ window.ESCUDO = window.ESCUDO || {};
     let id;
     if (x){ Object.assign(x, dados); id = x.id; } else { id = uid(); L2.push(Object.assign({id}, dados)); }
     if (!grava(K_MEU, L2)){ msg("Não deu para salvar no navegador."); return; }
-    editando = null; abre("meu|" + id); msg("Salvo.");
+    editando = null; opcoes(); abas(); abre("meu|" + id); msg("Salvo.");
   });
   function exporta(){
     const L2 = ler(K_MEU, []);
@@ -388,10 +435,10 @@ window.ESCUDO = window.ESCUDO || {};
     busca(q, n){ const t = norm(q).trim(); if (t.length < 2) return [];
       return todas().filter(e => norm(e.n).includes(t)).sort((a, b) => (norm(a.n).startsWith(t) ? 0 : 1) - (norm(b.n).startsWith(t) ? 0 : 1) || a.n.length - b.n.length).slice(0, n || 20)
         .map(e => ({id:e.id, n:e.n, s:((CATSIS[e.sis] && CATSIS[e.sis][e.cat]) || CATN[e.cat]) + (e.sis && SISC[e.sis] ? " · " + SISC[e.sis] : "") + (e.s ? " · " + e.s : "")})); },
-    abrir(id){ const e = acha(id); if (!e) return; location.hash = "#biblioteca"; if (!pronto) esqueleto(); F.cat = e.cat; F.q = ""; F.vista = "todos"; if (F.ed && e.sis && e.sis !== F.ed) F.ed = e.sis; render(); abre(id); },
+    abrir(id){ const e = acha(id); if (!e) return; location.hash = "#biblioteca"; if (!pronto) esqueleto(); F.cat = e.cat; F.q = ""; F.lv = ""; F.x = {}; F.vista = "todos"; if (F.ed && e.sis && e.sis !== F.ed) F.ed = e.sis; render(); abre(id); },
     sistema(s){ if (!pronto) esqueleto(); F.ed = SISN[s] ? s : ""; F.q = ""; salvaF(); render(); },
     categoria(c){ if (!pronto) esqueleto(); F.cat = CATN[c] ? c : ""; F.q = ""; F.vista = "todos"; salvaF(); render(); },
-    verbete: id => acha(id),
+    verbete: id => acha(id), pacote,
     magia(ed, nome){ return acha("magias|" + ed + "|" + nome); },
     regra(ed, nome){ return acha("condicoes|" + ed + "|" + nome) || acha("combate|" + ed + "|" + nome) || acha("regras|" + ed + "|" + nome); }
   };

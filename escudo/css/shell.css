@@ -157,6 +157,8 @@ body.mesa-tela .fab,body.mesa-tela .bnav{display:none}
 .cfgv{display:grid;gap:14px;padding-top:14px;max-width:900px}
 .cfg-b{gap:8px}
 .cfg-b p{margin:0}
+.pac small{color:var(--pencil)}
+.pac-n{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:2px 12px;margin:6px 0;padding:0;list-style:none}
 .cfg-perfil{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .cfg-perfil label{display:grid;gap:2px;font-size:.85rem;color:var(--pencil);min-width:240px}
 .cfg-av{width:64px;height:64px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--bar);color:var(--bar-ink);font:600 1.6rem var(--f-head)}
@@ -310,6 +312,11 @@ span.grim-p{cursor:default;color:var(--pencil)}
 
 /* biblioteca: sistemas, tabelas e guia de Xyleff */
 .bib-fas{color:var(--ward)} .bib-casa{color:var(--moss)}
+.bib-fx{display:contents}.bib-fx[hidden]{display:none}
+.bib-linha{font-size:.62em;font-weight:500;color:var(--pencil)}
+.bib-aviso{border-left:3px solid var(--ochre);padding:4px 10px;background:var(--paper)}
+.bib-perg{font-style:italic;color:var(--pencil)}
+.bib-txt h4 small{font-weight:500;color:var(--pencil)}
 .bib-guia{margin:6px 0 0;font-size:.85rem;opacity:.9}
 .bib-tw{overflow-x:auto;margin:8px 0}
 .bib-tab{border-collapse:collapse;font-size:.85rem;width:100%;min-width:0}

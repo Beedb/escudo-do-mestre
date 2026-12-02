@@ -233,7 +233,7 @@
   });
   /* personagens da campanha em uso (fichas ligadas a ela) */
   if ($("btn-pcs-camp")) $("btn-pcs-camp").onclick = () => {
-    const camp = ESCUDO.campanha ? ESCUDO.campanha.atual().id : "", F = ESCUDO.fichasVTT ? ESCUDO.fichasVTT.lista().filter(c => c.camp === camp && !c.arq) : [];
+    const camp = ESCUDO.campanha ? ESCUDO.campanha.atual().id : "", F = ESCUDO.fichasVTT ? ESCUDO.fichasVTT.lista().filter(c => c.camp === camp && !c.arq && c.ed !== "dh") : [];
     if (!F.length){ toast("Nenhuma ficha ligada a esta campanha. Ligue em Campanhas ou na própria ficha."); return; }
     let n = 0; F.forEach(c => { if (!S.pcs.some(p => p.ficha === c.id || p.name === c.n)){ S.pcs.push({id:uid(), name:c.n, init:"", pc:true, ficha:c.id}); n++; } });
     log(n ? n + " personagem(ns) da campanha na iniciativa." : "Os personagens da campanha já estavam na iniciativa."); render();

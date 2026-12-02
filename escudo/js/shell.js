@@ -122,7 +122,7 @@ window.ESCUDO = window.ESCUDO || {};
 
   /* ---------- busca global ---------- */
   const fichas = () => ((ler("escudo-fichas-v1") || {}).chars || []);
-  const EDN = {"2024":"5.5", "2014":"5.0", op:"OP", t20:"T20"};
+  const EDN = {"2024":"5.5", "2014":"5.0", op:"OP", t20:"T20", dh:"DH"};
   function buscar(q){
     const t = norm(q).trim(); if (t.length < 2) return [];
     const has = s => norm(s).includes(t), R = [];
@@ -131,6 +131,12 @@ window.ESCUDO = window.ESCUDO || {};
     CAMP.lista().forEach(c => { if (has(c.name) || has(c.sub)) R.push({g:"Campanhas", n:c.name, s:c.sub || "", ir: () => { location.hash = "#campanhas"; ESCUDO.campanhasTela && ESCUDO.campanhasTela.abre(c.id); }}); });
     (ESCUDO.notas ? ESCUDO.notas.lista() : []).forEach(n => { if (has(n.title) || has(n.body)) R.push({g:"Anotações", n:n.title || "Sem título", s:n.folder || "", ir: () => ESCUDO.notas.abrir(n.id)}); });
     (ESCUDO.itens ? ESCUDO.itens.lista() : []).forEach(i => { if (has(i.name) || has(i.type)) R.push({g:"Itens", n:i.name || "Sem nome", s:[i.type, i.rarity].filter(Boolean).join(" · "), ir: () => ESCUDO.itens.abrir(i.id)}); });
+    const DHM = ESCUDO.combateDH;
+    if (DHM){
+      const meus = DHM.proprios();
+      [["adv", "adversário"], ["amb", "ambiente"]].forEach(([t, rot]) => (meus[t] || []).forEach(m => { if (has(m.n) || has(m.tipo)) R.push({g:"Monstros e NPCs", n:m.n, s:["Daggerheart", rot, m.tipo, m.patamar ? m.patamar + "º patamar" : ""].filter(Boolean).join(" · "), ir: () => DHM.abre({proprio:[t, m.n]})}); }));
+      (DHM.estado().encontros || []).forEach(en => { if (has(en.nome) || (en.itens || []).some(i => has(i.n))) R.push({g:"Encontros", n:en.nome, s:"Daggerheart · " + (en.itens || []).map(i => i.q + "× " + i.n).join(", "), ir: () => DHM.abre({encontros:true})}); });
+    }
     (ESCUDO.criaturas ? ESCUDO.criaturas.lista() : []).forEach(m => { if (has(m.n) || has(m.tipo)) R.push({g:"Monstros e NPCs", n:m.n || "Sem nome", s:[m.tipo, m.nd ? "ND " + m.nd : "", m.rel].filter(Boolean).join(" · "), ir: () => ESCUDO.criaturas.abrir(m.id)}); });
     if (ESCUDO.biblioteca) ESCUDO.biblioteca.busca(q, 40).forEach(x => R.push({g:"Biblioteca", n:x.n, s:x.s, ir: () => ESCUDO.biblioteca.abrir(x.id)}));
     return R;
@@ -169,7 +175,7 @@ window.ESCUDO = window.ESCUDO || {};
     ["campanhas", "Criar campanha", () => { const x = CAMP.nova(); CAMP.trocar(x.id, true); location.hash = "#campanhas"; location.reload(); }],
     ["itens", "Criar item", () => clicaDepois("#itens", "btn-new")],
     ["criaturas", "Criar monstro ou NPC", () => clicaDepois("#criaturas", "cr-nova")],
-    ["combate", "Iniciar combate", () => { location.hash = "#combate"; setTimeout(() => $("pc-name")?.focus(), 80); }],
+    ["combate", "Iniciar combate", () => { location.hash = "#combate"; setTimeout(() => (ESCUDO.combateDH && ESCUDO.combateDH.ativo() ? $("dhm-add") : $("pc-name"))?.focus(), 80); }],
     ["notas", "Criar anotação", () => clicaDepois("#notas", "nv-new")],
     ["dados", "Rolar dados", () => { const b = $("dz-tog"); if (b && $("dz") && $("dz").hidden) b.click(); }]
   ];
@@ -232,6 +238,7 @@ window.ESCUDO = window.ESCUDO || {};
     (ESCUDO.notas ? ESCUDO.notas.lista() : []).forEach(n => L.push({t:n.upd, k:"notas", tipo:"Anotação", n:n.title || "Sem título", ir: () => ESCUDO.notas.abrir(n.id)}));
     (ESCUDO.itens ? ESCUDO.itens.lista() : []).filter(i => i.upd).forEach(i => L.push({t:i.upd, k:"itens", tipo:"Item", n:i.name || "Sem nome", ir: () => ESCUDO.itens.abrir(i.id)}));
     (ESCUDO.criaturas ? ESCUDO.criaturas.lista() : []).filter(m => m.upd).forEach(m => L.push({t:m.upd, k:"criaturas", tipo:"Criatura", n:m.n || "Sem nome", ir: () => ESCUDO.criaturas.abrir(m.id)}));
+    if (ESCUDO.combateDH){ const meus = ESCUDO.combateDH.proprios(); ["adv", "amb"].forEach(t => (meus[t] || []).forEach(m => L.push({t:m.upd, k:"criaturas", tipo: t === "amb" ? "Ambiente (Daggerheart)" : "Adversário (Daggerheart)", n:m.n, ir: () => ESCUDO.combateDH.abre({proprio:[t, m.n]})}))); }
     return L.filter(x => x.t).sort((a, b) => b.t - a.t).slice(0, 8);
   }
   let atv = [];
@@ -240,11 +247,13 @@ window.ESCUDO = window.ESCUDO || {};
     const a = CAMP.atual(), F = fichas().filter(c => !c.arq), S = ler(CAMP.chave("vigilia-inimigos-v2")) || {}, vivos = (S.list || []).filter(x => x.hp > 0).length;
     const N = ESCUDO.notas ? ESCUDO.notas.lista().length : 0, B = ESCUDO.biblioteca ? ESCUDO.biblioteca.total() : 0, CR = ESCUDO.criaturas ? ESCUDO.criaturas.lista().length : 0;
     const daCamp = F.filter(c => c.camp === a.id).length;
+    const DHM = ESCUDO.combateDH, emDH = !!(DHM && DHM.ativo()), sd = DHM ? DHM.estado() : null;
+    const temLuta = (S.list || []).length || (S.custom || []).length || (S.pcs || []).length || !!sd && ((sd.lista || []).length || (sd.encontros || []).length);
     atv = atividade();
     const tocadas = F.some(c => c.upd), passos = [
       ["Dê um nome à sua campanha", a.name && a.name !== "Minha campanha" && a.name !== "Nova campanha", "#campanhas"],
       ["Crie um personagem", F.some(c => c.name && c.name !== "Novo personagem"), "#fichas"],
-      ["Monte um encontro ou ponha alguém no combate", (S.list || []).length || (S.custom || []).length || (S.pcs || []).length, "#encontros"],
+      ["Monte um encontro ou ponha alguém no combate", temLuta, "#encontros"],
       ["Consulte a biblioteca", !!(ler("escudo-bib-hist") || []).length, "#biblioteca"]];
     const novato = !CFG.guiaOk && passos.some(p => !p[1]);
     const lk = (h, t) => '<a href="' + h + '">' + t + '</a>';
@@ -258,11 +267,11 @@ window.ESCUDO = window.ESCUDO || {};
           '<dl><div><dt>Personagens</dt><dd>' + F.length + '</dd></div><div><dt>Nesta campanha</dt><dd>' + daCamp + '</dd></div></dl>' +
           '<nav>' + lk("#fichas", "Personagens") + lk("#inventario", "Inventário") + lk("#grimorio", "Grimório") + '<button type="button" class="go" data-dq="0">Criar personagem</button></nav></article>' +
         '<article class="dmod"><header>' + ico("campanhas") + '<h2>Mestre</h2></header><p>' + esc(a.name) + ' · combate, encontros, criaturas e anotações.</p>' +
-          '<dl><div><dt>Na luta</dt><dd>' + vivos + '</dd></div><div><dt>Rodada</dt><dd>' + (S.round || 1) + '</dd></div><div><dt>Notas</dt><dd>' + N + '</dd></div><div><dt>Criaturas</dt><dd>' + CR + '</dd></div></dl>' +
+          '<dl><div><dt>Na luta</dt><dd>' + (emDH ? DHM.vivos() : vivos) + '</dd></div>' + (emDH ? '<div><dt>Medo</dt><dd>' + (sd.medo || 0) + '</dd></div><div><dt>Encontros</dt><dd>' + (sd.encontros || []).length + '</dd></div>' : '<div><dt>Rodada</dt><dd>' + (S.round || 1) + '</dd></div>') + '<div><dt>Notas</dt><dd>' + N + '</dd></div><div><dt>Criaturas</dt><dd>' + CR + '</dd></div></dl>' +
           '<nav>' + lk("#combate", "Combate") + lk("#encontros", "Encontros") + lk("#criaturas", "Monstros e NPCs") + lk("#notas", "Anotações") + ((ESCUDO.extraViews || {}).mesa ? lk("#mesa", "Mesa virtual") : "") + '</nav></article>' +
         '<article class="dmod"><header>' + ico("biblioteca") + '<h2>Biblioteca</h2></header><p>Espécies, classes, talentos, magias, equipamento, monstros e condições, por edição.</p>' +
           '<dl><div><dt>Entradas</dt><dd>' + B.toLocaleString("pt-BR") + '</dd></div><div><dt>Favoritos</dt><dd>' + ((ler("escudo-bib-fav") || []).length) + '</dd></div></dl>' +
-          '<nav>' + ["magias", "monstros", "classes", "talentos"].map(c => '<a href="#biblioteca" data-bc="' + c + '">' + c[0].toUpperCase() + c.slice(1) + '</a>').join("") + '</nav></article>' +
+          '<nav>' + (a.ed === "dh" ? [["cartas", "Cartas"], ["monstros", "Monstros"], ["classes", "Classes"], ["ambientes", "Ambientes"]] : [["magias", "Magias"], ["monstros", "Monstros"], ["classes", "Classes"], ["talentos", "Talentos"]]).map(([c, t]) => '<a href="#biblioteca" data-bc="' + c + '"' + (a.ed === "dh" ? ' data-bs="dh"' : "") + '>' + t + '</a>').join("") + '</nav></article>' +
       '</div>' +
       '<div class="dash-2"><section class="dash-atv"><h2>Atividade recente</h2>' + (atv.length ? '<ul>' + atv.map((x, i) => '<li><button type="button" data-atv="' + i + '">' + ico(x.k) + '<span><b>' + esc(x.n) + '</b><small>' + x.tipo + '</small></span><time>' + quando(x.t) + '</time></button></li>').join("") + '</ul>'
         : '<p class="note">Nada ainda. O que você criar ou abrir aparece aqui.</p>') + '</section>' +
@@ -272,12 +281,12 @@ window.ESCUDO = window.ESCUDO || {};
   vInicio.addEventListener("click", e => {
     const q = e.target.closest("[data-dq]"); if (q){ ACOES[+q.dataset.dq][2](); return; }
     const v = e.target.closest("[data-atv]"); if (v){ atv[+v.dataset.atv].ir(); return; }
-    const b = e.target.closest("[data-bc]"); if (b && ESCUDO.biblioteca){ e.preventDefault(); location.hash = "#biblioteca"; ESCUDO.biblioteca.categoria(b.dataset.bc); }
+    const b = e.target.closest("[data-bc]"); if (b && ESCUDO.biblioteca){ e.preventDefault(); location.hash = "#biblioteca"; if (b.dataset.bs) ESCUDO.biblioteca.sistema(b.dataset.bs); ESCUDO.biblioteca.categoria(b.dataset.bc); }
   });
 
   /* ---------- Campanhas ---------- */
   let campAberta = CAMP.atual().id, campApaga = false;
-  const EDS = [["2024","D&D 5.5 (2024)"],["2014","D&D 5.0 (2014)"],["op","Ordem Paranormal"],["t20","Tormenta20"],["outro","Outro sistema"]];
+  const EDS = [["2024","D&D 5.5 (2024)"],["2014","D&D 5.0 (2014)"],["op","Ordem Paranormal"],["t20","Tormenta20"],["dh","Daggerheart"],["outro","Outro sistema"]];
   function bau(id){ return ler(CAMP.chaveDe("escudo-bau-v1", id)) || []; }
   function salvaBau(id, L){ try { localStorage.setItem(CAMP.chaveDe("escudo-bau-v1", id), JSON.stringify(L)); return true; } catch(e){ return false; } }
   ESCUDO.bau = {lista: bau, salva: salvaBau, poe(id, it){ const L = bau(id); const ig = L.find(x => norm(x.n) === norm(it.n)); if (ig) ig.q = (+ig.q || 1) + (+it.q || 1); else L.push(Object.assign({q:1}, it)); return salvaBau(id, L); }};
@@ -285,6 +294,8 @@ window.ESCUDO = window.ESCUDO || {};
   function campanhas(){
     const L = CAMP.lista(), x = CAMP.get(campAberta) || CAMP.atual(), uso = CAMP.atual().id, F = fichas();
     const vinc = F.filter(c => c.camp === x.id), livres = F.filter(c => c.camp !== x.id && !c.arq), B = bau(x.id);
+    const dh = ler(CAMP.chaveDe("escudo-dh-combate-v1", x.id)), dhTem = dh && ((dh.lista || []).length || (dh.encontros || []).length || dh.medo);
+    const secDH = x.ed === "dh" || dhTem ? '<p class="note cp-dh"><b>Daggerheart:</b> Medo ' + ((dh && dh.medo) || 0) + '/12 · ' + ((dh && dh.lista) || []).length + ' na cena · ' + ((dh && dh.encontros) || []).length + ' encontro(s) salvo(s).' + (x.id === uso ? ' <a href="#combate">Abrir o combate</a>' : "") + '</p>' : "";
     vCamp.innerHTML = '<div class="cp-l"><h2>Campanhas</h2><div class="ilist" role="list">' + L.map(c => '<button type="button" role="listitem" class="item" data-cp="' + c.id + '" aria-current="' + (c.id === x.id) + '"><i class="dot" style="background:' + (c.id === uso ? "var(--hot)" : "var(--rule)") + '"></i><span>' + esc(c.name || "Sem nome") + '</span><em>' + (c.id === uso ? "em uso" : esc((EDS.find(e => e[0] === c.ed) || ["", ""])[1])) + '</em></button>').join("") + '</div>' +
       '<div class="bt"><button type="button" class="go" id="cp-nova">Nova campanha</button></div><p class="note">Combate, anotações, mesa virtual e baú do grupo são guardados separados por campanha. Fichas e itens servem para todas.</p></div>' +
       '<div class="cp-r"><div class="cp-capa" style="background-image:' + (x.cover ? 'url(&quot;' + esc(x.cover) + '&quot;)' : esc(capaPadrao()).replace(/"/g, "&quot;")) + '"><div class="cover-bt"><label class="cv-up">Trocar capa<input type="file" accept="image/*" id="cp-capa" hidden></label>' + (x.cover ? '<button type="button" id="cp-capa-x">Capa padrão</button>' : "") + '</div></div>' +
@@ -294,7 +305,7 @@ window.ESCUDO = window.ESCUDO || {};
         '<div class="bt">' + (x.id === uso ? '<span class="cp-uso">Esta é a campanha em uso</span>' : '<button type="button" class="go" id="cp-usar">Usar esta campanha</button>') +
           '<a href="#notas" class="btn"' + (x.id === uso ? "" : ' hidden') + '>Abrir o diário (anotações)</a><span style="flex:1"></span>' +
           (x.id === "padrao" ? "" : campApaga ? '<span class="ask">Apagar a campanha com o combate, as anotações e a mesa dela? As fichas ficam. <button type="button" id="cp-del-sim">Apagar</button><button type="button" id="cp-del-nao">Não</button></span>' : '<button type="button" id="cp-del">Apagar campanha</button>') + '</div>' +
-        '<div class="cp-2"><section><h3>Personagens da campanha (' + vinc.length + ')</h3>' + (vinc.length ? '<ul class="cp-lst">' + vinc.map(c => '<li><button type="button" class="ms-lk" data-abre="' + c.id + '">' + esc(c.name || "Sem nome") + '</button><small>' + esc([c.cls, c.lvl ? "nv " + c.lvl : "", EDN[c.ed]].filter(Boolean).join(" · ")) + '</small><button type="button" class="x" data-solta="' + c.id + '" aria-label="Tirar da campanha">×</button></li>').join("") + '</ul>' : '<p class="note">Nenhum personagem ligado ainda.</p>') +
+        secDH + '<div class="cp-2"><section><h3>Personagens da campanha (' + vinc.length + ')</h3>' + (vinc.length ? '<ul class="cp-lst">' + vinc.map(c => '<li><button type="button" class="ms-lk" data-abre="' + c.id + '">' + esc(c.name || "Sem nome") + '</button><small>' + esc([c.cls, c.lvl ? "nv " + c.lvl : "", EDN[c.ed]].filter(Boolean).join(" · ")) + '</small><button type="button" class="x" data-solta="' + c.id + '" aria-label="Tirar da campanha">×</button></li>').join("") + '</ul>' : '<p class="note">Nenhum personagem ligado ainda.</p>') +
           (livres.length ? '<div class="bt pick"><select id="cp-fv" aria-label="Personagem"><option value="">Ligar um personagem…</option>' + livres.map(c => '<option value="' + c.id + '">' + esc(c.name || "Sem nome") + (c.camp && CAMP.get(c.camp) ? " (" + esc(CAMP.get(c.camp).name) + ")" : "") + '</option>').join("") + '</select><button type="button" id="cp-fv-ok">Ligar</button></div>' : "") + '</section>' +
         '<section><h3>Baú do grupo (' + B.length + ')</h3><p class="note">Itens que são de todos. Do inventário da ficha dá para mandar itens para cá.</p>' + (B.length ? '<ul class="cp-lst">' + B.map((it, i) => '<li><span>' + esc(it.n) + '</span><small>' + (it.q > 1 ? "×" + it.q : "") + (it.de ? " · de " + esc(it.de) : "") + '</small><button type="button" class="x" data-bx="' + i + '" aria-label="Tirar do baú">×</button></li>').join("") + '</ul>' : "") +
           '<form class="bt pick" id="cp-bau"><input id="cp-bau-n" placeholder="Item do grupo" aria-label="Item do grupo"><input id="cp-bau-q" type="number" min="1" value="1" aria-label="Quantidade" style="width:60px"><button type="submit">Guardar</button></form></section></div>' +
@@ -343,9 +354,10 @@ window.ESCUDO = window.ESCUDO || {};
         '<p class="note">Sem conta nem servidor: o perfil, as fichas e tudo o mais ficam neste navegador. Outro aparelho não vê estes dados; use o backup abaixo para levá-los.</p></section>' +
       '<section class="cfg-b"><h2>Aparência</h2><div class="cfg-op" role="radiogroup" aria-label="Tema">' + [["escuro","Escuro"],["claro","Pergaminho (claro)"],["sistema","Igual ao sistema"]].map(([v, t]) => '<label><input type="radio" name="cfg-tema" value="' + v + '"' + (CFG.tema === v ? " checked" : "") + '> ' + t + '</label>').join("") + '</div>' +
         '<label class="inl"><input type="checkbox" id="cfg-lado"' + (CFG.lado === "recolhido" ? " checked" : "") + '> Barra lateral recolhida (só ícones)</label></section>' +
-      '<section class="cfg-b"><h2>Backup de tudo</h2><p>Um arquivo com fichas, campanhas, combate, anotações, itens, criaturas, mesa (sem as imagens do mapa), biblioteca própria e configurações. Ocupando agora cerca de <b>' + usoKB().toLocaleString("pt-BR") + ' KB</b> no navegador.</p>' +
+      '<section class="cfg-b"><h2>Backup de tudo</h2><p>Um arquivo com fichas, campanhas, combate, anotações, itens, criaturas, mesa (sem as imagens do mapa), biblioteca própria e configurações. Pacotes importados (como o do Daggerheart) não entram: guarde o arquivo para importar de novo. Ocupando agora cerca de <b>' + usoKB().toLocaleString("pt-BR") + ' KB</b> no navegador.</p>' +
         '<div class="bt"><button type="button" class="go" id="cfg-bk">Baixar backup completo</button><label class="pt-up btn">Restaurar de um arquivo<input type="file" accept=".json,application/json" id="cfg-rs" hidden></label></div><div class="msg" id="cfg-msg" role="status"></div></section>' +
-      '<section class="cfg-b" id="cfg-versoes"></section>';
+      '<section class="cfg-b" id="cfg-pacotes"></section><section class="cfg-b" id="cfg-versoes"></section>';
+    if (ESCUDO.pacotes) ESCUDO.pacotes.tela($("cfg-pacotes"));
     if (ESCUDO.versoes) ESCUDO.versoes.tela($("cfg-versoes"));
   }
   const fmsg = m => { const t = $("cfg-msg"); if (t){ t.textContent = m; setTimeout(() => { if (t.textContent === m) t.textContent = ""; }, 6000); } };
@@ -392,5 +404,6 @@ window.ESCUDO = window.ESCUDO || {};
     else if (t === "config") config();
     document.title = t === "inicio" ? "Escudo do Mestre" : (document.querySelector('.side-nav a[href="#' + e.detail.alvo + '"] span')?.textContent || "Escudo do Mestre") + " · Escudo do Mestre";
   });
+  document.addEventListener("escudo:biblioteca", () => { if (!vInicio.hidden && vInicio.innerHTML) painel(); });   // o pacote entra depois do painel: atualiza o total
   ESCUDO.painel = painel;
 })();

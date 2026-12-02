@@ -20,7 +20,7 @@ const passo=(f,ms)=>new Promise(r=>setTimeout(()=>{try{f();}catch(e){falhas.push
   // biblioteca
   vai("#biblioteca");
   await passo(()=>{
-    ver("biblioteca aberta",!q("#view-biblioteca").hidden&&qa(".bib-cats [data-cat]").length===13);
+    ver("biblioteca aberta",!q("#view-biblioteca").hidden&&qa(".bib-cats [data-cat]").filter(b=>!b.hidden).length===13);
     const B=w.ESCUDO.biblioteca;ver("biblioteca tem verbetes",B.total()>1000);
     clica('[data-cat="magias"]');const s=q("#bib-q");s.value="bola de fogo";fire(s,"input");
     const it=qa(".bib-it").find(b=>/Bola de Fogo/.test(b.textContent)&&/5\.5/.test(b.textContent));ver("busca de magia",!!it);

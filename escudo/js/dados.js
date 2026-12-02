@@ -22,11 +22,12 @@
     '<button type="button" class="dz-tog" id="dz-tog" aria-expanded="false" aria-controls="dz">🎲 Dados</button>' +
     '<aside class="dz" id="dz" hidden aria-label="Rolagem de dados">' +
       '<div class="dz-top"><b>Dados</b><button type="button" class="x" id="dz-close" aria-label="Fechar">×</button></div>' +
-      '<div class="dz-mode" role="radiogroup" aria-label="Modo do d20">' +
+      '<div class="dz-mode" role="radiogroup" aria-label="Vantagem ou desvantagem">' +
         '<label><input type="radio" name="dzm" value="dis"> Desvantagem</label>' +
         '<label><input type="radio" name="dzm" value="" checked> Normal</label>' +
         '<label><input type="radio" name="dzm" value="adv"> Vantagem</label></div>' +
       '<div class="dz-dice">' + [4,6,8,10,12,20,100].map(n => '<button type="button" data-dz="1d' + n + '">' + ICONE_DADO(n) + ' ' + 'd' + n + '</button>').join("") + '</div>' +
+      '<button type="button" class="dz-dual" id="dz-dual">Dados de Dualidade (2d12)</button>' +
       '<form class="dz-free" id="dz-free"><input id="dz-expr" placeholder="2d6+3, 1d20+5, 4d6…" autocomplete="off" aria-label="Expressão de dados"><button type="submit" class="go">Rolar</button></form>' +
       '<p class="dz-hint">Na ficha, clique em qualquer número (perícia, salvaguarda, ataque, dano, iniciativa) para rolar.</p>' +
       '<ol class="dz-log" id="dz-log" aria-live="polite"></ol>' +
@@ -37,6 +38,7 @@
   const panel = $("dz"), tog = $("dz-tog");
   const open = v => { panel.hidden = !v; tog.setAttribute("aria-expanded", String(v)); };
   tog.onclick = () => open(panel.hidden);
+  $("dz-dual").onclick = () => dualidade();
   $("dz-close").onclick = () => open(false);
   $("dz-clear").onclick = () => { log = []; save(); draw(); };
 
@@ -95,9 +97,9 @@
 
   function draw(){
     $("dz-log").innerHTML = log.map(e => {
-      const cls = e.nat === 20 ? " c20" : e.nat === 1 ? " c1" : "";
+      const cls = e.cls !== undefined ? e.cls : e.nat === 20 ? " c20" : e.nat === 1 ? " c1" : "";
       return '<li class="dz-e' + cls + '"><div class="dz-h"><span>' + esc(e.label) + '</span><b>' + e.total + '</b></div>' +
-        '<small>' + esc(e.detail) + (e.nat === 20 ? (e.op && e.dmg ? ' · <em>crítico</em>' : ' · <em>20 natural</em>') : e.nat === 1 ? ' · <em>1 natural</em>' : '') + '</small>' +
+        '<small>' + esc(e.detail) + (e.tag ? ' · <em>' + esc(e.tag) + '</em>' : "") + (e.nat === 20 ? (e.op && e.dmg ? ' · <em>crítico</em>' : ' · <em>20 natural</em>') : e.nat === 1 ? ' · <em>1 natural</em>' : '') + '</small>' +
         (e.dmg ? '<div class="dz-h dz-d"><span>Dano' + (e.op || e.dmg.crit && (e.nat !== 20 || e.dmg.mult !== 2) ? (e.dmg.crit ? ' (crítico, dados ×' + e.dmg.mult + ')' : '') : e.nat === 20 ? ' (crítico, dados dobrados)' : '') + '</span><b>' + e.dmg.total + '</b></div><small>' + esc(e.dmg.detail + (e.dmg.type ? " " + e.dmg.type : "")) + '</small>' : '') +
         '</li>';
     }).join("") || '<li class="dz-empty">Nenhuma rolagem ainda.</li>';
@@ -111,6 +113,15 @@
     if (m) d20(v, +(m[1] || 0)); else if (!roll(v, v)) { $("dz-expr").setCustomValidity("Use algo como 2d6+3"); $("dz-expr").reportValidity(); setTimeout(() => $("dz-expr").setCustomValidity(""), 1500); } };
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) open(false); });
 
-  window.Dados = {d20, roll, pool};
+  /* rolagem feita por outro módulo (Daggerheart): {label, total, detail, cls, tag} */
+  const registra = e => push(Object.assign({t: Date.now(), nat: null}, e));
+  /* Dados de Dualidade soltos, com o modo do painel como vantagem ou desvantagem */
+  function dualidade(){
+    const D = window.ESCUDO && ESCUDO.dadosDH; if (!D) return;
+    const el = document.querySelector('input[name="dzm"]:checked'), mode = el ? el.value : "";
+    D.mostra("Dados de Dualidade", D.dualidade({vant: mode === "adv" ? 1 : mode === "dis" ? -1 : 0}));
+    const n = document.querySelector('input[name="dzm"][value=""]'); if (n) n.checked = true;
+  }
+  window.Dados = {d20, roll, pool, registra};
   draw();
 })();

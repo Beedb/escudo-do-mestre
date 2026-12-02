@@ -16,6 +16,8 @@
 <link rel="stylesheet" href="css/ficha-impressa.css">
 <link rel="stylesheet" href="css/mesa.css">
 <link rel="stylesheet" href="css/shell.css">
+<link rel="stylesheet" href="css/ficha-dh.css">
+<link rel="stylesheet" href="css/combate-dh.css">
 <script>try{var t=(JSON.parse(localStorage.getItem("escudo-config-v1"))||{}).tema||"escuro";if(t!=="sistema")document.documentElement.setAttribute("data-theme",t==="claro"?"light":"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}</script>
 </head>
 <body>
@@ -130,6 +132,7 @@
         <form id="form" aria-labelledby="h-form" autocomplete="off">
           <h2 id="h-form">Ficha do item</h2>
           <div class="bt pick op-pick"><select id="op-model" aria-label="Modelo de Ordem Paranormal"><option value="">Modelo de Ordem Paranormal…</option></select><button id="op-make" type="button">Criar a partir do modelo</button></div>
+          <div class="bt pick op-pick" id="dh-pick" hidden><select id="dh-model" aria-label="Modelo de Daggerheart"><option value="">Modelo de Daggerheart…</option></select><button id="dh-make" type="button">Criar a partir do modelo</button></div>
           <div class="iform">
             <label class="w4">Nome<input id="f-name" type="text"></label>
             <label class="w2">Categoria
@@ -138,6 +141,7 @@
                 <option>Cajado</option><option>Item Maravilhoso</option><option>Poção</option>
                 <option>Pergaminho</option><option>Varinha</option>
                 <optgroup label="Ordem Paranormal"><option>Proteção</option><option>Munição</option><option>Acessório</option><option>Explosivo</option><option>Item operacional</option><option>Item paranormal</option><option>Item amaldiçoado</option></optgroup>
+                <optgroup label="Daggerheart"><option>Item de Daggerheart</option><option>Consumível de Daggerheart</option><option>Relíquia de Daggerheart</option><option>Arma de Daggerheart</option><option>Armadura de Daggerheart</option></optgroup>
               </select></label>
             <label class="w2">Detalhe da categoria<input id="f-sub" type="text" placeholder="qualquer espada, escudo..."></label>
             <label class="w2">Raridade ou categoria
@@ -145,8 +149,21 @@
                 <option value="comum">Comum</option><option value="incomum">Incomum</option><option value="raro">Raro</option>
                 <option value="muito raro">Muito Raro</option><option value="lendário">Lendário</option><option value="artefato">Artefato</option>
                 <optgroup label="Ordem Paranormal"><option value="cat 0">Categoria 0</option><option value="cat I">Categoria I</option><option value="cat II">Categoria II</option><option value="cat III">Categoria III</option><option value="cat IV">Categoria IV</option></optgroup>
+                <optgroup label="Daggerheart"><option value="pat 1">1º patamar</option><option value="pat 2">2º patamar</option><option value="pat 3">3º patamar</option><option value="pat 4">4º patamar</option></optgroup>
               </select></label>
             <label class="w2">Bônus<input id="f-bonus" type="text" placeholder="+1 na CA"></label>
+            <div class="iform dhi w4" id="dh-campos" hidden>
+              <label class="w2" data-de="arma">Uso<select id="dhi-slot"><option value="principal">Arma principal</option><option value="secundaria">Arma secundária</option></select></label>
+              <label class="w2" data-de="arma">Atributo<select id="dhi-atributo"><option>Agilidade</option><option>Força</option><option>Acuidade</option><option>Instinto</option><option>Presença</option><option>Conhecimento</option><option>Conjuração</option></select></label>
+              <label class="w2" data-de="arma">Alcance<select id="dhi-alcance"><option>Corpo a corpo</option><option>Muito próximo</option><option>Próximo</option><option>Distante</option><option>Muito distante</option></select></label>
+              <label class="w2" data-de="arma">Empunhadura<select id="dhi-maos"><option>Uma mão</option><option>Duas mãos</option></select></label>
+              <label class="w2" data-de="arma">Dado de dano<input id="dhi-dano" type="text" placeholder="d8+1"></label>
+              <label class="w2" data-de="arma">Tipo de dano<select id="dhi-tipo"><option>fís</option><option>mág</option></select></label>
+              <label data-de="armadura">Limiar maior base<input id="dhi-maior" type="number" min="0"></label>
+              <label data-de="armadura">Limiar grave base<input id="dhi-grave" type="number" min="0"></label>
+              <label class="w2" data-de="armadura">Valor de Armadura<input id="dhi-pa" type="number" min="0" max="12"></label>
+              <span class="note w4">Na ficha, o nível é somado aos limiares. Modificadores escritos na descrição, como “-1 em Evasão”, entram na conta.</span>
+            </div>
             <label class="inl w4"><input id="f-attune" type="checkbox"> Requer sintonização</label>
             <label class="w4" id="att-wrap">Restrição de sintonização<input id="f-attreq" type="text" placeholder="por um paladino"></label>
             <label class="w4">Descrição e efeitos
@@ -260,7 +277,9 @@
 <script src="data/op.js"></script>
 <script src="data/t20.js"></script>
 <script src="js/combate.js"></script>
+<script src="js/combate-dh.js"></script>
 <script src="js/itens-op.js"></script>
+<script src="js/itens-dh.js"></script>
 <script src="js/itens.js"></script>
 <script src="js/fichas-op.js"></script>
 <script src="js/multiclasse.js"></script>
@@ -287,6 +306,12 @@
 <script src="js/criar14.js"></script>
 <script src="js/criar-op.js"></script>
 <script src="js/criar-t20.js"></script>
+<script src="js/criar-dh.js"></script>
+<script src="js/pacotes.js"></script>
+<script src="js/dados-dh.js"></script>
+<script src="js/nivel-dh.js"></script>
+<script src="js/fichas-dh.js"></script>
+<script src="js/fichas-dh-saida.js"></script>
 <script src="js/fichas.js"></script>
 <!--local--><script src="data/xyleff-guia.js"></script><script src="js/guia.js"></script><!--/local-->
 <script src="js/mesa.js"></script>
@@ -296,6 +321,7 @@
 <script src="data/casa.js"></script>
 <script src="js/biblioteca.js"></script>
 <script src="js/criaturas.js"></script>
+<script src="js/biblioteca-dh.js"></script>
 <script src="js/versoes.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/roteador.js"></script>

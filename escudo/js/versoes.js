@@ -40,8 +40,8 @@ window.ESCUDO = window.ESCUDO || {};
   function rotulo(k){
     const [b, c] = k.split("@"), cn = c ? (camps().find(x => x.id === c) || {name:"campanha apagada"}).name : (camps().find(x => x.id === "padrao") || {}).name;
     const N = {"escudo-fichas-v1":"Fichas", "escudo-notas-v1":"Anotações", "vigilia-inimigos-v2":"Combate e encontros", "forja-itens-v1":"Itens mágicos", "escudo-criaturas-v1":"Monstros e NPCs",
-      "escudo-campanhas-v1":"Campanhas", "escudo-mesa-v1":"Mesa virtual", "escudo-bib-meu-v1":"Biblioteca própria", "escudo-bib-fav":"Favoritos da biblioteca", "escudo-config-v1":"Perfil e configurações", "escudo-bau-v1":"Baú do grupo"}[b] || b;
-    return N + (/^(escudo-notas-v1|vigilia-inimigos-v2|escudo-mesa-v1|escudo-bau-v1)$/.test(b) && cn ? " · " + cn : "");
+      "escudo-campanhas-v1":"Campanhas", "escudo-mesa-v1":"Mesa virtual", "escudo-bib-meu-v1":"Biblioteca própria", "escudo-bib-fav":"Favoritos da biblioteca", "escudo-config-v1":"Perfil e configurações", "escudo-bau-v1":"Baú do grupo", "escudo-dh-combate-v1":"Combate de Daggerheart", "escudo-dh-proprios-v1":"Adversários e ambientes (Daggerheart)"}[b] || b;
+    return N + (/^(escudo-notas-v1|vigilia-inimigos-v2|escudo-mesa-v1|escudo-bau-v1|escudo-dh-combate-v1)$/.test(b) && cn ? " · " + cn : "");
   }
   function resumo(k, val){
     let o; try { o = JSON.parse(val); } catch(e){ return ""; }
@@ -52,6 +52,8 @@ window.ESCUDO = window.ESCUDO || {};
     if (b === "escudo-criaturas-v1" && o && o.list) return o.list.length + " criatura(s): " + nomes(o.list, m => m.n);
     if (b === "vigilia-inimigos-v2" && o) return (o.list || []).length + " na luta, " + (o.custom || []).length + " encontro(s) salvo(s)";
     if (b === "escudo-campanhas-v1" && o && o.list) return o.list.length + " campanha(s): " + nomes(o.list, c => c.name);
+    if (b === "escudo-dh-combate-v1" && o) return (o.lista || []).length + " na luta, " + (o.encontros || []).length + " encontro(s) salvo(s), Medo " + (o.medo || 0);
+    if (b === "escudo-dh-proprios-v1" && o) return (o.adv || []).length + " adversário(s), " + (o.amb || []).length + " ambiente(s)";
     if (b === "escudo-mesa-v1" && o && o.cenas) return o.cenas.length + " cena(s)";
     return "";
   }

@@ -173,6 +173,7 @@
   function blank(ed){
     if (ed === "op") return opDefaults(Object.assign(blank("2024"), {ed:"op"}));
     if (ed === "t20") return T20.defaults(Object.assign(blank("2024"), {ed:"t20"}));
+    if (ed === "dh") return DH.defaults(Object.assign(blank("2024"), {ed:"dh"}));
     return {id:uid(), ed: ed || "2024", name:"Novo personagem", player:"", cls:"", sub:"", lvl:1, species:"", bg:"", align:"", feat:"",
       subrace:"", base:{for:8,des:8,con:8,int:8,sab:8,car:8}, bonus:{for:0,des:0,con:0,int:0,sab:0,car:0}, bgasi:{},
       skills:{}, armor:"nenhuma", shield:false, acMisc:0, speed:"", hpMode:"auto", hpMax:0, hp:null, temp:0, ds:0, df:0, hdUsed:0, insp:false,
@@ -421,7 +422,16 @@
   }
   ESCUDO.equipTexto = c => [(c.bag || []).map(x => ((+x.q || 0) > 1 ? x.q + " " : "") + x.n + (x.eq ? " (equipado)" : "")).join("\n"), c.equip || ""].filter(t => String(t).trim()).join("\n");
 
-  function renderSheet(){
+  /* a opção Daggerheart só aparece no seletor Sistema com o pacote importado (a ficha DH já traz a própria) */
+  function sistemaDH(){
+    const s = document.querySelector('#sheet select[data-k="ed"]'); if (!s || !DH || !C() || C().ed === "dh") return;
+    const o = s.querySelector('option[value="dh"]');
+    if (DH.pacote() && !o) s.add(new Option("Daggerheart", "dh"));
+    else if (!DH.pacote() && o) o.remove();
+  }
+  function renderSheet(){ desenhaSheet(); sistemaDH(); }
+  function desenhaSheet(){
+    if (C().ed === "dh") return DH.render(C());
     if (C().ed === "op") return opRender(C());
     if (C().ed === "t20") return T20.render(C());
     const c = C(), ed = c.ed, d = cd(c);
@@ -579,6 +589,7 @@
 
   function setOut(id, v){ const el = document.querySelector('[data-out="' + id + '"]'); if (el) el.textContent = v; }
   function compute(){
+    if (C().ed === "dh"){ DH.atualiza(C()); renderList(); save(); return; }
     if (C().ed === "op"){ opCompute(C()); renderList(); save(); return; }
     if (C().ed === "t20"){ T20.atualiza(C()); renderList(); save(); return; }
     const c = C(), d = cd(c), p = prof(c);
@@ -636,7 +647,7 @@
     if (!vis.some(c => c.id === D.cur) && C()) vis.unshift(C());
     campBar();
     $("ch-list").innerHTML = vis.map(c => '<button type="button" role="listitem" class="item" data-ch="' + c.id + '" aria-current="' + (c.id === D.cur) + '">' +
-      '<i class="dot" style="background:' + (c.arq ? "var(--rule)" : "var(--ward)") + '"></i><span>' + esc(c.name || "Sem nome") + (c.arq ? ' <small>(arquivada)</small>' : "") + '</span><em>' + esc(MC.tem(c) ? MC.rotulo(c) : c.cls || "Sem classe") + ' ' + (MC.tem(c) ? "· " + (c.ed === "t20" ? "T20" : c.ed === "2014" ? "5.0" : "5.5") : c.ed === "t20" ? c.lvl + " · T20" : c.ed === "op" ? "NEX " + c.nex + "% · OP" : c.lvl + ' · ' + (c.ed === "2024" ? "5.5" : "5.0")) + '</em></button>').join("");
+      '<i class="dot" style="background:' + (c.arq ? "var(--rule)" : "var(--ward)") + '"></i><span>' + esc(c.name || "Sem nome") + (c.arq ? ' <small>(arquivada)</small>' : "") + '</span><em>' + (c.ed === "dh" ? esc((c.cls || "Sem classe") + (c.dhMc ? "/" + c.dhMc.cls : "") + " " + c.lvl + " · DH") : esc(MC.tem(c) ? MC.rotulo(c) : c.cls || "Sem classe") + ' ' + (MC.tem(c) ? "· " + (c.ed === "t20" ? "T20" : c.ed === "2014" ? "5.0" : "5.5") : c.ed === "t20" ? c.lvl + " · T20" : c.ed === "op" ? "NEX " + c.nex + "% · OP" : c.lvl + ' · ' + (c.ed === "2024" ? "5.5" : "5.0"))) + '</em></button>').join("");
   }
 
   const {calc: opCalc, OCLS, opDefaults, oat, osk, opRender, opCompute, opRoll, opClick, opApplyOrigin, opApplyClass, opMarkdown, porArma: opPorArma, porItem: opPorItem} = ESCUDO.fichaOP({$, esc, sg, listSel, pickSel, save, mod, prof, withEmpty, inp, num, sel, out, renderSheet, setOut, compute, toast, opPick: (c, k) => opPickHTML(c, k), feats: c => featHTML(c)});
@@ -645,11 +656,15 @@
 
   const T20 = ESCUDO.fichaT20({$, esc, sg, listSel, pickSel, save, withEmpty, inp, num, sel, out, renderSheet, setOut, compute, toast});
 
+  const DH = ESCUDO.fichaDH({$, esc, sg, save, inp, num, sel, renderSheet, setOut, toast, atual: () => C(), lista: () => renderList(), sistemasMudaram: () => sistemaDH()});
+
+  const DHS = ESCUDO.fichaDHSaida({DH, esc, sg, blank: () => blank("dh")});
   const MD = ESCUDO.fichaMD({blank, addWeapon: (c, n) => addWeapon(c, n), WPN, T20});
   function importMD(texts){
-    let ok = 0, bad = 0;
+    let ok = 0, bad = 0; const faltam = [];
     texts.forEach(t => {
       try {
+        if (DHS.eDaggerheart(t)){ const r = DHS.importa(t); faltam.push(...r.faltam); D.chars.unshift(r.c); D.cur = r.c.id; ok++; return; }
         const {c, pv} = MD.parse(t);
         normNomes(c);
         if (c.ed !== "op" && c.ed !== "t20"){ if (pv && pv !== hpAuto(c)){ c.hpMode = "manual"; c.hpMax = pv; } }
@@ -657,7 +672,7 @@
       } catch(e){ bad++; }
     });
     if (ok){ $("ch-imp-box").hidden = true; renderSheet(); save(); }
-    toast(ok ? ok + " ficha(s) importada(s) do Markdown" + (bad ? "; " + bad + " arquivo(s) não era(m) ficha." : ". Confira os dados.") : "Não reconheci uma ficha nesse Markdown. Use o modelo como base.");
+    toast(ok ? ok + " ficha(s) importada(s) do Markdown" + (bad ? "; " + bad + " arquivo(s) não era(m) ficha." : ". Confira os dados.") + (faltam.length ? " Não achei: " + faltam.join(", ") + " (importe o pacote e tente de novo)." : "") : "Não reconheci uma ficha nesse Markdown. Use o modelo como base.");
   }
   $("ch-md-file").addEventListener("change", async e => {
     const files = [...e.target.files]; if (!files.length) return;
@@ -665,8 +680,8 @@
     e.target.value = "";
   });
   $("ch-md-tpl").onclick = async () => {
-    const ed = C().ed, txt = MD.template(ed);
-    const nome = "Modelo de ficha - " + (ed === "op" ? "Ordem Paranormal" : ed === "t20" ? "Tormenta20" : ed === "2014" ? "DnD 5.0" : "DnD 5.5") + ".md";
+    const ed = C().ed, txt = ed === "dh" ? DHS.modelo() : MD.template(ed);
+    const nome = "Modelo de ficha - " + (ed === "dh" ? "Daggerheart" : ed === "op" ? "Ordem Paranormal" : ed === "t20" ? "Tormenta20" : ed === "2014" ? "DnD 5.0" : "DnD 5.5") + ".md";
     const ok = "Modelo baixado, no sistema da ficha aberta.";
     if (ESCUDO.semImpressao()){ // artifact e APK
       try {
@@ -685,9 +700,9 @@
     toast(ok);
   };
 
-  ESCUDO.pf = ESCUDO.fichaImpressa({C, esc, sg, cd, mod, score, prof, skillTotal, hpMax, ac, initiative, speedOf, featOf, slotsOf, featHTML, WPN, op: opCalc, t20md: c => T20.markdown(c)});
+  ESCUDO.pf = ESCUDO.fichaImpressa({C, esc, sg, cd, mod, score, prof, skillTotal, hpMax, ac, initiative, speedOf, featOf, slotsOf, featHTML, WPN, op: opCalc, t20md: c => T20.markdown(c), dh: DHS});
 
-  ESCUDO.pdfFicha = ESCUDO.fichaPDF({C, sg, cd, mod, score, prof, skillTotal, hpMax, ac, initiative, speedOf, featOf, slotsOf, featHTML, op: opCalc, t20: T20.calc, toast});
+  ESCUDO.pdfFicha = ESCUDO.fichaPDF({C, sg, cd, mod, score, prof, skillTotal, hpMax, ac, initiative, speedOf, featOf, slotsOf, featHTML, op: opCalc, t20: T20.calc, dh: DHS, toast});
   /* para a Mesa (js/mesa.js): lista das fichas, PV e CA atuais, abrir uma ficha */
   ESCUDO.fichasVTT = {
     lista: () => D.chars.map(c => ({id:c.id, n:c.name || "Sem nome", img:c.img || "", camp:c.camp || "", arq:!!c.arq, ed:c.ed, cls:c.cls, lvl:c.lvl, upd:c.upd || 0})),
@@ -697,6 +712,7 @@
       try {
         if (c.ed === "op"){ const r = opCalc(c); max = r.pv; ca = r.def; hp = c.pv; }
         else if (c.ed === "t20"){ const r = T20.calc(c); max = r.pv; ca = r.def; hp = c.tpv; }
+        else if (c.ed === "dh"){ const r = DH.calc(c); max = r.pvMax; ca = r.evasao || 0; hp = Math.max(0, max - (+c.pvM || 0)); }
         else { max = hpMax(c); ca = ac(c); hp = c.hp; }
       } catch(e){}
       return {n:c.name || "Sem nome", img:c.img || "", max:+max || 0, hp:hp == null ? +max || 0 : +hp, ca:+ca || 0};
@@ -725,6 +741,7 @@
     const t = e.target, k = t.dataset.k; if (!k) return;
     const c = C();
     let v = t.type === "checkbox" ? t.checked : t.value;
+    if (c.ed === "dh" && k !== "ed"){ DH.campo(c, k, v, e); return; }
     if (NUMK.test(k) && t.type !== "checkbox"){ v = v === "" ? (k === "hp" ? null : 0) : +v; if (k === "lvl") v = Math.min(20, Math.max(1, v || 1)); }
     if (k.startsWith("bgasi.")) v = +v;
     if (k.startsWith("hpRolls.")){ c.hpRolls = c.hpRolls || {}; v = v ? Math.min(dados(c)[+k.split(".")[1] - 1] || cd(c).hd, Math.max(1, v)) : 0; }
@@ -733,6 +750,11 @@
     if (/^bag\.\d+\.eq$/.test(k)){ equipa(c, +k.split(".")[1], !!v); renderSheet(); return; }
     setPath(c, k, v);
     if (/^bag\.\d+\.(cat|q|peso)$/.test(k) && e.type === "change"){ renderSheet(); return; }
+    if (k === "ed" && c.ed === "dh"){
+      DH.defaults(c);
+      if (e.type === "change"){ const P = DH.pacote(); if (P && !P.classes.some(x => x.n === c.cls)){ c.cls = ""; c.sub = ""; c.dhCls = null; c.dhBon = {}; } save(); renderSheet(); }
+      return;
+    }
     if (k === "ed"){
       if (c.ed === "op"){ opDefaults(c); if (!OCLS[c.cls]) c.cls = ""; }
       else if (c.ed === "t20"){ T20.defaults(c); if (!T20.CLASSES[c.cls]) c.cls = ""; }
@@ -788,7 +810,7 @@
     onField(e);
   });
   function rollOut(t){
-    if (!window.Dados) return;
+    if (!window.Dados || C().ed === "dh") return;
     if (C().ed === "op") return opRoll(C(), t.dataset.out);
     if (C().ed === "t20") return T20.rolar(C(), t.dataset.out);
     const c = C(), id = t.dataset.out, d = cd(c), p = prof(c);
@@ -814,6 +836,7 @@
     const r = e.target.closest(".rl"); if (r) { rollOut(r); return; }
     const b = e.target.closest("button"); if (!b) return;
     const c = C();
+    if (c.ed === "dh" && DH.clique(c, b)) return;
     if (c.ed === "op" && opClick(c, b)) return;
     if (c.ed === "t20" && T20.clique(c, b)) return;
     if (b.dataset.sk){ const k = b.dataset.sk; c.skills[k] = ((+c.skills[k]||0) + 1) % 3; b.className = "dot s" + c.skills[k]; compute(); return; }
@@ -938,8 +961,11 @@
     adicionar: c => { D.chars.unshift(c); D.cur = c.id; save(); renderSheet(); toast(c.name + " criado. Confira a ficha."); }});
   const CPT20 = ESCUDO.criarPersonagemT20({sistemas: () => menuCriar.abrir(), esc, sg, blank, T20,
     adicionar: c => { D.chars.unshift(c); D.cur = c.id; save(); renderSheet(); toast(c.name + " criado. Confira a ficha."); }});
+  const CPDH = ESCUDO.criarPersonagemDH({sistemas: () => menuCriar.abrir(), esc, sg, blank, DH,
+    adicionar: c => { D.chars.unshift(c); D.cur = c.id; save(); renderSheet(); toast(c.name + " criado. Confira a ficha."); }});
   const menuCriar = ESCUDO.criarMenu([{id:"2024", nome:"D&D 5.5", sub:"Livro do Jogador 2024", assistente:CP},
-    {id:"2014", nome:"D&D 5.0", sub:"Livro do Jogador 2014", assistente:CP14}, {id:"op", nome:"Ordem Paranormal", sub:"Agente da Ordem", assistente:CPOP}, {id:"t20", nome:"Tormenta20", sub:"Jogo do Ano", assistente:CPT20}]);
+    {id:"2014", nome:"D&D 5.0", sub:"Livro do Jogador 2014", assistente:CP14}, {id:"op", nome:"Ordem Paranormal", sub:"Agente da Ordem", assistente:CPOP}, {id:"t20", nome:"Tormenta20", sub:"Jogo do Ano", assistente:CPT20},
+    {id:"dh", nome:"Daggerheart", sub:"Livro Básico (precisa do pacote)", assistente:CPDH}]);
   if ($("ch-wizard")) $("ch-wizard").onclick = () => menuCriar.abrir();
   $("ch-new").onclick = () => { const c = blank(C()?.ed); D.chars.unshift(c); D.cur = c.id; renderSheet(); };
   $("ch-dup").onclick = () => { const c = JSON.parse(JSON.stringify(C())); c.id = uid(); c.name += " (cópia)"; D.chars.unshift(c); D.cur = c.id; renderSheet(); };
@@ -1005,7 +1031,7 @@
     if (c.notes.trim()) L.push("### Anotações", c.notes.trim(), "");
     return L.join("\n");
   }
-  $("ch-md").onclick = () => copy(markdown(C()), "Ficha copiada. Cole numa nota nova do Obsidian.");
+  $("ch-md").onclick = () => copy(C().ed === "dh" ? DHS.exporta(C()) : markdown(C()), "Ficha copiada. Cole numa nota nova do Obsidian.");
   $("ch-json").onclick = () => copy(JSON.stringify(D.chars), "Backup de " + D.chars.length + " ficha(s) copiado.");
   $("ch-imp").onclick = () => { $("ch-imp-box").hidden = false; $("ch-imp-text").value = ""; $("ch-imp-text").focus(); };
   $("ch-imp-no").onclick = () => $("ch-imp-box").hidden = true;
@@ -1015,11 +1041,12 @@
     try {
       const arr = [].concat(JSON.parse($("ch-imp-text").value)).filter(x => x && x.base && "cls" in x);
       if (!arr.length) throw 0;
-      arr.forEach(x => { const b = blank(x.ed); D.chars.unshift(normNomes(Object.assign(b, x, {id:uid()}))); });
-      D.cur = D.chars[0].id; $("ch-imp-box").hidden = true; renderSheet(); toast(arr.length + " ficha(s) importada(s).");
+      arr.forEach(x => { const b = blank(x.ed), n = Object.assign(b, x, {id:uid()}); D.chars.unshift(x.ed === "dh" ? DH.defaults(n) : normNomes(n)); });
+      D.cur = D.chars[0].id; $("ch-imp-box").hidden = true; renderSheet(); save(); toast(arr.length + " ficha(s) importada(s).");
     } catch(e){ toast("Esse texto não é um backup de fichas."); }
   };
 
   if (D.chars.length === 1 && !Object.keys(D.chars[0].skills).length) applyBgSkills(D.chars[0]);
   renderSheet();
+  DH.carrega().then(() => sistemaDH());
 })();

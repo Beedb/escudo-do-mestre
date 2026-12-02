@@ -41,6 +41,16 @@ window.ESCUDO = window.ESCUDO || {};
   function combate(){ const n = Date.now(); if (!cCache || n - cT > 400){ try { cCache = JSON.parse(localStorage.getItem(COMBATE)) || {}; } catch(e){ cCache = {}; } cT = n; } return cCache; }
   const fichaDe = id => fichas().find(c => c.id === id);
 
+  /* ---------- Daggerheart: combate próprio e alcances por quadrado (regra opcional de grade do livro) ---------- */
+  const COMBATE_DH = CH("escudo-dh-combate-v1");
+  let hCache = null, hT = 0;
+  function combateDH(){ const n = Date.now(); if (!hCache || n - hT > 400){ try { hCache = (JSON.parse(localStorage.getItem(COMBATE_DH)) || {}).lista || []; } catch(e){ hCache = []; } hT = n; } return hCache; }
+  const campDH = () => !!(ESCUDO.campanha && ESCUDO.campanha.atual() && ESCUDO.campanha.atual().ed === "dh");
+  const alcDH = s => s.dh == null ? campDH() : !!s.dh;
+  const ALCANCES = [[1,"Corpo a corpo","#ffd054"],[3,"Muito próximo","#7ee081"],[6,"Próximo","#5cc8ff"],[12,"Distante","#d79bff"]];
+  const alcanceDe = n => (ALCANCES.find(a => n <= a[0]) || [0,"Muito distante"])[1];
+  const quadrados = n => n + " quadrado" + (n === 1 ? "" : "s");
+
   /* imagens dos tokens: "idb:chave" (enviada) ou "ficha:id" (retrato da ficha) */
   const PIC = {};
   function pic(src){
@@ -171,13 +181,20 @@ window.ESCUDO = window.ESCUDO || {};
   function info(t){
     if (t.ficha){
       const f = !TELA && ESCUDO.fichasVTT ? ESCUDO.fichasVTT.info(t.ficha) : null;
-      if (f) return {n:f.n, hp:f.hp, max:f.max, ca:f.ca, pc:true};
-      const c = fichaDe(t.ficha), v = t.vis || {};
-      return {n:(c && c.name) || v.n || t.n, hp:v.hp, max:v.max, ca:v.ca, pc:true};
+      const c = fichaDe(t.ficha), v = t.vis || {}, rot = c && c.ed === "dh" ? "Evasão" : "CA";
+      if (f) return {n:f.n, hp:f.hp, max:f.max, ca:f.ca, rot, pc:true};
+      return {n:(c && c.name) || v.n || t.n, hp:v.hp, max:v.max, ca:v.ca, rot, pc:true};
     }
+    if (t.dh){ const x = combateDH().find(x => x.id === t.dh); if (x) return Object.assign({n:x.nome, cond:x.cond, rot:"Dificuldade"}, vidaDH(x)); }
     if (t.mon){ const m = (combate().list || []).find(x => x.id === t.mon); if (m) return {n:m.name, hp:m.hp, max:m.max, ca:m.ac, cond:m.cond}; }
     return {n:t.n, hp:t.max ? (t.hp ?? t.max) : null, max:+t.max || 0, ca:t.ca, pc:t.pc};
   }
+  /* lacaios contam quantos estão de pé; os outros, os Pontos de Vida que restam */
+  function vidaDH(x){
+    const a = x.a || {}, lac = x.vivos != null, max = lac ? +x.total || 0 : +a.pv || 0;
+    return {hp:lac ? +x.vivos || 0 : Math.max(0, max - (+x.pvM || 0)), max, ca:a.dif};
+  }
+  const poeDH = (x, hid) => poe({dh:x.id, n:x.nome, cor:"#6d2f8f", hid:!!hid});
   /* ordem de iniciativa da aba Combate */
   function ordem(){
     const C = combate(), itens = (C.pcs || []).concat(C.list || []), pos = new Map((C.seq || []).map((id, i) => [id, i]));
@@ -248,6 +265,8 @@ window.ESCUDO = window.ESCUDO || {};
     // desenhos e áreas
     s.des.concat(traco ? [traco] : []).forEach(t => { if (t.pts.length < 2) return; ctx.save(); ctx.strokeStyle = t.cor; ctx.lineWidth = t.w; ctx.lineCap = ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(...t.pts[0]); t.pts.forEach(p => ctx.lineTo(...p)); ctx.stroke(); ctx.restore(); });
     s.areas.concat(area ? [area] : []).forEach(a => desenhaArea(s, a, a === area));
+    // alcances de Daggerheart ao redor dos tokens marcados
+    if (alcDH(s)) s.tokens.forEach(t => { if (t.alc && visivel(t)) desenhaAlcances(s, t); });
     // tokens
     const vez = daVez(s);
     s.tokens.forEach(t => { if (visivel(t) && t !== (mov && mov.t)) desenhaToken(s, t, t === vez); });
@@ -287,6 +306,15 @@ window.ESCUDO = window.ESCUDO || {};
     }
     if (pings.length) pede();
     ini();
+  }
+  function desenhaAlcances(s, t){
+    ctx.save(); ctx.lineWidth = Math.max(2 / V.k, s.cell * .05);
+    ALCANCES.forEach(([k, nome, cor]) => {
+      const x = s.ox + (t.x - k) * s.cell, y = s.oy + (t.y - k) * s.cell, l = (t.s + 2 * k) * s.cell;
+      ctx.strokeStyle = cor; ctx.setLineDash([s.cell * .25, s.cell * .15]); ctx.strokeRect(x, y, l, l); ctx.setLineDash([]);
+      rotulo(x + l / 2, y, nome, s);
+    });
+    ctx.restore();
   }
   function desenhaToken(s, t, vez, arrastando){
     const r = t.s * s.cell / 2, cx = s.ox + (t.x + t.s / 2) * s.cell, cy = s.oy + (t.y + t.s / 2) * s.cell, I = info(t);
@@ -340,9 +368,15 @@ window.ESCUDO = window.ESCUDO || {};
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]);
     [a, b].forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, s.cell * .08, 0, 7); ctx.fillStyle = ctx.strokeStyle; ctx.fill(); });
     ctx.restore();
-    rotulo(b.x, b.y - s.cell * .55, fmtM(d.m) + " · " + d.n + " quadrado" + (d.n === 1 ? "" : "s"), s);
+    rotulo(b.x, b.y - s.cell * .55, textoRegua(s, d), s);
   }
+  const textoRegua = (s, d) => (alcDH(s) ? alcanceDe(d.n) : fmtM(d.m)) + " · " + quadrados(d.n);
   function geoArea(s, a){
+    const g = geoMetros(s, a);
+    if (alcDH(s)){ const n = Math.round(g.m / s.metros); g.txt = ({circ:"raio ", quad:"lado ", cone:"cone ", linha:"linha "})[a.t] + alcanceDe(n) + " · " + quadrados(n); }
+    return g;
+  }
+  function geoMetros(s, a){
     const dx = a.x2 - a.x, dy = a.y2 - a.y, px = s.cell / s.metros;
     const passo = v => Math.max(s.metros, Math.round(v / px / s.metros) * s.metros);
     if (a.t === "circ"){ const m = passo(Math.hypot(dx, dy)); return {m, txt:"raio " + fmtM(m), r:m * px}; }
@@ -468,7 +502,7 @@ window.ESCUDO = window.ESCUDO || {};
   cv.addEventListener("wheel", e => { e.preventDefault(); const P = ponto(e); zoom(Math.exp(-e.deltaY * .0015), P.sx, P.sy); }, {passive:false});
   cv.addEventListener("dblclick", e => {
     if (TELA || prev) return; const P = ponto(e), t = noPonto(S(), mundo(P.sx, P.sy)); if (!t) return;
-    if (t.ficha && ESCUDO.fichasVTT) ESCUDO.fichasVTT.abrir(t.ficha); else if (t.mon) location.hash = "#combate";
+    if (t.ficha && ESCUDO.fichasVTT) ESCUDO.fichasVTT.abrir(t.ficha); else if (t.mon) location.hash = "#combate"; else if (t.dh) abreCombateDH();
   });
   function apaga(s, p){
     if (!ctx) return false;
@@ -500,6 +534,7 @@ window.ESCUDO = window.ESCUDO || {};
     cv.style.cursor = f === "mao" ? "grab" : f === "sel" ? "default" : "crosshair";
   }
 
+  const abreCombateDH = () => { if (ESCUDO.combateDH && ESCUDO.combateDH.abre) ESCUDO.combateDH.abre(); else location.hash = "#combate"; };
   /* ---------- painel do mestre ---------- */
   const num = (k, v, extra) => '<input type="number" data-c="' + k + '" value="' + esc(v) + '" ' + (extra || "") + '>';
   function painel(){
@@ -512,23 +547,28 @@ window.ESCUDO = window.ESCUDO || {};
     if (aba === "tok"){
       const t = s.tokens.find(x => x.id === selId);
       if (t){
-        const I = info(t), lig = t.ficha || t.mon;
+        const I = info(t), lig = t.ficha || t.mon || t.dh, rot = I.rot || "CA";
         h += '<div class="ms-cx ms-sel"><h3>' + esc(I.n || "Token") + '</h3>' +
-          (lig ? '<p class="note">' + (t.ficha ? "Ligado à ficha: PV e CA vêm de lá." : "Ligado ao Combate: PV vêm de lá.") + (I.max ? " PV " + I.hp + "/" + I.max : "") + (I.ca ? " · CA " + I.ca : "") + (I.cond && I.cond.length ? " · " + esc(I.cond.join(", ")) : "") + '</p>'
+          (lig ? '<p class="note">' + (t.ficha ? "Ligado à ficha: PV e " + rot + " vêm de lá." : "Ligado ao Combate: PV vêm de lá.") + (I.max ? " PV " + I.hp + "/" + I.max : "") + (I.ca ? " · " + rot + " " + I.ca : "") + (I.cond && I.cond.length ? " · " + esc(I.cond.join(", ")) : "") + '</p>'
                : '<label>Nome<input data-t="n" value="' + esc(t.n) + '"></label><div class="ms-l2"><label>PV<input type="number" data-t="hp" value="' + esc(t.hp ?? "") + '"></label><label>PV máx.<input type="number" data-t="max" value="' + esc(t.max ?? "") + '"></label><label>CA<input type="number" data-t="ca" value="' + esc(t.ca ?? "") + '"></label></div>') +
           '<div class="ms-l2"><label>Tamanho<select data-t="s">' + [[.5,"Miúdo (½)"],[1,"Pequeno/Médio (1)"],[2,"Grande (2×2)"],[3,"Enorme (3×3)"],[4,"Imenso (4×4)"]].map(([v, n]) => '<option value="' + v + '"' + (+t.s === v ? " selected" : "") + '>' + n + '</option>').join("") + '</select></label>' +
           '<label>Cor<input type="color" data-t="cor" value="' + esc(t.cor) + '"></label></div>' +
           '<div class="ms-l2"><label>Luz forte (m)<input type="number" min="0" step="1.5" data-t="luz" value="' + esc(t.luz || 0) + '"></label><label>Penumbra (m)<input type="number" min="0" step="1.5" data-t="luz2" value="' + esc(t.luz2 || 0) + '"></label>' +
           '<label>Fonte<select data-luz><option value="">—</option><option value="6,6">Tocha</option><option value="3,3">Vela (1,5+1,5)</option><option value="9,9">Lanterna coberta</option><option value="12,12">Luz (truque)</option><option value="18,18">Lanterna</option><option value="0,0">Apagar</option></select></label></div>' +
           '<label class="ms-chk"><input type="checkbox" data-t="hid"' + (t.hid ? " checked" : "") + '> Oculto dos jogadores</label>' +
+          (alcDH(s) ? '<label class="ms-chk"><input type="checkbox" data-t="alc"' + (t.alc ? " checked" : "") + '> Mostrar alcances ao redor</label>' : "") +
           (lig ? "" : '<label>Imagem<input type="file" accept="image/*" data-timg></label>') +
-          '<div class="bt">' + (t.ficha ? '<button type="button" data-a="abrirficha">Abrir ficha</button>' : t.mon ? '<button type="button" data-a="abrircomb">Abrir Combate</button>' : "") + '<button type="button" data-a="centra">Centralizar</button><button type="button" data-a="tirar" class="x">Tirar do mapa</button></div></div>';
+          '<div class="bt">' + (t.ficha ? '<button type="button" data-a="abrirficha">Abrir ficha</button>' : t.mon || t.dh ? '<button type="button" data-a="abrircomb">Abrir Combate</button>' : "") + '<button type="button" data-a="centra">Centralizar</button><button type="button" data-a="tirar" class="x">Tirar do mapa</button></div></div>';
       }
       const F = ESCUDO.fichasVTT ? ESCUDO.fichasVTT.lista() : fichas().map(c => ({id:c.id, n:c.name || "Sem nome", img:c.img}));
       h += '<div class="ms-cx"><h3>Personagens (Fichas)</h3>' + (F.length ? '<ul class="ms-lst">' + F.map(c => { const no = s.tokens.some(t => t.ficha === c.id);
         return '<li>' + (c.img ? '<img src="' + esc(c.img) + '" alt="">' : '<span class="ms-bola"></span>') + '<span>' + esc(c.n) + '</span>' + (no ? '<em>no mapa</em>' : '<button type="button" data-pf="' + esc(c.id) + '">Pôr</button>') + '</li>'; }).join("") + '</ul>' : '<p class="note">Sem fichas.</p>') + '</div>';
       const C = combate(), L = C.list || [];
-      h += '<div class="ms-cx"><h3>Combate</h3>' + (L.length ? '<ul class="ms-lst">' + L.map(m => { const no = s.tokens.some(t => t.mon === m.id);
+      const LDH = combateDH();
+      if (LDH.length || campDH()) h += '<div class="ms-cx"><h3>Combate de Daggerheart</h3>' + (LDH.length ? '<ul class="ms-lst">' + LDH.map(x => { const no = s.tokens.some(t => t.dh === x.id), v = vidaDH(x);
+        return '<li><span class="ms-bola mon"></span><span>' + esc(x.nome) + ' <small>Dificuldade ' + esc(v.ca ?? "—") + ' · ' + (x.vivos != null ? "lacaios " : "PV ") + v.hp + '/' + v.max + '</small></span>' + (no ? '<em>no mapa</em>' : '<button type="button" data-pd="' + esc(x.id) + '">Pôr</button>') + '</li>'; }).join("") + '</ul><div class="bt"><button type="button" data-a="todosdh">Pôr todos (ocultos)</button></div>'
+        : '<p class="note">Os adversários da aba Combate aparecem aqui.</p>') + '</div>';
+      if (L.length || !campDH()) h += '<div class="ms-cx"><h3>Combate</h3>' + (L.length ? '<ul class="ms-lst">' + L.map(m => { const no = s.tokens.some(t => t.mon === m.id);
         return '<li><span class="ms-bola mon"></span><span>' + esc(m.name) + ' <small>CA ' + esc(m.ac) + ' · PV ' + esc(m.hp) + '/' + esc(m.max) + '</small></span>' + (no ? '<em>no mapa</em>' : '<button type="button" data-pm="' + esc(m.id) + '">Pôr</button>') + '</li>'; }).join("") + '</ul><div class="bt"><button type="button" data-a="todosmon">Pôr todos (ocultos)</button></div>'
         : '<p class="note">Os inimigos da aba Combate aparecem aqui.</p>') + '</div>';
       h += '<div class="ms-cx"><h3>Token avulso</h3><div class="ms-l2"><label>Nome<input id="ms-an" placeholder="Ex.: Guarda"></label><label>Cor<input type="color" id="ms-ac" value="#7a4fb5"></label></div>' +
@@ -545,6 +585,8 @@ window.ESCUDO = window.ESCUDO || {};
         '<div class="ms-l2"><label>Deslocar X' + num("ox", s.ox, 'step="0.5"') + '</label><label>Deslocar Y' + num("oy", s.oy, 'step="0.5"') + '</label></div>' +
         '<div class="ms-l2"><label>Cor<input type="color" data-c="gcor" value="' + esc(s.gcor) + '"></label><label>Opacidade<input type="range" min="0" max="1" step="0.05" data-c="galfa" value="' + s.galfa + '"></label></div>' +
         '<label>Metros por quadrado' + num("metros", s.metros, 'min="0.5" step="0.5"') + '</label>' +
+        '<label class="ms-chk"><input type="checkbox" data-c="dh"' + (alcDH(s) ? " checked" : "") + '> Alcances de Daggerheart</label>' +
+        (alcDH(s) ? '<p class="note">A régua e as áreas mostram o alcance: ' + ALCANCES.map(a => a[1] + " até " + a[0]).join(", ") + ' quadrado(s); acima disso, Muito distante.</p>' : "") +
         '<p class="note">Se a grade do desenho não bater, ajuste o tamanho do quadrado e o deslocamento até as linhas coincidirem.</p></div>' +
         '<div class="ms-cx"><h3>Limpar</h3><div class="bt"><button type="button" data-a="limpades">Apagar desenhos</button><button type="button" data-a="limpaareas">Apagar áreas</button>' +
         (M.cenas.length > 1 ? '<button type="button" data-a="apagacena" class="x">Excluir cena</button>' : "") + '</div>' +
@@ -578,13 +620,15 @@ window.ESCUDO = window.ESCUDO || {};
       if (b.dataset.ini){ const x = ordem().lista.find(y => y.id === b.dataset.ini), tk = x && tokenDe(s, x); if (tk){ selId = tk.id; centra(tk); painel(); } return; }
       if (b.dataset.pf){ const f = (ESCUDO.fichasVTT ? ESCUDO.fichasVTT.info(b.dataset.pf) : null) || {}; poe({ficha:b.dataset.pf, n:f.n, cor:"#2f7d4f", pc:true}); return; }
       if (b.dataset.pm){ const m = (combate().list || []).find(x => x.id === b.dataset.pm); if (m) poe({mon:m.id, n:m.name, cor:"#a3271f"}); return; }
+      if (b.dataset.pd){ const x = combateDH().find(x => x.id === b.dataset.pd); if (x) poeDH(x); return; }
       if (b.dataset.sel){ const tk = s.tokens.find(x => x.id === b.dataset.sel); if (tk){ selId = tk.id; centra(tk); painel(); } return; }
       if (b.dataset.ver){ const tk = s.tokens.find(x => x.id === b.dataset.ver); if (tk){ tk.hid = !tk.hid; salva(); painel(); pede(); } return; }
       if (a === "zmais") zoom(1.25); else if (a === "zmenos") zoom(.8); else if (a === "fit") ajusta();
       else if (a === "tela"){ const w = window.open(location.pathname + location.search + "#mesa-tela", "escudo-mesa-tela", "popup,width=1280,height=760"); if (!w) aviso("O navegador bloqueou a janela: libere pop-ups para esta página."); else setTimeout(() => { salva(); if (M.seguir) mandaVista(); }, 1500); }
       else if (a === "novacena"){ const c = novaCena("Cena " + (M.cenas.length + 1)); M.cenas.push(c); M.cur = c.id; selId = null; salva(); painel(); ajusta(); }
       else if (a === "abrirficha" && t) ESCUDO.fichasVTT && ESCUDO.fichasVTT.abrir(t.ficha);
-      else if (a === "abrircomb") location.hash = "#combate";
+      else if (a === "abrircomb"){ if (t && t.dh) abreCombateDH(); else location.hash = "#combate"; }
+      else if (a === "todosdh"){ combateDH().filter(x => !s.tokens.some(y => y.dh === x.id)).forEach(x => poeDH(x, true)); }
       else if (a === "centra" && t) centra(t);
       else if (a === "tirar" && t){ s.tokens = s.tokens.filter(x => x !== t); selId = null; salva(); painel(); pede(); }
       else if (a === "todosmon"){ (combate().list || []).filter(m => !s.tokens.some(x => x.mon === m.id)).forEach(m => poe({mon:m.id, n:m.name, cor:"#a3271f", hid:true})); }
@@ -629,7 +673,7 @@ window.ESCUDO = window.ESCUDO || {};
       if (typeof v === "number" && isNaN(v)) return;
       if (kc === "cell") v = Math.max(5, v); if (kc === "metros") v = Math.max(.5, v); if (kc === "cols" || kc === "rows") v = Math.max(2, Math.min(200, Math.round(v)));
       s[kc] = v; salva(); pede();
-      if (kc === "nome" && fimEdicao) painel();
+      if ((kc === "nome" && fimEdicao) || kc === "dh") painel();
       if ((kc === "cols" || kc === "rows") && fimEdicao) ajusta();
       return;
     }
@@ -657,7 +701,7 @@ window.ESCUDO = window.ESCUDO || {};
   };
   window.addEventListener("storage", e => {
     if (e.key === KEY && TELA) recebeEstado();
-    if (e.key === COMBATE || e.key === FICHAS){ cCache = fCache = null; pede(); }
+    if (e.key === COMBATE || e.key === FICHAS || e.key === COMBATE_DH){ cCache = fCache = hCache = null; pede(); }
   });
   if (TELA){
     raiz.addEventListener("click", e => { const b = e.target.closest("[data-tela]"); if (!b) return;
@@ -675,8 +719,8 @@ window.ESCUDO = window.ESCUDO || {};
     escolhe("sel"); painel();
     // PV das fichas e iniciativa mudam nas outras abas: confere enquanto a Mesa está à vista
     let assin = "";
-    const confere = () => { if (raiz.hidden) return; if (atualizaVis()) salva(); cCache = fCache = null; pede();
-      const C = combate(), a = JSON.stringify([(C.list || []).map(m => [m.id, m.name, m.hp, m.max]), (ESCUDO.fichasVTT ? ESCUDO.fichasVTT.lista() : []).map(c => c.id + c.n)]);
+    const confere = () => { if (raiz.hidden) return; if (atualizaVis()) salva(); cCache = fCache = hCache = null; pede();
+      const C = combate(), a = JSON.stringify([combateDH().map(x => [x.id, x.nome, x.pvM, x.vivos]), (C.list || []).map(m => [m.id, m.name, m.hp, m.max]), (ESCUDO.fichasVTT ? ESCUDO.fichasVTT.lista() : []).map(c => c.id + c.n)]);
       const ed = document.activeElement; if (a !== assin && !(ed && raiz.contains(ed) && /^(INPUT|SELECT|TEXTAREA)$/.test(ed.tagName))){ assin = a; painel(); } };
     let iv = null;
     const liga = () => { const em = location.hash === "#mesa"; if (em && !iv) iv = setInterval(confere, 1500); if (!em && iv){ clearInterval(iv); iv = null; } };
@@ -685,5 +729,5 @@ window.ESCUDO = window.ESCUDO || {};
     window.addEventListener("hashchange", () => { if (location.hash === "#mesa"){ raf(() => { comeca(); painel(); }); } });
     if (location.hash === "#mesa") raf(() => { painel(); });
   }
-  ESCUDO.mesa = {_dbg: () => ({R, gesto, ptrs:[...ptrs.entries()], ferr}), estado: () => M, cena: S, poe, info, ajusta, distancia: (a, b) => distancia(S(), a, b), vista: () => V, ferramenta: escolhe};
+  ESCUDO.mesa = {_dbg: () => ({R, gesto, ptrs:[...ptrs.entries()], ferr}), estado: () => M, cena: S, poe, info, ajusta, distancia: (a, b) => distancia(S(), a, b), textoRegua: (a, b) => textoRegua(S(), distancia(S(), a, b)), area: a => geoArea(S(), a).txt, alcances: () => alcDH(S()), vista: () => V, ferramenta: escolhe};
 })();

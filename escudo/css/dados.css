@@ -31,3 +31,5 @@
 .dz-foot{display:flex;justify-content:flex-end}
 .dz-foot button{font-size:.8rem}
 @media print{.dz,.dz-tog{display:none!important}}
+.dz-dual{font-size:.88rem}
+.dz-e.c20 em,.dz-e.c1 em{font-style:normal}

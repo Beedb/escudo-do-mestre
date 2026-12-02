@@ -78,6 +78,7 @@
     if (it.bonus) stats.push("<span><b>" + (/^cat /.test(it.rarity) ? "Efeito" : "Bônus") + "</b> " + esc(it.bonus) + "</span>");
     if (it.value) stats.push("<span><b>" + (/^cat /.test(it.rarity) ? "Categoria" : "Valor") + "</b> " + esc(it.value) + "</span>");
     if (it.weight) stats.push("<span><b>" + (/^cat /.test(it.rarity) ? "Espaços" : "Peso") + "</b> " + esc(it.weight) + "</span>");
+    if (dhI) dhI.numeros(it).forEach(([r, v]) => stats.push("<span><b>" + r + "</b> " + esc(v) + "</span>"));
     const n = Math.max(0, Math.min(20, parseInt(it.charges)||0));
     card.innerHTML =
       '<div class="card-inner">' +
@@ -108,6 +109,7 @@
       if (el.type === "checkbox") el.checked = !!it[f]; else el.value = it[f] ?? (f === "imgfit" ? "cobrir" : "");
     });
     $("att-wrap").hidden = !it.attune;
+    if (dhI) dhI.preenche(it);
     $("f-img").value = "";
     $("snap").hidden = true;
   }
@@ -119,6 +121,7 @@
     it[f] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
     if (f === "attune") $("att-wrap").hidden = !it.attune;
     delete it.example;
+    if (f === "type" && dhI){ dhI.mudouTipo(it); save(); fillForm(); render(); return; }
     save(); render();
   });
   $("form").addEventListener("submit", e => e.preventDefault());
@@ -149,6 +152,8 @@
   });
   ESCUDO.itensOP({RARITY, $, esc, blank, save, render, fillForm, toast,
     addItem: it => { items.unshift(it); cur = it.id; }});
+  const dhI = ESCUDO.itensDH({RARITY, $, esc, blank, save, render, fillForm, toast, atual: get,
+    addItem: it => { items.unshift(it); cur = it.id; }});
   $("btn-new").onclick = () => { const it = blank(); items.unshift(it); cur = it.id; save(); fillForm(); render(); $("f-name").focus(); $("f-name").select(); };
   $("btn-dup").onclick = () => { const src = get(); const it = Object.assign({}, src, {id: uid(), name: src.name + " (cópia)"}); delete it.example; items.unshift(it); cur = it.id; save(); fillForm(); render(); };
   $("btn-del").onclick = () => { $("del-confirm").hidden = false; };
@@ -172,6 +177,7 @@
     if (it.bonus) st.push("**Bônus:** " + it.bonus);
     if (it.value) st.push("**Valor:** " + it.value);
     if (it.weight) st.push("**Peso:** " + it.weight);
+    if (dhI) dhI.numeros(it).forEach(([r, v]) => st.push("**" + r + ":** " + v));
     if (st.length) lines.push(st.join(" · "), "");
     if (it.desc) lines.push(it.desc.trim(), "");
     const n = parseInt(it.charges)||0;

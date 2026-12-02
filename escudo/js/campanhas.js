@@ -27,7 +27,7 @@ window.ESCUDO = window.ESCUDO || {};
     apaga(id){
       if (id === "padrao" || C.list.length < 2) return false;
       C.list = C.list.filter(x => x.id !== id);
-      ["vigilia-inimigos-v2", "escudo-notas-v1", "escudo-mesa-v1", "escudo-bau-v1"].forEach(b => { try { localStorage.removeItem(b + "@" + id); } catch(e){} });
+      ["vigilia-inimigos-v2", "escudo-notas-v1", "escudo-mesa-v1", "escudo-bau-v1", "escudo-dh-combate-v1"].forEach(b => { try { localStorage.removeItem(b + "@" + id); } catch(e){} });
       if (C.cur === id) C.cur = "padrao";
       save(); return true;
     },
