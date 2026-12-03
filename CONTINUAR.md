@@ -51,11 +51,10 @@ Nunca commitar os pacotes. Os dados antigos (T20, D&D) continuam no HISTÓRICO d
 ## Testes
 `NODE_PATH=<pasta com jsdom> node testes/<nome>.js ../index.html` (dentro de `escudo/testes`). jsdom: `npm install jsdom` fora do projeto.
 Rodar em paralelo (`xargs -P 4`); a suíte inteira em série passa de 10 min e pode ser morta por memória.
-**Estado dos testes ao subir (03/12/2026): suíte NÃO terminou.** Passaram com os pacotes: abas, alerta, arm, asi, bib-dh, bib-sis, blank, casa,
-combate-dh, criar14, criar-dh, criar, criar-multi, criar-t20, dados-dh, dz, editar-enc, enc, extras, ficha-dh, idiomas-raros, livro.
-NÃO confirmados (rodada interrompida; rodar primeiro no outro PC): criar-op, dh-exemplo (saiu sem texto), md, mesa, multi, nivel-dh, nomes, nv, op,
-pacotes (passou só antes do `dnd55`), painel, resto-dh, satomi-sk, t20 (idem), test, wpn, xyleff-eq. Podem falhar por causa do boot assíncrono,
-dos arquivos removidos ou do `dnd50-provisorio.js`.
+**Estado dos testes (03/12/2026): a suíte inteira rodou com os pacotes, sem falhas e sem erros de página.**
+Sem placar no fim (só "erros: nenhum"): arm, blank, md, nv, op, test, t20, wpn, extras. `dh-exemplo` saiu sem texto: conferir à mão.
+O `pacotes` e o `t20` passaram também depois da troca do `dnd55`. Não testados: APK, `bundle.py artifact` (já quebrado antes) e o fluxo
+real de importar o pacote pela tela de Configurações no navegador (os testes usam `ESCUDO.pacotesIniciais`).
 
 ---
 
