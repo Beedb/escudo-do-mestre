@@ -58,10 +58,11 @@ def juntar(modo):
     # scripts locais entram no próprio HTML, na mesma ordem
     def script(m):
         # no privado os modelos ficam como arquivos ao lado da página (juntos passam de 16 MB)
-        if modo == "privado" and m.group(1).startswith(("data/fichas-fundo", "data/xyleff")):
+        if modo == "privado" and m.group(2).startswith(("data/fichas-fundo", "data/xyleff")):
             return m.group(0)
-        return "<script>\n" + ler(m.group(1)).replace("</script", "<\\/script").replace("\ufffd", "\\uFFFD") + "</script>"
-    html = re.sub(r'<script src="(?!https?:)([^"]+)"></script>', script, html)
+        # os scripts "adiados" continuam adiados (js/boot.js os roda depois de ler os pacotes), agora com o código dentro
+        return "<script" + (' type="escudo/adiado"' if m.group(1) else "") + ">\n" + ler(m.group(2)).replace("</script", "<\\/script").replace("\ufffd", "\\uFFFD") + "</script>"
+    html = re.sub(r'<script( type="escudo/adiado")? src="(?!https?:)([^"]+)"></script>', script, html)
 
     if modo in ("artifact", "privado"):
         # o claude.ai já põe doctype, <html>, <head> e <body>

@@ -1,3 +1,64 @@
+# MIGRAÇÃO PARA PACOTES (começou em 02/12/2026): LEIA PRIMEIRO
+
+Objetivo do usuário: todo sistema vira "pacote" importável, como o Daggerheart. O código fica no GitHub (público) e os textos/tabelas
+dos livros ficam em arquivos JSON só no computador, importados em Configurações (guardados no IndexedDB do navegador).
+Regras dadas: D&D 5.5 e 5.0 são pacotes SEPARADOS; Satomi e Xyleff são "DLCs não oficiais de D&D" (pacotes próprios que somam ao D&D).
+
+## ATENÇÃO ao trocar de computador
+Os pacotes NÃO estão no GitHub (`.gitignore`: `Pacote */*.json`). Copie as pastas `Pacote Daggerheart/`, `Pacote Tormenta20/` e
+`Pacote D&D 5.5/` (cada uma com o `... - pacote.json`) para dentro de `escudo-do-mestre/` no outro PC. Sem eles o site abre vazio:
+T20 e D&D 5.5 ficam sem classes, magias etc. Abrir o site: Configurações > Pacotes de conteúdo > Importar pacote (um por vez).
+Os testes leem esses arquivos direto das pastas `Pacote */` (`escudo/testes/carregar.js`); sem elas os testes de T20/D&D falham.
+Nunca commitar os pacotes. Os dados antigos (T20, D&D) continuam no HISTÓRICO do GitHub; reescrever o histórico NÃO foi decidido
+(pergunta em aberto para o usuário: reescrever e forçar push, ou deixar).
+
+## Como funciona (feito)
+- `js/pacotes.js`: tabela `SIS` com os sistemas (`dh` antigo, com `partes` validadas item a item; `t20` e `dnd55` com `data:true`).
+  `ESCUDO.pacotes.todos()` devolve todos os pacotes do IndexedDB. Formato do arquivo: `{formato:"escudo-pacote", versao:1, sistema, nome, gerado, contagens, dados}`.
+- `js/boot.js` (novo, carregado cedo): lê os pacotes, faz `ESCUDO.boot.junta(ESCUDO.data, {chave: dados})` (soma tabelas em qualquer fundo;
+  listas substituem) e só então roda, em ordem, os scripts marcados `type="escudo/adiado"` no `index.html`. Por isso os módulos antigos
+  continuam lendo `ESCUDO.data.*` de forma síncrona. Repõe os eventos `DOMContentLoaded`/`load` que os adiados perderiam. Os testes
+  passam os pacotes em `ESCUDO.pacotesIniciais` (síncrono). Emite `escudo:pronto` no fim.
+- `data/vazio.js` (gerado): esqueleto só do 1º nível (`[]`/`{}`), sem nomes nem textos. É o que vale sem pacote; o site abre sem erro de script.
+- `ferramentas/pacotes/gerar.js`: `ESQUELETO=1 node escudo/ferramentas/pacotes/gerar.js . [sistema]` (da raiz do repo). Lê `data/*.js` antigos
+  e escreve `Pacote <Sistema>/<Nome> - pacote.json`, o `data/dnd50-provisorio.js` e o `vazio.js`. Os `SISTEMAS` dele listam por caminho
+  (`dnd.SPECIES24`, `livro.classes.2024`...) o que vai para cada pacote e o que fica "comum". Depois que um sistema vira só pacote,
+  seus `data/*.js` somem e o gerador só o usa para o esqueleto (`migrado:true`, como o t20).
+- `bundle.py` e `testes/carregar.js` já entendem `type="escudo/adiado"`. `bundle.py artifact` já falhava ANTES disso ("troca do artifact
+  não encontrada: let C = {name:"Masmorra de Ysolde""), não foi consertado.
+
+## Estado por sistema
+- [x] Daggerheart: já era pacote (`Pacote Daggerheart/`, com `Ferramentas/` em Python que o gera dos PDFs).
+- [x] Tormenta20: pacote `t20` (tabelas de `t20.js`). `data/t20.js` removido. Testes `t20`, `criar-t20`, `pacotes` passaram.
+- [x] D&D 5.5: pacote `dnd55` (dnd, equip, magias, subMagias, limites, caracteristicas, livro, regras, combate). Removidos `dnd.js`, `dnd-armas.js`,
+  `dnd-equipamento.js`, `magias*.js`, `limites.js`, `caracteristicas.js`, `livro.js`, `regras.js`, `monstros-dnd.js`.
+  O que é 5.0 (e as tabelas comuns às duas edições: SKILLS, ARMOR, SLOTS, ALIGN, STD, WEAPONS, GEAR, TYPES, CRXP, BUDGET) ficou em
+  `data/dnd50-provisorio.js` (carregado no lugar de `dnd.js`). Esse arquivo é TEMPORÁRIO.
+- [ ] D&D 5.0: virar pacote `dnd50` (RACES14, BG14, SUB14, equip.c14, magias/subMagias/limites/caracteristicas 2014, livro 2014, regras 2014,
+  `data/criacao14.js`). Pôr em `SISTEMAS` do gerador, em `SIS` do `pacotes.js`, apagar o provisório e tirar a linha do `index.html`.
+  As tabelas comuns devem ir nos DOIS pacotes (duplicadas, iguais).
+- [ ] Satomi (`data/satomi.js`) e Xyleff (`data/xyleff.js`, `xyleff-guia.js`): pacotes próprios, extensões de D&D. O `xyleff.js` tem CÓDIGO
+  que altera as tabelas de D&D (SUB24, WEAPONS, ARMOR, equip, limites, multiclasse): separar em dados (pacote) e cola (`js/`, roda só se o pacote existe).
+- [ ] Ordem Paranormal: `op.js`, `op-poderes.js`, `ameacas-op.js`, `caracteristicas.op` e `combate.OPTYPES/OPMON_RAW` -> pacote `op`.
+- [ ] Imagens das fichas (`fichas-fundo*.js`, ~25 MB): pacote de arte, carregado só ao gerar o PDF (não no boot).
+- [ ] Aviso na tela quando o sistema está sem pacote (hoje só fica vazio: lista de classes vazia). Esconder/desabilitar o sistema no seletor de fichas e no "Criar personagem".
+- [ ] APK: `apk/montar-site.py` não foi adaptado (copia `data/`; precisa dos pacotes embutidos ou de importar no aparelho). Não testado.
+- [ ] Ferramentas que geravam `data/livro.js`/`regras.js` (`ferramentas/livros/gerar.py`, `regras.py`, `dump.js`) ainda escrevem os arquivos antigos: fazer escreverem no pacote.
+- [ ] Artifact (`bundle.py`): ver o problema acima; os pacotes têm de ser importados também no artifact (origem diferente = IndexedDB diferente).
+- Fora do plano: `data/casa.js` (regras da casa) e `data/encontros.js` (Masmorra de Ysolde) são do usuário, ficam como estão.
+- Material de T20 para completar as etapas 2 a 4: notas em Markdown no pendrive, `AS_0-05/Eu/RPG - Obsidian/1 — CONSTRUÇÃO DE PERSONAGEM/` (classes, raças, deuses; o usuário continua escrevendo).
+
+## Testes
+`NODE_PATH=<pasta com jsdom> node testes/<nome>.js ../index.html` (dentro de `escudo/testes`). jsdom: `npm install jsdom` fora do projeto.
+Rodar em paralelo (`xargs -P 4`); a suíte inteira em série passa de 10 min e pode ser morta por memória.
+**Estado dos testes ao subir (03/12/2026): suíte NÃO terminou.** Passaram com os pacotes: abas, alerta, arm, asi, bib-dh, bib-sis, blank, casa,
+combate-dh, criar14, criar-dh, criar, criar-multi, criar-t20, dados-dh, dz, editar-enc, enc, extras, ficha-dh, idiomas-raros, livro.
+NÃO confirmados (rodada interrompida; rodar primeiro no outro PC): criar-op, dh-exemplo (saiu sem texto), md, mesa, multi, nivel-dh, nomes, nv, op,
+pacotes (passou só antes do `dnd55`), painel, resto-dh, satomi-sk, t20 (idem), test, wpn, xyleff-eq. Podem falhar por causa do boot assíncrono,
+dos arquivos removidos ou do `dnd50-provisorio.js`.
+
+---
+
 # Onde paramos (26/11/2026)
 
 Para continuar numa conversa nova, peça: "leia o CONTINUAR.md e continue".

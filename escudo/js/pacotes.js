@@ -11,8 +11,13 @@ window.ESCUDO = window.ESCUDO || {};
       comunidades:["Comunidades", "n", "habs"], dominios:["Domínios", "n"], cartas:["Cartas", "num", "n", "grupo", "texto"], formas:["Formas de fera", "n", "patamar"],
       armas:["Armas", "n", "patamar", "dano"], armaduras:["Armaduras", "n", "patamar", "limiares"], itens:["Itens", "n", "t"], consumiveis:["Consumíveis", "n", "t"],
       adversarios:["Adversários", "n", "tipo", "patamar", "habs"], exemplos:["Adversários de exemplo", "n", "tipo", "patamar", "habs"],
-      ambientes:["Ambientes", "n", "tipo", "patamar", "habs"], regras:["Regras", "t", "texto"]}}
+      ambientes:["Ambientes", "n", "tipo", "patamar", "habs"], regras:["Regras", "t", "texto"]}},
+    /* sistemas com "data": cada parte vira ESCUDO.data[parte] quando o site abre (js/boot.js); sem pacote vale o esqueleto de data/vazio.js */
+    t20: {nome:"Tormenta20", data:true, partes:{t20:["Tabelas de Tormenta20"]}},
+    dnd55: {nome:"D&D 5.5 (2024)", data:true, partes:{dnd:["Tabelas básicas"], equip:["Equipamento inicial"], magias:["Listas de magias"], subMagias:["Magias de subclasse"],
+      limites:["Limites de magias"], caracteristicas:["Características por nível"], livro:["Textos do Livro do Jogador"], regras:["Glossário de regras"], combate:["Tabelas de monstros"]}}
   };
+  const conta = v => Array.isArray(v) ? v.length : v && typeof v === "object" ? Object.keys(v).length : 0;
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const tem = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
@@ -40,9 +45,10 @@ window.ESCUDO = window.ESCUDO || {};
     if (o.versao > VERSAO) return {erro:"Este pacote é de uma versão mais nova do formato. Aperte F5 para atualizar o site e tente de novo."};
     if (!o.dados || typeof o.dados !== "object" || !o.contagens || typeof o.contagens !== "object") return {erro:"O pacote está incompleto."};
     for (const [k, [rot, ...campos]] of Object.entries(SIS[o.sistema].partes)){
-      const L = o.dados[k];
-      if (!Array.isArray(L) || !L.length) return {erro:"O pacote está incompleto: falta " + rot + "."};
-      if (o.contagens[k] !== L.length) return {erro:"O pacote está incompleto: " + rot + " tem " + L.length + " de " + (Number(o.contagens[k]) || 0) + "."};
+      const L = o.dados[k], tabela = !!SIS[o.sistema].data;
+      if (tabela ? !L || typeof L !== "object" || !conta(L) : !Array.isArray(L) || !L.length) return {erro:"O pacote está incompleto: falta " + rot + "."};
+      if (o.contagens[k] !== conta(L)) return {erro:"O pacote está incompleto: " + rot + " tem " + conta(L) + " de " + (Number(o.contagens[k]) || 0) + "."};
+      if (tabela) continue;
       const ruim = L.findIndex(x => !x || typeof x !== "object" || campos.some(c => x[c] === undefined || x[c] === null || x[c] === ""));
       if (ruim >= 0) return {erro:"O pacote tem um item com defeito em " + rot + " (número " + (ruim + 1) + ")."};
     }
@@ -61,6 +67,8 @@ window.ESCUDO = window.ESCUDO || {};
   }
   const remove = async sis => { await faz("readwrite", s => s.delete(sis)); avisa(sis); };
   const pega = sis => cru(sis).then(p => p ? p.dados : null).catch(() => null);
+  /* todos os pacotes de uma vez: {sistema: dados}. Usado pelo js/boot.js; nunca rejeita (sem IndexedDB, vem vazio) */
+  const todos = () => faz("readonly", s => s.getAll()).then(L => Object.fromEntries((L || []).map(p => [p.sistema, p.dados]))).catch(() => ({}));
 
   /* ---------- tela em Configurações ---------- */
   let caixa = null, pedido = 0;
@@ -75,7 +83,7 @@ window.ESCUDO = window.ESCUDO || {};
     box.innerHTML = H + '<p>Textos e tabelas de um sistema, lidos de um arquivo do seu computador. O pacote fica só neste navegador e não entra no backup; guarde o arquivo para usar em outro aparelho.</p>' +
       L.map(([sis, p]) => '<div class="pac" data-sis="' + sis + '"><b>' + esc(SIS[sis].nome) + '</b> ' + (p
         ? '<small>' + esc(p.nome) + ' · importado em ' + esc(new Date(p.em).toLocaleString("pt-BR")) + '</small><ul class="pac-n">' +
-          Object.entries(SIS[sis].partes).map(([k, [rot]]) => '<li>' + esc(rot) + ': <b>' + p.dados[k].length + '</b></li>').join("") + '</ul>' +
+          Object.entries(SIS[sis].partes).map(([k, [rot]]) => '<li>' + esc(rot) + ': <b>' + conta(p.dados[k]) + '</b></li>').join("") + '</ul>' +
           '<div class="bt"><button type="button" data-pac-x="' + sis + '">Remover</button></div>'
         : '<small>nenhum pacote importado</small>') + '</div>').join("") +
       '<div class="bt"><label class="pt-up btn">' + (L.some(x => x[1]) ? "Importar ou trocar pacote" : "Importar pacote") + '<input type="file" accept=".json,application/json" id="pac-arq" hidden></label></div>' +
@@ -104,5 +112,5 @@ window.ESCUDO = window.ESCUDO || {};
     try { await remove(b.dataset.pacSim); tela(caixa, "Pacote removido."); } catch(x){ diz("Não deu para remover o pacote."); }
   });
 
-  ESCUDO.pacotes = {confere, importa, remove, pega, tela};
+  ESCUDO.pacotes = {confere, importa, remove, pega, todos, tela, SIS};
 })();

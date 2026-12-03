@@ -3,3 +3,6 @@ apk/build/
 __pycache__/
 *.idsig
 node_modules/
+# pacotes de conteúdo: textos de livros, ficam só no computador (nunca no GitHub)
+Pacote */*.json
+escudo-pacote-*.json
